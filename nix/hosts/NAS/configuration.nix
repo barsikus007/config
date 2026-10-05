@@ -30,6 +30,9 @@
     ../../modules/zfs
     ../../modules/zfs/backup-target.nix
 
+    #? see modules/nas/README.md before renaming apps or changing zones
+    ../../modules/nas
+
     #! read warning inside module below
     ../../modules/ssh-initrd.nix
   ];
@@ -39,6 +42,44 @@
     use_template = [ "default" ];
   });
 
+  security.sudo.wheelNeedsPassword = false;
+  nas = {
+    edge.enable = true;
+    edge.routerIp = "10.14.88.1";
+    #? the Nextcloud AIO mastercontainer stays on docker outside the registry
+    nextcloud.enable = true;
+    #? the RX 400/500 (Polaris) is too old for the ROCm image: with it only 29 of 16.5k photos ever got recognized
+    immich.hwaccelMl = "cpu";
+    apps = {
+      authelia.enable = true;
+      lldap.enable = true;
+      crowdsec.enable = true;
+      portal.enable = true;
+      whoami.enable = true;
+      syncthing.enable = true;
+      immich.enable = true;
+      lampac.enable = true;
+      loki.enable = true;
+      grafana.enable = true;
+      prometheus.enable = true;
+      filebrowser.enable = true;
+      glances.enable = true;
+      scrutiny.enable = true;
+      jellyfin.enable = true;
+      quartz.enable = true;
+      rustdesk.enable = true;
+      transmission.enable = true;
+      hermes.enable = true;
+      browser-node.enable = true;
+      omniroute.enable = true;
+      tubesync.enable = true;
+      gitlab.enable = true;
+      home-assistant.enable = true;
+      browser.enable = true;
+    };
+  };
+  networking.fqdn = "ogurez.ipv64.net";
+
   networking.useDHCP = true;
   networking.nftables.enable = true;
   networking.dhcpcd.denyInterfaces = [
@@ -46,6 +87,9 @@
     "br-*"
     "docker*"
   ];
+
+  #? keep NetBIOS broadcasts off app bridges without restricting smbd
+  services.samba.nmbd.extraArgs = [ "--option=interfaces=en*" ];
 
   #? r8169 defaults to Wake-on: d; networking.interfaces.<name>.wakeOnLan conflicts with boot.initrd.network
   services.udev.extraRules = ''

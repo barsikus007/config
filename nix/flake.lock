@@ -1,28 +1,5 @@
 {
   "nodes": {
-    "arion": {
-      "inputs": {
-        "flake-parts": [
-          "flake-parts"
-        ],
-        "haskell-flake": "haskell-flake",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795123106,
-        "narHash": "sha256-o2Etivu7MPA8q3P4unVbPIeXDsDz03wIRu1h2XUMb3c=",
-        "owner": "hercules-ci",
-        "repo": "arion",
-        "rev": "6f44c47a397384daaf7e4ac072d371e1f11b2f72",
-        "type": "github"
-      },
-      "original": {
-        "id": "arion",
-        "type": "indirect"
-      }
-    },
     "base16": {
       "inputs": {
         "fromYaml": "fromYaml"
@@ -259,22 +236,6 @@
         "ref": "50.1",
         "repo": "gnome-shell",
         "type": "gitlab"
-      }
-    },
-    "haskell-flake": {
-      "locked": {
-        "lastModified": 1776367004,
-        "narHash": "sha256-P2E65OCyIe2EjIG30vWF0HseHxZb4oujGdFhQInQ9c8=",
-        "owner": "srid",
-        "repo": "haskell-flake",
-        "rev": "dd6bbc834f5942f3255d9f9d7b06dbf14b84f05c",
-        "type": "github"
-      },
-      "original": {
-        "owner": "srid",
-        "ref": "1.0.0",
-        "repo": "haskell-flake",
-        "type": "github"
       }
     },
     "hermes-agent": {
@@ -1002,7 +963,6 @@
     },
     "root": {
       "inputs": {
-        "arion": "arion",
         "bootvine": "bootvine",
         "dewclaw": "dewclaw",
         "disko": "disko",

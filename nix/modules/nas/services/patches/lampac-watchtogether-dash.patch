@@ -1,0 +1,60 @@
+--- a/module/WatchTogether/web/index.html
++++ b/module/WatchTogether/web/index.html
+@@ -6,4 +6,5 @@
+         <meta name="color-scheme" content="dark" />
+         <title>WatchTogether</title>
++        <script src="/lampa-main/vender/dash/dash.js"></script>
+         <script src="https://cdn.jsdelivr.net/npm/hls.js@1/dist/hls.min.js"></script>
+         <style>
+@@ -1101,4 +1102,5 @@
+             // ---------------------------------------------------------------- stream
+             let hls = null;
++            let dash = null;
+             let streamUrl = null;
+             let triedHls = false;
+@@ -1106,16 +1108,36 @@
+             const hlsAvailable = () => !!(window.Hls && Hls.isSupported());
+ 
+-            function loadStream(url) {
++            function stopStream() {
+                 if (hls) {
+                     hls.destroy();
+                     hls = null;
+                 }
++                if (dash) {
++                    dash.destroy();
++                    dash = null;
++                }
+                 video.removeAttribute("src");
+-                streamUrl = url;
++                streamUrl = null;
+                 triedHls = false;
++                party.nativePlayback = false;
++            }
+ 
++            function loadStream(url) {
++                stopStream();
+                 if (location.protocol === "https:" && url.startsWith("http://"))
+                     return toast({ key: "mixed_content" }, true);
+ 
++                if (/^[^?#]*\.mpd([?#]|$)/i.test(url)) {
++                    if (!window.dashjs || !dashjs.supportsMediaSource())
++                        return toast({ key: "media_error" }, true);
++                    dash = dashjs.MediaPlayer().create();
++                    dash.on(dashjs.MediaPlayer.events.ERROR, () =>
++                        toast({ key: "media_error" }, true),
++                    );
++                    dash.initialize(video, url, false);
++                    return;
++                }
++
++                streamUrl = url;
+                 // hls.js is tried before canPlayType, not after it. Chrome answers "maybe" to
+                 // canPlayType for the HLS mime types and then fails the load with
+@@ -1181,4 +1203,6 @@
+                     } else if (type === "room") renderRoom(data);
+                     else if (type === "left") {
++                        stopStream();
++                        video.load();
+                         renderRoom(null);
+                         $("views").dataset.view = "join";

@@ -1,0 +1,733 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Portal</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Crect%20width%3D%2232%22%20height%3D%2232%22%20rx%3D%228%22%20fill%3D%22%231c2325%22/%3E%3Crect%20x%3D%225%22%20y%3D%226%22%20width%3D%2222%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%23f2b93b%22%20stroke-width%3D%222%22/%3E%3Crect%20x%3D%225%22%20y%3D%2218%22%20width%3D%2222%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22none%22%20stroke%3D%22%23f2b93b%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2210%22%20r%3D%221.2%22%20fill%3D%22%23f2b93b%22/%3E%3Ccircle%20cx%3D%229%22%20cy%3D%2222%22%20r%3D%221.2%22%20fill%3D%22%23f2b93b%22/%3E%3Cline%20x1%3D%2214%22%20y1%3D%2210%22%20x2%3D%2223%22%20y2%3D%2210%22%20stroke%3D%22%23f2b93b%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22/%3E%3Cline%20x1%3D%2214%22%20y1%3D%2222%22%20x2%3D%2223%22%20y2%3D%2222%22%20stroke%3D%22%23f2b93b%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22/%3E%3C/svg%3E"
+    />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --chassis: light-dark(#e3e8e6, #14191b);
+        --panel: light-dark(#f4f6f5, #1c2325);
+        --raised: light-dark(#ffffff, #263033);
+        --line: light-dark(#c8d0cd, #2f3a3d);
+        --ink: light-dark(#17201f, #e6ecea);
+        --muted: light-dark(#566462, #93a4a1);
+        --mark: #f2b93b;
+        --mark-ink: #1a1503;
+        --up: light-dark(#1f9d57, #3ecf7a);
+        --down: light-dark(#c9302a, #ff6b60);
+        --bar: 48px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        display: flex;
+        height: 100dvh;
+        overflow: hidden;
+        font:
+          14px/1.4 system-ui,
+          sans-serif;
+        color: var(--ink);
+        background: var(--chassis);
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        height: 32px;
+        min-width: 32px;
+        padding: 0 8px;
+        font: inherit;
+        font-size: 12px;
+        color: var(--muted);
+        background: none;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      button:hover {
+        color: var(--ink);
+        background: var(--raised);
+      }
+
+      :focus-visible {
+        outline: 2px solid var(--mark);
+        outline-offset: 2px;
+      }
+
+      svg {
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      #sprite {
+        display: none;
+      }
+
+      /* app icons are monochrome masks painted with the text color */
+      .icon {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        background: currentColor;
+        mask: center / contain no-repeat;
+      }
+
+      .led {
+        width: 8px;
+        height: 8px;
+        flex-shrink: 0;
+        border-radius: 50%;
+        background: var(--line);
+      }
+
+      [data-status="up"] > .led {
+        background: var(--up);
+      }
+
+      [data-status="down"] > .led {
+        background: var(--down);
+        box-shadow: 0 0 8px var(--down);
+        animation: blink 2s infinite;
+      }
+
+      @keyframes blink {
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      /* Sidebar */
+      #sidebar {
+        display: flex;
+        flex-direction: column;
+        width: 232px;
+        flex-shrink: 0;
+        background: var(--panel);
+        border-right: 1px solid var(--line);
+        user-select: none;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: var(--bar);
+        flex-shrink: 0;
+        padding: 0 20px;
+        font-size: 15px;
+        font-weight: 700;
+        border-bottom: 1px solid var(--line);
+      }
+
+      #nav {
+        overflow: hidden auto;
+        padding: 8px;
+        scrollbar-width: thin;
+      }
+
+      #nav summary {
+        padding: 10px 12px 4px;
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--muted);
+        cursor: pointer;
+      }
+
+      #nav summary:hover {
+        color: var(--ink);
+      }
+
+      .nav-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        height: 34px;
+        padding: 0 12px;
+        border-radius: 6px;
+        color: var(--muted);
+        white-space: nowrap;
+      }
+
+      .nav-item:hover {
+        color: var(--ink);
+        background: var(--raised);
+      }
+
+      .nav-item.loaded {
+        color: var(--ink);
+      }
+
+      .nav-item[aria-current] {
+        --down: #b3120c;
+        font-weight: 600;
+        color: var(--mark-ink);
+        background: var(--mark);
+      }
+
+      .nav-item .name {
+        flex: 1;
+      }
+
+      .nav-item:not([data-status="down"]) .led {
+        display: none;
+      }
+
+      #scrim {
+        display: none;
+      }
+
+      /* Main Workspace */
+      main {
+        display: flex;
+        flex: 1;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      header {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        height: var(--bar);
+        flex-shrink: 0;
+        padding: 0 8px;
+        background: var(--panel);
+        border-bottom: 1px solid var(--line);
+      }
+
+      #title {
+        flex: 1;
+        overflow: hidden;
+        margin-left: 6px;
+        font-size: 14px;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .at-home .app-action {
+        display: none;
+      }
+
+      #viewport {
+        position: relative;
+        flex: 1;
+        min-height: 0;
+        background: var(--chassis);
+      }
+
+      iframe {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        border: none;
+      }
+
+      /* Overview */
+      #home {
+        height: 100%;
+        overflow-y: auto;
+        padding: 28px 24px;
+      }
+
+      body:not(.at-home) #home {
+        display: none;
+      }
+
+      .overview {
+        max-width: 1120px;
+        margin: 0 auto;
+      }
+
+      .intro {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+        padding: 3px 12px;
+        font-size: 12px;
+        color: var(--muted);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+      }
+
+      #summary {
+        font-size: 22px;
+        font-weight: 650;
+        line-height: 1.25;
+        text-wrap: balance;
+      }
+
+      .clock {
+        font-variant-numeric: tabular-nums;
+        color: var(--muted);
+      }
+
+      #time {
+        display: block;
+        font-size: 22px;
+        font-weight: 650;
+        line-height: 1.25;
+        color: var(--ink);
+      }
+
+      .overview h2 {
+        margin: 22px 0 8px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+
+      .bays {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 8px;
+      }
+
+      .bay {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 60px;
+        padding: 8px 14px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+
+      .bay:hover {
+        background: var(--raised);
+        border-color: var(--mark);
+      }
+
+      .bay[data-status="down"] {
+        border-color: var(--down);
+      }
+
+      .bay .icon {
+        width: 26px;
+        height: 26px;
+      }
+
+      .bay .label {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .bay .name {
+        display: block;
+        font-weight: 600;
+      }
+
+      .bay .fault {
+        display: none;
+        font-size: 12px;
+        color: var(--down);
+      }
+
+      .bay[data-status="down"] .fault {
+        display: block;
+      }
+
+      @media (width > 720px) {
+        .narrow #sidebar {
+          width: 60px;
+        }
+
+        .narrow #sidebar :is(.name, summary) {
+          display: none;
+        }
+
+        /* closed sections have no header to reopen them here, so show their items */
+        .narrow #sidebar ::details-content {
+          content-visibility: visible;
+        }
+
+        .narrow .nav-item {
+          position: relative;
+        }
+
+        .narrow .nav-item .led {
+          position: absolute;
+          top: 5px;
+          right: 5px;
+        }
+      }
+
+      @media (width <= 720px) {
+        #sidebar {
+          position: fixed;
+          inset: 0 auto 0 0;
+          z-index: 2;
+          visibility: hidden;
+          translate: -100%;
+          transition:
+            translate 0.2s,
+            visibility 0.2s;
+        }
+
+        .drawer #sidebar {
+          visibility: visible;
+          translate: 0;
+        }
+
+        .drawer #scrim {
+          display: block;
+          position: fixed;
+          inset: 0;
+          z-index: 1;
+          background: rgb(0 0 0 / 0.5);
+        }
+
+        #home {
+          padding: 20px 14px;
+        }
+
+        .bays {
+          grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+        }
+
+        .bay {
+          gap: 10px;
+          padding: 8px 10px;
+        }
+
+        #theme-label {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="at-home">
+    <svg id="sprite">
+      <symbol id="i-server" viewBox="0 0 24 24">
+        <rect x="2" y="2" width="20" height="8" rx="2" />
+        <rect x="2" y="14" width="20" height="8" rx="2" />
+        <path d="M6 6h.01M6 18h.01" />
+      </symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></symbol>
+      <symbol id="i-reload" viewBox="0 0 24 24">
+        <path
+          d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"
+        />
+      </symbol>
+      <symbol id="i-popout" viewBox="0 0 24 24">
+        <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14 21 3" />
+      </symbol>
+      <symbol id="i-close" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" /></symbol>
+      <symbol id="i-fullscreen" viewBox="0 0 24 24">
+        <path
+          d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"
+        />
+      </symbol>
+      <symbol id="i-system" viewBox="0 0 24 24">
+        <rect x="2" y="3" width="20" height="14" rx="2" />
+        <path d="M8 21h8M12 17v4" />
+      </symbol>
+      <symbol id="i-dark" viewBox="0 0 24 24">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+      </symbol>
+      <symbol id="i-light" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="5" />
+        <path
+          d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"
+        />
+      </symbol>
+    </svg>
+
+    <!-- Sidebar -->
+    <nav id="sidebar">
+      <a class="brand" href="#" title="Overview">
+        <svg><use href="#i-server" /></svg>
+        <span class="name" id="brand"></span>
+      </a>
+      <div id="nav"></div>
+    </nav>
+    <div id="scrim"></div>
+
+    <!-- Main Workspace -->
+    <main>
+      <header>
+        <button id="menu" title="Toggle sidebar">
+          <svg><use href="#i-menu" /></svg>
+        </button>
+        <h1 id="title"></h1>
+        <button class="app-action" id="reload" title="Reload app">
+          <svg><use href="#i-reload" /></svg>
+        </button>
+        <button class="app-action" id="popout" title="Open in new tab">
+          <svg><use href="#i-popout" /></svg>
+        </button>
+        <button id="theme" title="Theme: auto, dark or light">
+          <svg><use id="theme-icon" /></svg>
+          <span id="theme-label"></span>
+        </button>
+        <button id="fullscreen" title="Fullscreen">
+          <svg><use href="#i-fullscreen" /></svg>
+        </button>
+        <button class="app-action" id="close" title="Close app">
+          <svg><use href="#i-close" /></svg>
+        </button>
+      </header>
+
+      <div id="viewport">
+        <div id="home">
+          <div class="overview">
+            <div class="intro">
+              <div>
+                <div class="badge" id="badge">
+                  <span class="led"></span>
+                  SLOP PANEL &bull; Vibed with Opus 5.6
+                </div>
+                <p id="summary">Checking services</p>
+              </div>
+              <p class="clock"><time id="time"></time><span id="date"></span></p>
+            </div>
+            <div id="sections"></div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <template id="nav-section">
+      <details><summary></summary></details>
+    </template>
+    <template id="nav-item">
+      <a class="nav-item">
+        <span class="icon"></span>
+        <span class="name"></span>
+        <span class="led"></span>
+      </a>
+    </template>
+    <template id="home-section">
+      <section>
+        <h2></h2>
+        <div class="bays"></div>
+      </section>
+    </template>
+    <template id="bay">
+      <a class="bay">
+        <span class="icon"></span>
+        <span class="label">
+          <span class="name"></span>
+          <span class="fault">not responding</span>
+        </span>
+        <span class="led"></span>
+      </a>
+    </template>
+
+    <script src="config.js"></script>
+    <script>
+      const SECTIONS = window.PORTAL_SECTIONS ?? [];
+      const TITLE = window.PORTAL_TITLE ?? "NAS";
+      const APPS = new Map(SECTIONS.flatMap(({ items }) => items).map((app) => [app.id, app]));
+      const THEMES = { system: "Auto", dark: "Dark", light: "Light" };
+
+      const $ = (id) => document.getElementById(id);
+      const { body } = document;
+      const frames = new Map();
+
+      function clone(template) {
+        return $(template).content.firstElementChild.cloneNode(true);
+      }
+
+      // a real link to the app, so middle click and "open in new tab" work
+      function appLink(template, app) {
+        const link = clone(template);
+        link.href = app.url;
+        link.title = app.name;
+        link.dataset.app = app.id;
+        link.querySelector(".name").textContent = app.name;
+        link.querySelector(".icon").style.maskImage = `url(data:image/svg+xml;base64,${app.icon})`;
+        return link;
+      }
+
+      function navSection({ name, items }) {
+        const key = `portal_closed:${name}`;
+        const section = clone("nav-section");
+        section.open = !localStorage.getItem(key);
+        section.firstElementChild.textContent = name;
+        section.append(...items.map((app) => appLink("nav-item", app)));
+        section.addEventListener("toggle", () =>
+          localStorage.setItem(key, section.open ? "" : "1"),
+        );
+        return section;
+      }
+
+      function homeSection({ name, items }) {
+        const section = clone("home-section");
+        section.querySelector("h2").textContent = name;
+        section.querySelector(".bays").append(...items.map((app) => appLink("bay", app)));
+        return section;
+      }
+
+      const currentApp = () => APPS.get(location.hash.slice(1));
+
+      // Multi-tasking iframes: lazy-load on demand, keep loaded in DOM when switching tabs
+      function openFrame(app) {
+        const frame = document.createElement("iframe");
+        frame.title = app.name;
+        frame.src = app.url;
+        frame.allow = "fullscreen; clipboard-read; clipboard-write";
+        $("viewport").append(frame);
+        frames.set(app.id, frame);
+      }
+
+      // the URL hash is the only state: links, back/forward and the close button just change it
+      function render() {
+        const app = currentApp();
+        if (app && !frames.has(app.id)) openFrame(app);
+        for (const [id, frame] of frames) frame.hidden = id !== app?.id;
+        for (const link of document.querySelectorAll(".nav-item")) {
+          link.toggleAttribute("aria-current", link.dataset.app === app?.id);
+          link.classList.toggle("loaded", frames.has(link.dataset.app));
+        }
+        body.classList.toggle("at-home", !app);
+        $("title").textContent = app?.name ?? "Overview";
+        localStorage.setItem("portal_active_tab", app?.id ?? "");
+      }
+
+      function applyTheme(theme) {
+        document.documentElement.style.colorScheme = theme === "system" ? "" : theme;
+        $("theme-icon").setAttribute("href", `#i-${theme}`);
+        $("theme-label").textContent = THEMES[theme];
+        localStorage.setItem("portal_theme", theme);
+      }
+
+      function updateClock() {
+        const now = new Date();
+        $("time").textContent = now.toLocaleTimeString([], { timeStyle: "short" });
+        $("date").textContent = now.toLocaleDateString([], { dateStyle: "full" });
+      }
+
+      // the same rule as the Telegram alert. without an answer the state is unknown, not healthy
+      async function updateStatus() {
+        const states = await fetch("status.json")
+          .then((response) => response.json())
+          .then(
+            ({ data }) => new Map(data.result.map(({ metric, value }) => [metric.app, value[1]])),
+          )
+          .catch(() => new Map());
+        const statusOf = ({ key }) => ({ 0: "up", 1: "down" })[states.get(key)] ?? "unknown";
+
+        for (const link of document.querySelectorAll("[data-app]")) {
+          link.dataset.status = statusOf(APPS.get(link.dataset.app));
+        }
+
+        const apps = [...APPS.values()];
+        const up = apps.filter((app) => statusOf(app) === "up");
+        const down = apps.filter((app) => statusOf(app) === "down");
+        if (down.length) {
+          $("badge").dataset.status = "down";
+          $("summary").textContent = "Not responding: " + down.map(({ name }) => name).join(", ");
+        } else {
+          $("badge").dataset.status = up.length ? "up" : "unknown";
+          $("summary").textContent = up.length
+            ? `All ${up.length} monitored services respond`
+            : "Service status is unavailable";
+        }
+      }
+
+      document.title = $("brand").textContent = TITLE;
+      $("nav").append(...SECTIONS.map(navSection));
+      $("sections").append(...SECTIONS.map(homeSection));
+
+      addEventListener("click", (event) => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const link = event.target.closest("[data-app]");
+        if (link) {
+          event.preventDefault();
+          location.hash = link.dataset.app;
+        }
+        if (event.target.closest("a, #scrim")) body.classList.remove("drawer");
+      });
+
+      $("menu").addEventListener("click", () => {
+        if (matchMedia("(width <= 720px)").matches) {
+          body.classList.toggle("drawer");
+        } else {
+          localStorage.setItem("portal_sidebar_collapsed", body.classList.toggle("narrow"));
+        }
+      });
+
+      // Refresh button: re-assigns src to bypass cross-origin restrictions cleanly
+      $("reload").addEventListener("click", () => {
+        const frame = frames.get(currentApp().id);
+        frame.src = frame.src;
+      });
+
+      $("popout").addEventListener("click", () => open(currentApp().url, "_blank"));
+
+      $("close").addEventListener("click", () => {
+        const { id } = currentApp();
+        frames.get(id).remove();
+        frames.delete(id);
+        location.hash = "";
+      });
+
+      $("fullscreen").addEventListener("click", () => {
+        $("viewport")
+          .requestFullscreen()
+          .catch(() => {});
+      });
+
+      $("theme").addEventListener("click", () => {
+        const names = Object.keys(THEMES);
+        applyTheme(names[(names.indexOf(localStorage.getItem("portal_theme")) + 1) % names.length]);
+      });
+
+      addEventListener("hashchange", render);
+
+      body.classList.toggle("narrow", localStorage.getItem("portal_sidebar_collapsed") === "true");
+      applyTheme(localStorage.getItem("portal_theme") ?? "system");
+      updateClock();
+      setInterval(updateClock, 1000);
+      updateStatus();
+      setInterval(updateStatus, 30_000);
+
+      // Restore state on load: URL hash > localStorage > Overview
+      if (!location.hash)
+        history.replaceState(null, "", "#" + (localStorage.getItem("portal_active_tab") ?? ""));
+      render();
+    </script>
+  </body>
+</html>

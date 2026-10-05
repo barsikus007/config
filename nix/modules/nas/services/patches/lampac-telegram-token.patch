@@ -1,0 +1,10 @@
+--- a/module/LampaWeb/plugins/telegram_auth_gate.js
++++ b/module/LampaWeb/plugins/telegram_auth_gate.js
+@@ -514,5 +514,6 @@
+     var uid0 = Lampa.Storage.get(CONFIG.lsUidKey, '');
+     if (uid0) url = Lampa.Utils.addUrlComponent(url, 'uid=' + encodeURIComponent(uid0));
+-    url = Lampa.Utils.addUrlComponent(url, 'token={token}');
++    var token = '{token}';
++    if (token) url = Lampa.Utils.addUrlComponent(url, 'token=' + token);
+     return url;
+   }

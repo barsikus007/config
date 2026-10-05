@@ -1,4 +1,4 @@
-{ lib, username, ... }@args:
+{ lib, ... }@args:
 let
   rootless = args.rootless or false;
   #? for better security and non-root bind mounts
@@ -8,8 +8,6 @@ in
 {
   config = lib.mkMerge [
     {
-      users.users.${username}.extraGroups = [ "docker" ];
-      virtualisation.oci-containers.backend = "docker";
       virtualisation.docker = {
         enable = true;
         rootless = {

@@ -41,6 +41,8 @@
         "read only" = "no";
         "valid users" = username; # ? all users are valid by default
         "hide files" = "/_*/";
+        #? prevent HDD seek stalls on client fsync without dedicated SLOG
+        "strict sync" = "no";
       };
     };
   };

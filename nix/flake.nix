@@ -75,11 +75,6 @@
       url = "github:AshleyYakeley/NixVirt";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    arion = {
-      url = "arion";
-      inputs.nixpkgs.follows = "nixpkgs";
-      inputs.flake-parts.follows = "flake-parts";
-    };
 
     #? packages
     bootvine = {
@@ -284,7 +279,6 @@
           ./modules/services/network-filesystems/samba/nas.nix
           ./modules/services/youtube-music-sync.nix
           ./modules/services/link-downloader.nix
-          ./modules/hermes.nix
           ./modules/containers/docker.nix
           ./modules/containers/podman.nix
           ({ pkgs, ... }: { environment.systemPackages = with pkgs; [ litecli ]; })
@@ -337,9 +331,6 @@
         modules = [ ./hosts/android/droidvm.nix ];
       };
 
-      #? nix run ./nix#checks.x86_64-linux.circus.driver --offline
-      checks.${system}.circus = import ./tests/circus.nix { inherit pkgs; };
-
       #? https://github.com/NixOS/nixpkgs/tree/master/nixos/modules/installer/cd-dvd
       nixosConfigurations."minimalIso-${system}" = nixpkgs.lib.nixosSystem {
         inherit system;
@@ -363,6 +354,12 @@
           })
         ];
       };
+
+      #? nix run ./nix#checks.x86_64-linux.<name>.driver --offline
+      checks.${system} = {
+        circus = import ./tests/circus.nix { inherit pkgs; };
+      }
+      // import ./tests/nas-apps { inherit pkgs self; };
 
       homeConfigurations = nixpkgs.lib.attrsets.mergeAttrsList [
         (mkHomeCfg "nixos" [
