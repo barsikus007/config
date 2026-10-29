@@ -151,9 +151,9 @@ rec {
     nn = "nh os switch ${flakePath} --keep-going";
     nn-home = "nh home switch ${flakePath}";
     nd = "nh clean all";
-    nr = "nix repl --file ${flakePath}/repl.nix";
-    nr-home = "nh home repl ${flakePath}";
-    nr-legacy = "nixos-rebuild repl --flake ${flakePath}";
+    nr = "LD_PRELOAD=${pkgs.flakePackages.editline}/lib/libeditline.so.1 nix repl --file ${flakePath}/repl.nix";
+    nr-home = "LD_PRELOAD=${pkgs.flakePackages.editline}/lib/libeditline.so.1 nh home repl ${flakePath}";
+    nr-legacy = "LD_PRELOAD=${pkgs.flakePackages.editline}/lib/libeditline.so.1 nixos-rebuild repl --flake ${flakePath}";
     ne = "editor ${flakePath}";
     ndiff = "${lib.getExe pkgs.dix} diff ~/.local/state/nix/profiles/$(command ls --sort=time ~/.local/state/nix/profiles | fzf) ~/.local/state/nix/profiles/home-manager";
     nndiff = "${lib.getExe pkgs.dix} diff /nix/var/nix/profiles/$(command ls --sort=time /nix/var/nix/profiles/ | fzf) /nix/var/nix/profiles/system";

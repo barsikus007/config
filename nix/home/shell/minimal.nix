@@ -92,6 +92,23 @@ in
     '';
   };
 
+  #? only what /etc/inputrc and readline defaults lack; nix repl uses editline, see packages/auto/libs/editline.nix
+  programs.readline = {
+    enable = true;
+    bindings = {
+      # alt + left / right
+      "\\e[1;3D" = "backward-word";
+      "\\e[1;3C" = "forward-word";
+
+      # alt + delete
+      "\\e[3;3~" = "kill-word";
+
+      # ctrl + backspace / ctrl + delete
+      "\\C-h" = "backward-kill-word";
+      "\\e[3;5~" = "kill-word";
+    };
+  };
+
   programs.fd.enable = true;
   programs.fzf.enable = true;
   programs.ripgrep.enable = true;
