@@ -25,7 +25,7 @@ debug {
 }
 
 //? asus
-/- output "eDP-1" {
+/-output "eDP-1" {
     mode "1920x1080@120.003"
 
     // scale 1.0

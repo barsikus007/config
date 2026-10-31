@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+set -o errexit -o nounset -o pipefail
+
+# switch Sunshine between the temporary iPad output and the normal desktop
+unit=sunshine-ipad.service
+
+active() {
+  systemctl --user --quiet is-active "$unit"
+}
+
+enable_ipad() {
+  active && return 0
+  if [[ $(kanshictl status) != 'Current profile: home-samsung' ]] ||
+    ! niri msg --json outputs | jq --exit-status '."HDMI-A-1".logical != null' >/dev/null; then
+    printf 'connect Samsung C27JG5x to HDMI-A-1 and check the home-samsung profile\n' >&2
+    return 1
+  fi
+  systemctl --user start "$unit"
+}
+
+disable_ipad() {
+  systemctl --user stop "$unit"
+}
+
+status_ipad() {
+  #? consume the full IPC response to avoid EPIPE under pipefail
+  niri msg --json outputs | jq --raw-output '
+    if .iPad.logical then "iPad: active"
+    elif has("iPad") then "iPad: disabled"
+    else "iPad: absent" end
+  '
+  if active; then
+    printf 'sunshine: iPad\n'
+  elif systemctl --user --quiet is-active sunshine.service; then
+    printf 'sunshine: default\n'
+  else
+    printf 'sunshine: inactive\n'
+  fi
+}
+
+case "${1:-toggle}" in
+  (on|enable|1) enable_ipad ;;
+  (off|disable|revert|0) disable_ipad ;;
+  (status) status_ipad ;;
+  (toggle)
+    if active; then
+      disable_ipad
+    else
+      enable_ipad
+    fi
+    ;;
+  (*)
+    printf 'usage: %s [on|off|toggle|status]\n' "$0" >&2
+    exit 1
+    ;;
+esac

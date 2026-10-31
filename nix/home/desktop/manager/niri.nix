@@ -324,31 +324,23 @@ in
     };
   };
 
-  services.kanshi = {
-    enable = true;
-    settings = [
-      {
-        profile.name = "standalone";
-        profile.outputs = [
-          {
-            criteria = "eDP-1";
-            mode = "1920x1080@120.003";
-            scale = 1.0;
-          }
-        ];
-      }
-      {
-        profile.name = "home-samsung";
-        profile.outputs = [
-          {
-            criteria = "Samsung Electric Company C27JG5x HTOM700073";
-            mode = "2560x1440@144.000";
-          }
-          {
-            criteria = "eDP-1";
-            mode = "1920x1080@120.003";
+  services.kanshi =
+    let
+      laptop = {
+        criteria = "eDP-1";
+        mode = "1920x1080@120.003";
+        scale = 1.0;
+      };
+      samsung = [
+        {
+          criteria = "Samsung Electric Company C27JG5x HTOM700073";
+          mode = "2560x1440@144.000";
+          position = "1920,0";
+        }
+        (
+          laptop
+          // {
             position = "0,360";
-            scale = 1.0;
 
             # position = "0,540";
             # scale = 1.2;
@@ -356,26 +348,43 @@ in
             # position = "0,720";
             # scale = 1.5;
           }
-        ];
-      }
-      {
-        profile.name = "home-TV";
-        profile.outputs = [
-          {
-            criteria = "eDP-1";
-            mode = "1920x1080@120.003";
-            position = "0,1080";
-            scale = 1.0;
-          }
-          {
-            criteria = "Samsung Electric Company SAMSUNG 0x01000000";
-            mode = "1920x1080@60";
-            position = "0,0";
-          }
-        ];
-      }
-    ];
-  };
+        )
+      ];
+    in
+    {
+      enable = true;
+      settings = [
+        {
+          profile.name = "standalone";
+          profile.outputs = [ laptop ];
+        }
+        {
+          profile.name = "home-samsung";
+          profile.outputs = samsung;
+        }
+        {
+          profile.name = "home-samsung-ipad";
+          profile.outputs = samsung ++ [
+            {
+              criteria = "iPad";
+              position = "2688,1440";
+              scale = 1.0;
+            }
+          ];
+        }
+        {
+          profile.name = "home-TV";
+          profile.outputs = [
+            (laptop // { position = "0,1080"; })
+            {
+              criteria = "Samsung Electric Company SAMSUNG 0x01000000";
+              mode = "1920x1080@60";
+              position = "0,0";
+            }
+          ];
+        }
+      ];
+    };
 
   services.polkit-gnome.enable = lib.mkDefault true; # ? polkit from wiki
 }

@@ -23,10 +23,11 @@ let
 
   #? sets $external and $external_name (the only enabled non-laptop output, empty when none or several) and $preferred
   #? (the display replay should record: the external one, else the only output, else empty) from $outputs;
-  #? disabled outputs (no logical size), like niri's Virtual-1, don't count
+  #? skip disabled outputs and the iPad stream, which has no KMS connector
+  replayOutputs = ''to_entries | map(select(.value.logical != null and .key != "iPad"))'';
   parseOutputs = ''
     eval "$(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output '
-      to_entries | map(select(.value.logical != null)) as $all |
+      ${replayOutputs} as $all |
       ($all | map(select(.key | startswith("eDP") | not))) as $ext |
       (if ($ext | length) == 1 then $ext[0] else null end) as $e |
       (if ($all | length) == 1 then $all[0].key else null end) as $only |
@@ -344,7 +345,7 @@ in
               while IFS= read -r m; do
                 [ -n "$m" ] || continue
                 actions+=("--action=$m=Record on $m")
-              done < <(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output 'to_entries[] | select(.value.logical != null) | .key')
+              done < <(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output '${replayOutputs}[] | .key')
               actions+=("--action=disable=Do not record")
 
               chosen="$(${notify} \
@@ -359,7 +360,7 @@ in
                   ;;
                 (*)
                   #? no answer: record the focused display
-                  target="''${chosen:-$(${niri} msg --json focused-output 2>/dev/null | ${jq} --raw-output '.name // empty' || true)}"
+                  target="''${chosen:-$(${niri} msg --json focused-output 2>/dev/null | ${jq} --raw-output 'select(.name != "iPad") | .name // empty' || true)}"
                   ;;
               esac
             fi
