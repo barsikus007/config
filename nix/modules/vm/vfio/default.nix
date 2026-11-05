@@ -1,5 +1,7 @@
 {
+  config,
   lib,
+  pkgs,
   inputs,
   username,
   ...
@@ -56,6 +58,41 @@
     ];
     blacklistNvidia = true;
   };
+
+  systemd.services.dgpu-hybrid = {
+    description = "Hand the dGPU from vfio-pci to NVIDIA";
+    path = [
+      pkgs.kmod
+      config.systemd.package
+    ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      modprobe --remove vfio-pci
+      modprobe --all nvidia nvidia_modeset nvidia_uvm nvidia_drm
+    ''
+    + lib.optionalString config.services.cardwired.enable ''
+      #? cardwired rescans GPUs on nvidia bind, before nvidia_drm makes its nodes, and would leave the dGPU open
+      udevadm settle
+      systemctl restart cardwired.service
+    '';
+  };
+
+  #? on vfio there is nothing to hide, and cardwired started then finds no offload GPU and saves Hybrid
+  #? over the chosen mode; so it only runs while nvidia is loaded: dgpu-hybrid starts it, the vfio switch stops it
+  systemd.services.cardwired.wantedBy = lib.mkIf config.services.cardwired.enable (lib.mkForce [ ]);
+
+  #? games enable the dGPU without a password
+  security.polkit.extraConfig = /* javascript */ ''
+    polkit.addRule(function(action, subject) {
+        if (action.id == "org.freedesktop.systemd1.manage-units" &&
+            action.lookup("unit") == "dgpu-hybrid.service" &&
+            action.lookup("verb") == "start" &&
+            subject.isInGroup("wheel"))
+        {
+            return polkit.Result.YES;
+        }
+    });
+  '';
 
   virtualisation.kvmfr = {
     enable = true;

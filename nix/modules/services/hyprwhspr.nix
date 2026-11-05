@@ -1053,6 +1053,8 @@ in
   #! node, which bypasses the filters entirely (noise removal etc. measurably help recognition)
   #? cpal has no way to name a pipewire node, but the alsa-pipewire plugin honours PIPEWIRE_NODE
   systemd.user.services.hyprwhspr-rs.environment.PIPEWIRE_NODE = "easyeffects_source";
+  #? the local backend runs whisper-cli (whisper-cpp-offload) from here; see whisper-server below
+  systemd.user.services.hyprwhspr-rs.environment.CARDWIRE_ALLOW = "1";
   systemd.user.services.hyprwhspr-rs.serviceConfig.EnvironmentFile = "-%h/.config/hyprwhspr-rs/env";
 
   #! resident whisper model: ~2.2x faster than respawning whisper-cli per dictation
@@ -1063,6 +1065,8 @@ in
   #? an explicit `systemctl stop` (idle timer) is NOT a restart trigger, so it stays down
   systemd.user.services.whisper-server = {
     description = "Resident whisper.cpp server for hyprwhspr-rs";
+    #? picks nvidia when its driver is loaded; in Smart mode cardwire would hide it and whisper would fall to the iGPU
+    environment.CARDWIRE_ALLOW = "1";
     serviceConfig = {
       ExecStart = whisperServerStart;
       Restart = "always";

@@ -1,4 +1,10 @@
-{ pkgs, username, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  username,
+  ...
+}:
 {
   imports = [
     ./obs.nix
@@ -25,11 +31,17 @@
       (
         #! https://github.com/ValveSoftware/steam-for-linux/issues/3453
         let
+          hasDgpuUnit = if config.systemd.services ? dgpu-hybrid then "True" else "False";
+          systemctl = lib.getExe' pkgs.systemd "systemctl";
+          systemd-run = lib.getExe' pkgs.systemd "systemd-run";
+          gamemoded = lib.getExe' pkgs.gamemode "gamemoded";
+          vulkaninfo = lib.getExe' pkgs.vulkan-tools "vulkaninfo";
           gameDispatcher = /* python */ ''
             #!/usr/bin/env python3
             import configparser
             import os
             import shlex
+            import subprocess
             import sys
 
             DIR = os.path.dirname(os.path.abspath(__file__))
@@ -56,24 +68,90 @@
             # 1. GPU offload configuration
             gpu_pref = cfg.get("gpu", "auto")
             nvidia_active = os.path.isdir("/proc/driver/nvidia/gpus")
+            #? "run" is Steam's install scripts (iscriptevaluator.exe), not the game
+            is_game_run = len(sys.argv) > 1 and sys.argv[1] == "waitforexitandrun"
 
-            if gpu_pref == "nvidia" or (gpu_pref == "auto" and nvidia_active):
+            #? use the host user manager, not the game's namespace or environment
+            def run_on_host(command, timeout):
+                return subprocess.run(
+                    [
+                        "${systemd-run}",
+                        "--user", "--wait", "--pipe", "--collect", "--quiet",
+                        "--service-type=exec", "--property=RuntimeMaxSec=140",
+                        "--expand-environment=no", "--",
+                    ] + command,
+                    stdin=subprocess.DEVNULL,
+                    capture_output=True,
+                    text=True,
+                    timeout=timeout,
+                    check=False,
+                )
+
+            def abort(title, message):
+                print(f"steam dispatcher: {message}", file=sys.stderr)
+                try:
+                    run_on_host([
+                        "${lib.getExe pkgs.libnotify}", "--app-name=Steam",
+                        "--icon=video-display", title, message,
+                    ], timeout=5)
+                except (OSError, subprocess.TimeoutExpired):
+                    pass
+                sys.exit(1)
+
+            switched = False
+            if is_game_run and gpu_pref == "nvidia" and not nvidia_active:
+                switched = True
+                if ${hasDgpuUnit}:
+                    try:
+                        started = run_on_host(
+                            ["${systemctl}", "start", "dgpu-hybrid.service"],
+                            timeout=60,
+                        )
+                        detail = (started.stdout + started.stderr).strip()
+                    except (OSError, subprocess.TimeoutExpired) as error:
+                        detail = str(error)
+                else:
+                    detail = "dgpu-hybrid.service is not defined on this host"
+                nvidia_active = os.path.isdir("/proc/driver/nvidia/gpus")
+                if not nvidia_active:
+                    abort("NVIDIA not enabled", f"could not enable NVIDIA, the game was not started: {detail}")
+
+            use_nvidia = nvidia_active and gpu_pref != "integrated"
+            #? in Smart mode cardwire hides the dGPU from everything else; "0" also keeps it from adding the game to its own policy db
+            os.environ["CARDWIRE_ALLOW"] = "1" if use_nvidia else "0"
+            if use_nvidia:
                 os.environ["__NV_PRIME_RENDER_OFFLOAD"] = "1"
                 os.environ["__NV_PRIME_RENDER_OFFLOAD_PROVIDER"] = "NVIDIA-G0"
                 os.environ["__GLX_VENDOR_LIBRARY_NAME"] = "nvidia"
                 os.environ["__VK_LAYER_NV_optimus"] = "NVIDIA_only"
 
+            if switched:
+                #? pressure-vessel may have captured drivers before NVIDIA was enabled
+                try:
+                    devices = subprocess.run(
+                        ["${vulkaninfo}", "--summary"],
+                        capture_output=True, text=True, timeout=15, check=False,
+                    )
+                    vulkan_nvidia = devices.returncode == 0 and any(
+                        line.split("=", 1)[0].strip() == "vendorID"
+                        and line.split("=", 1)[1].strip().lower() == "0x10de"
+                        for line in devices.stdout.splitlines() if "=" in line
+                    )
+                except (OSError, subprocess.TimeoutExpired):
+                    vulkan_nvidia = False
+                if not vulkan_nvidia:
+                    abort("NVIDIA unavailable", "NVIDIA is enabled but unavailable in this game container. Restart Steam and launch the game again.")
+
             # 2. GameMode
-            if cfg.getboolean("gamemode", fallback=False):
-                preload = "libgamemodeauto.so.0"
-                current_preload = os.environ.get("LD_PRELOAD", "")
-                os.environ["LD_PRELOAD"] = (
-                    f"{preload}:{current_preload}" if current_preload else preload
-                )
+            #? no libgamemodeauto in the container, so register proton itself: it lives as long as the game
+            if is_game_run and cfg.getboolean("gamemode", fallback=False):
+                try:
+                    run_on_host(["${gamemoded}", f"--request={os.getpid()}"], timeout=10)
+                except (OSError, subprocess.TimeoutExpired) as error:
+                    print(f"steam dispatcher: gamemode unavailable: {error}", file=sys.stderr)
 
             # 3. binary wrapper (e.g. gamescope) - only during actual game execution
             wrapper = cfg.get("wrapper", "").strip()
-            is_game_run = len(sys.argv) > 1 and sys.argv[1] in ("run", "waitforexitandrun")
 
             if wrapper and is_game_run:
                 cmd = shlex.split(wrapper) + [REAL_PROTON] + sys.argv[1:]
@@ -113,6 +191,8 @@
   };
 
   programs.gamemode.enable = true;
+  #? polkit rule of gamemode lets only this group set governor / split-lock
+  users.users.${username}.extraGroups = [ "gamemode" ];
   programs.gamescope.enable = true;
   environment.systemPackages = with pkgs; [
     protonup-qt

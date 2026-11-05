@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ lib, pkgs, ... }:
 {
   services.lact =
     let
@@ -25,6 +25,27 @@
         };
       };
     };
+  #? hides the dGPU from everything not allowed explicitly while it is on nvidia
+  services.cardwired = {
+    enable = true;
+    settings = {
+      #? also hides /dev/nvidiactl and nvidia_icd.json: otherwise every Vulkan app on the iGPU opens nvidiactl and pins the nvidia module
+      experimental_nvidia_block = true;
+    };
+  };
+
+  #? the stock nvidia-offload plus CARDWIRE_ALLOW, otherwise cardwire (Smart) hides the dGPU from what it launches
+  hardware.nvidia.prime.offload.enableOffloadCmd = lib.mkForce false;
+  environment.systemPackages = [
+    (pkgs.writeShellScriptBin "nvidia-offload" ''
+      export CARDWIRE_ALLOW=1
+      export __NV_PRIME_RENDER_OFFLOAD=1
+      export __NV_PRIME_RENDER_OFFLOAD_PROVIDER=NVIDIA-G0
+      export __GLX_VENDOR_LIBRARY_NAME=nvidia
+      export __VK_LAYER_NV_optimus=NVIDIA_only
+      exec "$@"
+    '')
+  ];
   systemd.services.lactd.serviceConfig.ExecStartPre = [
     "-${pkgs.coreutils}/bin/rm --force /run/lactd.sock"
     "${pkgs.coreutils}/bin/cp --remove-destination /etc/static/lact/config.yaml /etc/lact/config.yaml"
