@@ -21,6 +21,6 @@ in
   };
 
   services.udev.extraRules = ''
-    ACTION=="change", SUBSYSTEM=="drm", ENV{HOTPLUG}=="1", RUN+="${userctl} start gsr-ui-monitor-hotplug.service"
+    ACTION=="change", SUBSYSTEM=="drm", KERNEL=="card1*", ENV{HOTPLUG}=="1", RUN+="${userctl} start gsr-ui-monitor-hotplug.service"
   '';
 }

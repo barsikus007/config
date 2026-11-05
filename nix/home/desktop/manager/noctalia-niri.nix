@@ -245,7 +245,7 @@ in
             {
               id = "tools";
               members = [
-                "noctalia/screen_recorder:recorder"
+                "ogurez/gsr-indicator:indicator"
                 "alexander/screen-toolkit:widget"
                 "thepunkoff/pomodoro:widget"
                 "pozzoo/hassio:status"
@@ -397,7 +397,7 @@ in
       };
       plugins = {
         enabled = [
-          "noctalia/screen_recorder"
+          "ogurez/gsr-indicator"
           "noctalia/kaomoji"
 
           "whyoolw/sharednd"
@@ -409,6 +409,12 @@ in
           "demencia89/androidconnect"
         ];
         source = [
+          {
+            name = "gsr-indicator";
+            kind = "path";
+            location = "/home/ogurez/config/nix/home/desktop/manager/noctalia-plugins";
+            enabled = true;
+          }
           {
             name = "official";
             kind = "git";

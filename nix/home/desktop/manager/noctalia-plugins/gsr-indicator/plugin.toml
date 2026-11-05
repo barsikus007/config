@@ -1,0 +1,15 @@
+id = "ogurez/gsr-indicator"
+name = "GSR Indicator"
+version = "1.0.0"
+plugin_api = 17
+author = "ogurez"
+description = "Show external GPU Screen Recorder processes."
+icon = "video"
+
+[[service]]
+id = "monitor"
+entry = "monitor.luau"
+
+[[widget]]
+id = "indicator"
+entry = "indicator.luau"
