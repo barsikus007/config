@@ -1,5 +1,6 @@
-{ lib, username, ... }:
-#! 30Mb
+{ lib, ... }:
+#! 13Mb
+#? config for userless hosts
 {
   imports = [
     ../shared/options.nix
@@ -9,8 +10,6 @@
     #! 150Kb
     ../shared/nix.nix
     ../modules/home-manager/nixos.nix
-    #! 17Mb
-    ../shared/nh.nix
   ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
@@ -33,13 +32,8 @@
   #! https://github.com/NixOS/nixpkgs/issues/529189
   console.useXkbConfig = true;
 
-  #? don't forget to set a password with ‘passwd’
-  users.users.${username} = {
-    isNormalUser = true;
-    uid = 1000;
-    extraGroups = [ "wheel" ];
-  };
-  nix.settings.trusted-users = [ username ];
+  #? many tools (Python stdlib, uv) hardcode /etc/ssl/cert.pem
+  environment.etc."ssl/cert.pem".source = "/etc/ssl/certs/ca-bundle.crt";
 
   #! 80Kb
   programs.nix-ld.enable = true;

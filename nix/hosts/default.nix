@@ -1,8 +1,18 @@
-{ pkgs, ... }:
-#! 470Mb
+{
+  pkgs,
+  config,
+  username,
+  ...
+}:
+#? config for interactive hosts
+#! 473Mb
 {
   imports = [
     ./minimal.nix
+    #! 17Mb
+    ../shared/nh.nix
+    #! 3Mb
+    ../modules/copy-flake.nix
     #! 9Mb
     ../modules/shell
     #! 13Mb
@@ -17,6 +27,15 @@
     ]
   );
 
+  #? don't forget to set a password with "passwd"
+  users.users.${username} = {
+    isNormalUser = true;
+    uid = 1000;
+    extraGroups = [ "wheel" ];
+    openssh.authorizedKeys.keys = config.users.users.root.openssh.authorizedKeys.keys;
+  };
+  nix.settings.trusted-users = [ username ];
+
   #! 150Mb
   programs.yazi.enable = true;
 
@@ -29,7 +48,4 @@
     vimAlias = true;
   };
   environment.variables.VISUAL = "nvim";
-
-  #? many tools (Python stdlib, uv) hardcode /etc/ssl/cert.pem
-  environment.etc."ssl/cert.pem".source = "/etc/ssl/certs/ca-bundle.crt";
 }

@@ -17,7 +17,6 @@
     "${modulesPath}/profiles/qemu-guest.nix"
     ../../modules/ssh-secure.nix
 
-    ../../modules/copy-flake.nix
     ../../modules/home-manager/simple.nix
   ];
 

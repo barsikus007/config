@@ -148,7 +148,7 @@
           inputs
           username
           ;
-        flakePath = "/home/${username}/config/nix";
+        flakePath = if username == "root" then "/root/config/nix" else "/home/${username}/config/nix";
       };
 
       mkHomeCfg = username: modules: {
@@ -273,7 +273,6 @@
         modules = [
           ./hosts/NAS/configuration.nix
 
-          ./modules/copy-flake.nix
           ./modules/swap.nix
 
           ./modules/services/network-filesystems/samba/nas.nix
@@ -287,7 +286,7 @@
 
       #? nixos-anywhere --flake ./nix#generic-VPS --phases kexec --generate-hardware-config nixos-facter ./nix/hosts/empty-facter.json --target-host <hostname>
       nixosConfigurations."generic-VPS" = nixpkgs.lib.nixosSystem {
-        specialArgs = mkSpecialArgs "nixos";
+        specialArgs = mkSpecialArgs "root";
         modules = [
           ./hosts/vps
           ./hosts/vps/disk-config.nix

@@ -5,7 +5,6 @@
   ];
   imports = [
     ../minimal.nix
-    ../../modules/copy-flake.nix
     #? to compile completions at NixOS buildtime
     ../../shared/zsh-compinit.nix
   ];

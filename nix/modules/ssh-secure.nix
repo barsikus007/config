@@ -1,6 +1,6 @@
-{ lib, username, ... }:
+{ lib, ... }:
 {
-  users.users.${username}.openssh.authorizedKeys.keys = [
+  users.users.root.openssh.authorizedKeys.keys = [
     (lib.strings.removeSuffix "\n" (
       builtins.readFile (
         builtins.fetchurl {

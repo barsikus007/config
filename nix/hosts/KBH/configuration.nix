@@ -2,10 +2,7 @@
 #    e.g: pl-hetzn-01-01; nl-digoc-01-01; nl-digoc-01-02
 {
   imports = [
-    ../.
     ../vps
-
-    ../../modules/copy-flake.nix
 
     ../../modules/wireguard/server/multihop.nix
     ../../modules/wireguard/server/multihop-egress.nix
