@@ -14,7 +14,10 @@
       enable = true;
       settings = {
         version = 7;
-        daemon.log_level = "info";
+        daemon = {
+          log_level = "info";
+          admin_group = "wheel";
+        };
         current_profile = "UV Efficiency";
         profiles = {
           "UV Efficiency".gpus.${ids.gpu.discrete.lactId} = efficiencyConfig;

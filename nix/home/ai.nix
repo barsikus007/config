@@ -36,6 +36,7 @@
       "notify.sh" =
         let
           notify-send = lib.getExe' pkgs.libnotify "notify-send";
+          timeout = lib.getExe' pkgs.coreutils "timeout";
         in
         /* shell */ ''
           #!${lib.getExe pkgs.bash}
@@ -43,7 +44,7 @@
           # run detached in subshell so claude code never blocks
           (
             proj="$(basename "$PWD")"
-            action=$(${notify-send} \
+            action=$(${timeout} 60s ${notify-send} \
               --app-name='Claude Code' \
               --action=default=Focus \
               "Claude Code" \

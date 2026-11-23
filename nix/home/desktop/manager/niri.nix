@@ -370,6 +370,7 @@ in
           profile.outputs = [
             {
               criteria = "Samsung Electric Company C27JG5x HTOM700073";
+              mode = "2560x1440@144.000";
             }
             {
               criteria = "eDP-1";

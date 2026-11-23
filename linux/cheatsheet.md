@@ -127,6 +127,7 @@ distrobox create --name astra --image registry.astralinux.ru/astra/ubi18:latest
 - `sudo cfdisk /dev/...`
   - `sudo parted`
 - `nix shell nixpkgs#ntfsprogs-plus --command sudo ntfsck /dev/disk/by-label/System --repair-auto`
+  - `sudo ntfsfix /dev/disk/by-label/System`
 
 ## ZFS
 

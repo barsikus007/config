@@ -8,6 +8,17 @@
 #? `flake.outputs.nixOnDroidConfigurations.default.config`
 let
   zsh_bin = lib.getExe pkgs.zsh;
+  rm = lib.getExe' pkgs.coreutils "rm";
+  ssh-add = lib.getExe' pkgs.openssh "ssh-add";
+  ssh-agent = lib.getExe' pkgs.openssh "ssh-agent";
+  sshAgentInit = ''
+    export SSH_AUTH_SOCK="''${SSH_AUTH_SOCK:-/tmp/ssh-agent.sock}"
+    ${ssh-add} -l >/dev/null 2>&1
+    if [ $? -eq 2 ]; then
+      ${rm} --force "$SSH_AUTH_SOCK"
+      ${ssh-agent} -a "$SSH_AUTH_SOCK" >/dev/null
+    fi
+  '';
 in
 {
   imports = [
@@ -63,6 +74,8 @@ in
       ../../home
       ../../home/shell
     ];
+    programs.bash.initExtra = sshAgentInit;
+    programs.zsh.initContent = sshAgentInit;
     home.shellAliases = {
       #? sh $(nom build --impure $HOME/config/nix#nixOnDroidConfigurations.default.activationPackage --no-link --print-out-paths)/activate
       nn = lib.mkForce "nix-on-droid switch --flake ${flakePath}";

@@ -181,6 +181,7 @@
         "ru"
         "xn--p1ai"
         "2gis.com"
+        "ixbt.com"
         "avito.st"
         "sberbank.com"
         "alfabank.st"
@@ -191,6 +192,7 @@
         "cdnvideohub.com"
         "otzovik.com"
         "x5static.net"
+        "uni.rest" # kfc etc
       ];
       name = "ru";
       via = "direct";

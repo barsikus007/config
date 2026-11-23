@@ -116,6 +116,11 @@
         // tool specific
     },
     //! AI AI AI
+    "chat.editor.workingSet.enabled": false,
+    "chat.agentSessions.showExternal": "last30Days",
+    "github.copilot.enable": {
+        "*": false,
+    },
     "claudeCode.hideOnboarding": true,
     "claudeCode.disableLoginPrompt": true,
     "claudeCode.preferredLocation": "panel",
@@ -315,7 +320,9 @@
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "redhat.vscode-yaml"
     },
+    "shellformat.useEditorConfig": true,
     "[ignore][properties][jvmoptions][hosts][bat][dockerfile][shellscript]": {
+        "editor.formatOnSave": true,
         "editor.defaultFormatter": "foxundermoon.shell-format"
     },
     "[nginx]": {

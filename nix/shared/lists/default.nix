@@ -12,7 +12,7 @@ builtins.concatLists (
 )
 ++ (with pkgs; [
   #? nix
-  nvd
+  dix
   nurl
   nix-tree
   deploy-rs

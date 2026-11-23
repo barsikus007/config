@@ -17,7 +17,7 @@ alias awgu='sudo systemctl start wg-quick-awg0'
 alias awgw='sudo watch --color '\''WG_COLOR_MODE=always awg show'\'''
 alias b=btop
 alias c=clear
-alias cpr='rsync --verbose --archive --compress --partial --progress --mkpath'
+alias cpr='rsync --archive --compress --partial --info=progress2,stats1 --mkpath'
 alias cu='cd /home/ogurez/config/nix && git pull && cd -'
 alias dc='docker compose'
 alias dcd='dc down'

@@ -48,4 +48,7 @@
     vimAlias = true;
   };
   environment.variables.VISUAL = "nvim";
+
+  #? redundant x11 gui settings app
+  hardware.nvidia.nvidiaSettings = false;
 }

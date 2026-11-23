@@ -14,7 +14,7 @@
   xdg.configFile."handlr/handlr.toml".text = /* toml */ ''
     [[handlers]]
     exec = "steam steam://openurl/%u"
-    regexes = ['^https://(www\.)?(store\.steampowered\.com|steamcommunity\.com)/.*']
+    regexes = ['^https://(www\.)?(store\.steampowered\.com|steamcommunity\.com|help\.steampowered\.com)/.*']
   '';
 
   services.ludusavi.enable = true;

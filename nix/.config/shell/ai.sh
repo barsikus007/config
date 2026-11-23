@@ -6,6 +6,7 @@ claude_reset() {
   jq --indent 2 ' .env |= del(
     .ANTHROPIC_MODEL,
     .ANTHROPIC_DEFAULT_OPUS_MODEL,
+    .CLAUDE_CODE_AUTO_MODE_MODEL,
     .ANTHROPIC_DEFAULT_SONNET_MODEL,
     .ANTHROPIC_DEFAULT_HAIKU_MODEL,
     .ANTHROPIC_DEFAULT_FABLE_MODEL,
@@ -23,6 +24,7 @@ claude_grok() {
     [
       "ANTHROPIC_MODEL",
       "ANTHROPIC_DEFAULT_OPUS_MODEL",
+      "CLAUDE_CODE_AUTO_MODE_MODEL",
       "ANTHROPIC_DEFAULT_SONNET_MODEL",
       "ANTHROPIC_DEFAULT_HAIKU_MODEL",
       "ANTHROPIC_DEFAULT_FABLE_MODEL",
@@ -42,6 +44,7 @@ claude_kimi() {
     [
       "ANTHROPIC_MODEL",
       "ANTHROPIC_DEFAULT_OPUS_MODEL",
+      "CLAUDE_CODE_AUTO_MODE_MODEL",
       "ANTHROPIC_DEFAULT_SONNET_MODEL",
       "ANTHROPIC_DEFAULT_HAIKU_MODEL",
       "ANTHROPIC_DEFAULT_FABLE_MODEL",
@@ -64,8 +67,9 @@ claude_gpt() {
       "ANTHROPIC_DEFAULT_OPUS_MODEL",
       "ANTHROPIC_DEFAULT_FABLE_MODEL"
     ]
-    | map({(.): "cpa-cp/gpt-6.1-sol"}) | add) +
+    | map({(.): "cpa-cp/gpt-6.2-sol"}) | add) +
     ([
+      "CLAUDE_CODE_AUTO_MODE_MODEL",
       "ANTHROPIC_DEFAULT_SONNET_MODEL",
       "CLAUDE_CODE_SUBAGENT_MODEL"
     ]
@@ -89,8 +93,9 @@ claude_gemini() {
       "ANTHROPIC_DEFAULT_OPUS_MODEL",
       "ANTHROPIC_DEFAULT_FABLE_MODEL"
     ]
-    | map({(.): "antigravity/gemini-3.8-flash-high"}) | add) +
+    | map({(.): "antigravity/gemini-4-hydrogen-sonar"}) | add) +
     ([
+      "CLAUDE_CODE_AUTO_MODE_MODEL",
       "ANTHROPIC_DEFAULT_SONNET_MODEL",
       "CLAUDE_CODE_SUBAGENT_MODEL"
     ]

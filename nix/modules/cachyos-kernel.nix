@@ -18,7 +18,12 @@
       # kp = pkgs.cachyosKernels.linuxPackages-cachyos-latest-lto-x86_64-v3;
       inTreeTools = lib.filterAttrs (
         name: val:
-        name != "kernel"
+        !(builtins.elem name [
+          "kernel"
+          "perf"
+          "system76-power"
+          "system76-scheduler"
+        ])
         && (builtins.tryEval (lib.isDerivation val && (val.src or null) == kp.kernel.src)).value or false
       ) kp;
     in

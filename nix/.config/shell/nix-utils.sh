@@ -219,12 +219,12 @@ nix_build_time() {
 }
 
 nnn() {
-  sudo true && nh os switch --keep-going --show-activation-logs "$@" && notify-send 'System build success' && exec $SHELL || notify-send 'System build failed'
+  sudo true && nh os switch --keep-going "$@" && notify-send 'System build success' && exec $SHELL || notify-send 'System build failed'
 }
 nn_remote() {
   local hostname=$1
   shift
-  nh os switch ~/Projects/infra --update-input public --hostname="$hostname" --target-host="$hostname" --show-activation-logs "$@"
+  nh os switch ~/Projects/infra --update-input public --hostname="$hostname" --target-host="$hostname" "$@"
 }
 nnas() {
   nn_remote NAS --build-host=NAS --elevation-strategy=passwordless "$@"
@@ -272,7 +272,7 @@ nix_build_and_link() {
 }
 
 nix_home_manager_build_and_link() {
-  # TODO: nvd to determine is config changed/changed paths and link
+  # TODO: use dix to determine is config changed/changed paths and link
   NIX_REPL=$1
 
   NIX_FILE=$2

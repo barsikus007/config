@@ -169,12 +169,14 @@
           multizone_on: false,
       )
     '';
-    #! force stop fans
-    #? p=$(asusctl profile get | awk '/Active profile/ {print $3}') && asusctl fan-curve --mod-profile $p --fan cpu --data "20c:0%,44c:0%,47c:0%,50c:0%,53c:0%,56c:0%,60c:0%,98c:0%" && asusctl fan-curve --mod-profile $p --fan gpu --data "20c:0%,44c:0%,47c:0%,50c:0%,53c:0%,56c:0%,60c:0%,98c:0%" && asusctl fan-curve --mod-profile $p --enable-fan-curves true
+    #! force stop fans (https://github.com/cronosun/atrofac/blob/master/ADVANCED.md#limits)
+    #? p=$(asusctl profile get | awk '/Active profile/ {print $3}') && asusctl fan-curve --mod-profile "$p" --fan cpu --data "39c:0%,49c:0%,59c:0%,69c:0%,79c:31%,89c:49%,99c:56%,100c:56%" && asusctl fan-curve --mod-profile "$p" --fan gpu --data "39c:0%,49c:0%,59c:0%,69c:0%,79c:34%,89c:51%,99c:61%,100c:61%" && asusctl fan-curve --mod-profile "$p" --enable-fan-curves true
     #! airplane mode xD
-    #? p=$(asusctl profile get | awk '/Active profile/ {print $3}') && asusctl fan-curve --mod-profile $p --fan cpu --data "20c:100%,44c:100%,47c:100%,50c:100%,53c:100%,56c:100%,60c:100%,98c:100%" && asusctl fan-curve --mod-profile $p --fan gpu --data "20c:100%,44c:100%,47c:100%,50c:100%,53c:100%,56c:100%,60c:100%,98c:100%" && asusctl fan-curve --mod-profile $p --enable-fan-curves true
+    #? p=$(asusctl profile get | awk '/Active profile/ {print $3}') && asusctl fan-curve --mod-profile "$p" --fan cpu --data "20c:100%,44c:100%,47c:100%,50c:100%,53c:100%,56c:100%,60c:100%,98c:100%" && asusctl fan-curve --mod-profile "$p" --fan gpu --data "20c:100%,44c:100%,47c:100%,50c:100%,53c:100%,56c:100%,60c:100%,98c:100%" && asusctl fan-curve --mod-profile "$p" --enable-fan-curves true
     #! reset to config values
-    #? asusctl fan-curve --default
+    #? sudo cp --force /etc/static/asusd/fan_curves.ron /etc/asusd/fan_curves.ron && sudo systemctl restart asusd.service
+    #! monitor curves
+    #? watch --interval 1 'for f in /sys/class/hwmon/hwmon*/fan*_input; do echo "$(< ${f%_input}_label): $(< $f) RPM"; done'
     fanCurvesConfig.text = /* rust */ ''
       (
           profiles: (
@@ -226,6 +228,7 @@
                       enabled: true,
                   ),
               ],
+              custom: [],
           ),
       )
     '';
@@ -255,7 +258,6 @@
 
   #? asusd USB handle to AniMe (ITE 193b) dies after resume; hid-generic reclaims iface 0
   #? keyboard backlight also comes back on and needs asusd up
-  #? intel (ax200/ax210) bt controller desyncs on s3 resume leaving adapter non-connectable for ble peripherals
   powerManagement.resumeCommands =
     let
       systemctl = lib.getExe' config.systemd.package "systemctl";
@@ -263,7 +265,6 @@
     in
     /* shell */ ''
       ${systemctl} restart asusd.service
-      ${systemctl} restart bluetooth.service
       for _ in 1 2 3 4 5; do
         ${asusctl} leds set off && sleep 0.5
       done
