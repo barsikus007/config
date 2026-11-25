@@ -47,7 +47,9 @@
         ".config/sunshine" # ? auth
         ".config/Moonlight Game Streaming Project"
       ]
-      ++ lib.optional config.services.rustdesk-server.enable ".config/rustdesk"
+      ++ lib.optional (lib.any (
+        p: lib.getName p == "rustdesk"
+      ) config.environment.systemPackages) ".config/rustdesk"
       ++ lib.optional (builtins.elem "adbusers" (
         config.users.users.${username}.extraGroups or [ ]
       )) ".android"

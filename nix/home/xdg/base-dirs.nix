@@ -33,7 +33,7 @@ in
   #?   https://bugzilla.mozilla.org/show_bug.cgi?id=2005167
   #?   hardcoded in home-manager too (modules/misc/mozilla-messaging-hosts.nix), no option
 
-  #? .gemini  https://github.com/google-gemini/gemini-cli/issues/2815
+  #? .gemini  https://github.com/google-gemini/gemini-cli/issues/1825
   #? .parsec .parsec-persistent  closed source
 
   #? .pki  chromium hardcodes .pki/nssdb, the string sits right in the electron binary

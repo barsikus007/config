@@ -60,6 +60,21 @@ in
         directories = mkEntriesOption "Directories to persist, relative to the user home";
         files = mkEntriesOption "Files to persist, relative to the user home";
       };
+
+      #? persisted across reboots, excluded from snapshots and backups
+      shit = {
+        dir = mkOption {
+          type = types.nullOr types.str;
+          default = null;
+          description = "Root of the unbacked persistent filesystem, falls back to persist.dir when null";
+        };
+        directories = mkEntriesOption "System directories to persist without backups";
+        files = mkEntriesOption "System files to persist without backups";
+        home = {
+          directories = mkEntriesOption "Home directories to persist without backups";
+          files = mkEntriesOption "Home files to persist without backups";
+        };
+      };
     };
 
     #? per-profile hooks run by power-profile-hook in modules/services/power-profiles.nix

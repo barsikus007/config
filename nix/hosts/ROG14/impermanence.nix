@@ -4,6 +4,8 @@
     ../../modules/impermanence/on-zfs.nix
   ];
 
+  custom.persist.shit.dir = "/shit";
+
   environment.persistence.${config.custom.persist.dir} = {
     # enable = false;
     directories = [
@@ -37,15 +39,6 @@
         #? games
         ".parsec"
         ".parsec-persistent"
-
-        ".cache/.bun" # ? tools installed with bunx
-        ".cache/thumbnails" # ? dolphin/gtk previews (freedesktop spec)
-        ".cache/tlrc"
-        #! vulkan shader caches: without them the first whisper run on the nvidia dGPU spends
-        #! ~19s compiling pipelines (vs ~0.3s warm); mesa/radv recompile fast but still cost
-        ".cache/nvidia" # ? proprietary driver GLCache
-        ".cache/mesa_shader_cache"
-        ".cache/radv_builtin_shaders"
 
         ".config/.wrangler" # ? cloudflare cli
         ".config/cachix"
@@ -106,6 +99,20 @@
           ];
     };
   };
+
+  environment.persistence.${config.custom.persist.shit.dir} = {
+    users.${username}.directories = [
+      ".cache/.bun" # ? tools installed with bunx
+      ".cache/thumbnails" # ? dolphin/gtk previews (freedesktop spec)
+      ".cache/tlrc"
+      #! vulkan shader caches: without them the first whisper run on the nvidia dGPU spends
+      #! ~19s compiling pipelines (vs ~0.3s warm); mesa/radv recompile fast but still cost
+      ".cache/nvidia" # ? proprietary driver GLCache
+      ".cache/mesa_shader_cache"
+      ".cache/radv_builtin_shaders"
+    ];
+  };
+
   systemd.tmpfiles.rules = [
     #? Syntax: Type Path Mode User Group Age Argument
     #? man tmpfiles.d

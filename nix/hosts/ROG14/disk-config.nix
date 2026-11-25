@@ -155,6 +155,10 @@ in
             type = "zfs_fs";
             mountpoint = "/persistent";
           };
+          "shit" = {
+            type = "zfs_fs";
+            mountpoint = "/shit";
+          };
           "vms" = {
             type = "zfs_fs";
             options = {

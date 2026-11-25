@@ -8,7 +8,8 @@
 #? https://github.com/nix-community/impermanence
 let
   cfg = config.custom.persist;
-  hm = config.home-manager.users.${username}.custom.persist.home;
+  hm = config.home-manager.users.${username}.custom.persist;
+  shitDir = if cfg.shit.dir != null then cfg.shit.dir else cfg.dir;
 in
 {
   imports = [
@@ -20,41 +21,66 @@ in
     ./auto-home.nix
   ];
 
-  fileSystems.${cfg.dir}.neededForBoot = true;
+  fileSystems = lib.mkMerge [
+    { ${cfg.dir}.neededForBoot = true; }
+    (lib.mkIf (cfg.shit.dir != null) {
+      ${cfg.shit.dir}.neededForBoot = true;
+    })
+  ];
 
-  environment.persistence.${cfg.dir} = {
-    hideMounts = true;
+  environment.persistence = lib.mkMerge [
+    {
+      ${cfg.dir} = {
+        hideMounts = true;
 
-    directories = lib.unique (
-      [
-        # "/etc/ssh"
-        # "/var/db" # ? ./sudo/lectured/$(id --user)
+        directories = lib.unique (
+          [
+            # "/etc/ssh"
+            # "/var/db" # ? ./sudo/lectured/$(id --user)
 
-        "/var/lib/nixos" # ? https://nixos.org/manual/nixos/unstable/#sec-state-users
-        "/var/lib/systemd" # ? https://nixos.org/manual/nixos/unstable/#sec-var-systemd
+            "/var/lib/nixos" # ? https://nixos.org/manual/nixos/unstable/#sec-state-users
+            "/var/lib/systemd" # ? https://nixos.org/manual/nixos/unstable/#sec-var-systemd
 
-        "/var/log" # ? https://nixos.org/manual/nixos/unstable/#sec-var-journal
-      ]
-      ++ cfg.directories
-    );
-    files = lib.unique (
-      [
-        # ! sadly, there is no way to pass secrets to initrd
-        "/etc/machine-id" # ? https://nixos.org/manual/nixos/unstable/#sec-machine-id
-      ]
-      ++ cfg.files
-    );
-    users.${username} = {
-      directories = lib.unique (
-        [
-          ".cache/nix" # ? URL -> store path / narHash mapping
+            "/var/log" # ? https://nixos.org/manual/nixos/unstable/#sec-var-journal
+          ]
+          ++ cfg.directories
+        );
+        files = lib.unique (
+          [
+            # ! sadly, there is no way to pass secrets to initrd
+            "/etc/machine-id" # ? https://nixos.org/manual/nixos/unstable/#sec-machine-id
+          ]
+          ++ cfg.files
+        );
+        users.${username} = {
+          directories = lib.unique (
+            [
+              ".config/zsh"
+            ]
+            ++ cfg.home.directories
+            ++ hm.home.directories
+          );
+          files = lib.unique (cfg.home.files ++ hm.home.files);
+        };
+      };
+    }
+    {
+      ${shitDir} = {
+        hideMounts = true;
 
-          ".config/zsh"
-        ]
-        ++ cfg.home.directories
-        ++ hm.directories
-      );
-      files = lib.unique (cfg.home.files ++ hm.files);
-    };
-  };
+        directories = lib.unique cfg.shit.directories;
+        files = lib.unique cfg.shit.files;
+        users.${username} = {
+          directories = lib.unique (
+            [
+              ".cache/nix" # ? URL -> store path / narHash mapping
+            ]
+            ++ cfg.shit.home.directories
+            ++ hm.shit.home.directories
+          );
+          files = lib.unique (cfg.shit.home.files ++ hm.shit.home.files);
+        };
+      };
+    }
+  ];
 }
