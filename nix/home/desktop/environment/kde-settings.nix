@@ -58,9 +58,10 @@
       "QtProject.conf"."FileDialog"."shortcuts" = lib.concatStringsSep ", " [
         "file:"
         "file://${config.home.homeDirectory}"
+        "file:///persistent${config.home.homeDirectory}"
         "file://${config.home.homeDirectory}/Downloads"
         "file://${config.home.homeDirectory}/Sync"
-        "file:///run/media/${config.home.username}/Data/projects"
+        "file://${config.home.homeDirectory}/Projects"
         "file://${config.home.homeDirectory}/Games"
         "file://${config.home.homeDirectory}/Pictures"
         "file://${config.home.homeDirectory}/Videos"

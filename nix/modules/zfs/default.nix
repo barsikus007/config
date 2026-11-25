@@ -1,4 +1,9 @@
-{ lib, config, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
 let
   zfsFileSystems = lib.filterAttrs (_: fs: fs.fsType == "zfs") config.fileSystems;
   getPool = fs: lib.head (lib.splitString "/" fs.device);
@@ -22,6 +27,11 @@ in
     (_final: prev: { fastfetch = prev.fastfetch.override { zfsSupport = true; }; })
   ];
   virtualisation.docker.storageDriver = lib.mkDefault "zfs";
+
+  #? cap the auto-sized dirty buffer without raising it on hosts with less ram
+  boot.extraModprobeConfig = ''
+    options zfs zfs_dirty_data_max_max=1073741824
+  '';
 
   services.zfs.autoScrub.enable = true;
   services.sanoid = {
@@ -55,5 +65,19 @@ in
     zfs-mount.stopIfChanged = false;
     zfs-share.restartIfChanged = false;
     zfs-share.stopIfChanged = false;
+
+    zfs-arc-limit = {
+      description = "Limit ZFS ARC to a quarter of RAM";
+      wantedBy = [ "multi-user.target" ];
+      after = [ "systemd-modules-load.service" ];
+      unitConfig.ConditionPathExists = "/sys/module/zfs/parameters/zfs_arc_max";
+      serviceConfig = {
+        Type = "oneshot";
+        RemainAfterExit = true;
+      };
+      script = ''
+        ${lib.getExe pkgs.gawk} '/^MemTotal:/ { print $2 * 256 }' /proc/meminfo > /sys/module/zfs/parameters/zfs_arc_max
+      '';
+    };
   };
 }

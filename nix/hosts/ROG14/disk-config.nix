@@ -53,26 +53,32 @@ in
                 mountOptions = [ "umask=0077" ];
               };
             };
-            # zfs = {
-            #   size = "100%";
-            #   content = {
-            #     type = "zfs";
-            #     pool = "zroot";
-            #   };
-            # };
+            swap = {
+              size = "40G";
+              type = "8309";
+              content = {
+                type = "luks";
+                name = "swap";
+                passwordFile = "/tmp/secret.key"; # ? same passphrase as zroot, read only by luksFormat
+                extraFormatArgs = [ "--type luks2" ];
+                content = {
+                  type = "swap";
+                  resumeDevice = true;
+                };
+              };
+            };
+            zfs = {
+              size = "100%";
+              content = {
+                type = "zfs";
+                pool = "zroot";
+              };
+            };
           };
         };
       };
     };
     nodev = {
-      "/run/media/${username}/Data" = {
-        fsType = "ntfs-3g";
-        device = "/dev/disk/by-label/Data";
-        mountOptions = [
-          "rw"
-          "usermapping=${ntfsUserMapping}"
-        ];
-      };
       "/run/media/${username}/System" = {
         fsType = "ntfs-3g";
         device = "/dev/disk/by-label/System";
@@ -112,17 +118,6 @@ in
           "wsize=65536"
         ];
       };
-      # TODO: fallback until big ZFS based /tank
-      "/tank/storage" = {
-        fsType = "none";
-        device = "/run/media/${username}/Data";
-        mountOptions = [
-          "bind"
-          #? without it systemd may bind the still-empty mountpoint
-          "x-systemd.requires-mounts-for=/run/media/${username}/Data"
-          "nofail"
-        ];
-      };
     };
     zpool = {
       "zroot" = {
@@ -160,6 +155,17 @@ in
             type = "zfs_fs";
             mountpoint = "/shit";
           };
+          "tank" = {
+            type = "zfs_fs";
+            options = {
+              mountpoint = "none";
+              normalization = "formC";
+            };
+          };
+          "tank/storage" = {
+            type = "zfs_fs";
+            mountpoint = "/tank/storage";
+          };
           "vms" = {
             type = "zfs_fs";
             options = {
@@ -179,4 +185,8 @@ in
       };
     };
   };
+
+  systemd.tmpfiles.rules = [
+    "d /tank/storage 0755 ${username} ${user.group} -"
+  ];
 }

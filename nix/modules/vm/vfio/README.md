@@ -29,7 +29,6 @@ codename `Windows-Resurrect`
     - 25G good
     - 30G+ best
 - [Virtio-FS](https://wiki.archlinux.org/title/Libvirt#Virtio-FS)
-  - `& "C:\Program Files\Virtio-Win\VioFS\virtiofs.exe" -t Data -m D:`
   - `& "C:\Program Files\Virtio-Win\VioFS\virtiofs.exe" -t System -m S:`
   - or [create service](https://virtio-fs.gitlab.io/howto-windows.html#:~:text=Installing%20the%20virtiofs%20service)
 

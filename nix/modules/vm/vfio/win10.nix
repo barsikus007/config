@@ -121,7 +121,7 @@ let
 
   #region virtiofs
   #? https://wiki.archlinux.org/title/Libvirt#Virtio-FS
-  #? mount in guest: & "C:\Program Files\Virtio-Win\VioFS\virtiofs.exe" -t Data -m D:
+  #? mount in guest: & "C:\Program Files\Virtio-Win\VioFS\virtiofs.exe" -t System -m S:
   memoryBacking = {
     source.type = "memfd";
     access.mode = "shared";
@@ -142,8 +142,7 @@ let
     };
   };
   virtiofsMounts = [
-    (virtiofsMount 11 "Data")
-    (virtiofsMount 12 "System")
+    (virtiofsMount 11 "System")
   ];
   #endregion virtiofs
 

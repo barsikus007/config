@@ -43,6 +43,7 @@
     ../../modules/cachyos-kernel.nix
     ../../modules/zfs
     ../../modules/zfs/backup-source.nix
+    ../../modules/zfs/hibernate.nix
 
     ../../modules/hardware/fingerprint.nix
     ../../modules/hardware/wifi-unlimited.nix
@@ -55,11 +56,10 @@
   });
 
   boot.kernelParams = [
-    #? NixOS param which enables root-shell when stage 1 fails
-    "boot.shell_on_fail"
     #? cap GTT and TTM buffer allocations to prevent GPU memory bloat from starving RAM
     "ttm.pages_limit=2621440" # fourth (10 GiB) of RAM
   ];
+  boot.initrd.systemd.emergencyAccess = true;
 
   #? build aarch64 derivations locally, e.g. the phone guest in hosts/android
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];

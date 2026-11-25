@@ -71,12 +71,6 @@
   #? https://wiki.nixos.org/wiki/Linux_kernel#Enable_SysRq
   boot.kernel.sysctl."kernel.sysrq" = true;
 
-  #? limit arc and dirty write buffers to prevent memory reclaim livelock on single hdd
-  boot.extraModprobeConfig = ''
-    options zfs zfs_arc_max=8589934592
-    options zfs zfs_dirty_data_max=1073741824
-  '';
-
   #? hardware watchdog recovery and panic dump to efi_pstore
   systemd.settings.Manager.RuntimeWatchdogSec = "30s";
   boot.kernel.sysctl."kernel.hardlockup_panic" = 1;

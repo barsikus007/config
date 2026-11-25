@@ -21,7 +21,7 @@
 - <https://wiki.nixos.org/wiki/Waydroid#Mount_host_directories>
   - mount dirs
     - `sudo waydroid shell mkdir /data/adb/modules/<module_id>`
-    - `/run/media/$USER/Data/projects/<module_id>` host
+    - `/home/$USER/Projects/<module_id>` host
     - `/home/$USER/.local/share/waydroid/data/adb/modules/<module_id>` waydroid
 - props
   - `waydroid prop set persist.waydroid.multi_windows true`

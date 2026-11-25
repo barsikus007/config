@@ -119,7 +119,7 @@
     #? L+ = Create symlink, remove existing file if necessary
     "L+ /home/${username}/.ssh 0700 ${username} users - /home/${username}/Sync/home/.ssh/"
 
-    "L+ /home/${username}/.lmstudio 0755 ${username} users - /run/media/${username}/Data/downloads/.lmstudio"
-    "L+ /home/${username}/.local/share/hyprwhspr-rs 0755 ${username} users - /run/media/${username}/Data/downloads/hyprwhspr-rs"
+    "L+ /home/${username}/.lmstudio 0755 ${username} users - /tank/storage/downloads/.lmstudio"
+    "L+ /home/${username}/.local/share/hyprwhspr-rs 0755 ${username} users - /tank/storage/downloads/hyprwhspr-rs"
   ];
 }

@@ -105,12 +105,10 @@ Invoke-WebRequest `
     -OutFile "C:\Windows\Temp\winfsp.msi"
 Start-Process msiexec -ArgumentList "/i C:\Windows\Temp\winfsp.msi /passive" -Wait
 
-# register VirtIO-FS automount services for Data (D:) and System (S:)
+# register VirtIO-FS automount services for System (S:)
 $viofsExe = "C:\Program Files\Virtio-Win\VioFS\virtiofs.exe"
 if (Test-Path $viofsExe) {
-    sc.exe create VirtioFS-Data binPath= "`"$viofsExe`" -t Data -m D:" start= auto depend= "WinFsp.Launcher" DisplayName= "VirtIO-FS Data (D:)"
     sc.exe create VirtioFS-System binPath= "`"$viofsExe`" -t System -m S:" start= auto depend= "WinFsp.Launcher" DisplayName= "VirtIO-FS System (S:)"
-    Start-Service VirtioFS-Data -ErrorAction SilentlyContinue
     Start-Service VirtioFS-System -ErrorAction SilentlyContinue
 }
 #endregion winfsp

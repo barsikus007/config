@@ -8,12 +8,21 @@
 #! vibecoded shitscript which checks size of pending backup
 let
   nasSshHost = "NAS";
+  dataset = "zroot/persistent";
+  target = "tank/backups/ROG14/persistent";
+  remote = "admin@${nasSshHost}";
+  unit = "syncoid-zroot-persistent.service";
 
   #? notify the desktop BEFORE a push when it's unusually big (normal hourly ~<400 MB)
   largeSendThresholdBytes = 2 * 1024 * 1024 * 1024; # ? 2 GiB
 
   systemctl = lib.getExe' config.systemd.package "systemctl";
   journalctl = lib.getExe' config.systemd.package "journalctl";
+  zfs = lib.getExe' config.boot.zfs.package "zfs";
+  ssh = lib.getExe' pkgs.openssh "ssh";
+  timeout = lib.getExe' pkgs.coreutils "timeout";
+  tail = lib.getExe' pkgs.coreutils "tail";
+  notifySend = lib.getExe pkgs.libnotify;
 
   #? ExecCondition: exit 0 → run; 1-254 → clean skip. timeout→124, refused→1: both skip
   #? /dev/tcp is a bash builtin
@@ -26,8 +35,8 @@ let
         (hostname) host=$v ;;
         (port)     port=$v ;;
       esac
-    done < <(${pkgs.openssh}/bin/ssh -G ${nasSshHost})
-    exec ${pkgs.coreutils}/bin/timeout 5 ${lib.getExe pkgs.bash} -c "echo > /dev/tcp/$host/$port"
+    done < <(${ssh} -G ${nasSshHost})
+    exec ${timeout} 5 ${lib.getExe pkgs.bash} -c "echo > /dev/tcp/$host/$port"
   '';
 
   nasBackup = pkgs.writeShellScriptBin "nas-backup" ''
@@ -40,8 +49,8 @@ let
     fi
 
     echo "Forcing backup push to ${nasSshHost}..."
-    sudo ${systemctl} start syncoid-zroot-persistent.service
-    exec ${journalctl} --follow --unit syncoid-zroot-persistent.service
+    sudo ${systemctl} start ${unit}
+    exec ${journalctl} --follow --unit ${unit}
   '';
 
   #? runs as ExecStartPre, so it fires before syncoid streams anything; we can't
@@ -53,9 +62,7 @@ let
   notifyLargeSend = pkgs.writeShellScript "syncoid-notify-large" ''
     set -euo pipefail
 
-    zfs=${config.boot.zfs.package}/bin/zfs
-    dataset=zroot/persistent
-    target=tank/backups/ROG14/persistent
+    dataset=${dataset}
 
     #? only meaningful inside a live graphical session
     bus="/run/user/$(${pkgs.coreutils}/bin/id --user)/bus"
@@ -63,30 +70,54 @@ let
 
     #? newest local snapshot = what this run will push up to (ascending + tail
     #? avoids the SIGPIPE that `sort --buffer-size | head` would trip under pipefail)
-    newest=$("$zfs" list -H -d1 -t snapshot -o name -s creation "$dataset" \
-      | ${pkgs.coreutils}/bin/tail --lines=1)
+    newest=$(${zfs} list -H -d 1 -t snapshot -o name -s creation "$dataset" | ${tail} --lines=1)
     [ -n "$newest" ] || exit 0
 
     #? what the NAS already has → the common base for the incremental
-    tgt=$(${pkgs.coreutils}/bin/timeout 15 ${pkgs.openssh}/bin/ssh -o BatchMode=yes \
-      admin@${nasSshHost} -- zfs list -H -d1 -t snapshot -o name -s creation "$target" \
-      2>/dev/null | ${pkgs.coreutils}/bin/tail --lines=1 || true)
+    nas=$(${timeout} 15 ${ssh} -o BatchMode=yes \
+      ${remote} -- zfs list -H -p -d 1 -t snapshot -o name,guid ${target} \
+      2>/dev/null || true)
+    declare -A nas_guids=()
+    while IFS=$'\t' read -r name guid; do
+      [ -z "$name" ] || nas_guids[''${name#*@}]=$guid
+    done <<< "$nas"
+    #? same base as syncoid: the newest local snapshot with a matching name and guid on the
+    #? NAS; the NAS's own newest may be pruned here already (an hourly after a day offline)
+    common=""
+    while IFS=$'\t' read -r name guid; do
+      [ "''${nas_guids[''${name#*@}]:-}" != "$guid" ] || common=$name
+    done < <(${zfs} list -H -p -d 1 -t snapshot -o name,guid -s creation "$dataset")
     #? no base (empty target / ssh hiccup): skip rather than mis-size a "full" send
-    [ -n "$tgt" ] || exit 0
-    common="$dataset@''${tgt##*@}"
+    [ -n "$common" ] || exit 0
     #? already in sync → nothing to send
     [ "$common" != "$newest" ] || exit 0
 
     #? dry-run the exact stream syncoid will push; `size <bytes>` is the estimate
-    bytes=$("$zfs" send -nPw -I "$common" "$newest" 2>/dev/null \
+    bytes=$(${zfs} send -n -P -w -I "$common" "$newest" 2>/dev/null \
       | ${lib.getExe pkgs.gawk} '/^size/ { print $2 }')
     [ -n "''${bytes:-}" ] || exit 0
     [ "$bytes" -ge ${toString largeSendThresholdBytes} ] || exit 0
 
     size=$(${pkgs.coreutils}/bin/numfmt --to=iec --suffix=B "$bytes")
     DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" \
-      ${pkgs.libnotify}/bin/notify-send --app-name=Syncoid --urgency=normal \
-      "Large ZFS backup to ${nasSshHost}" "zroot/persistent: ~$size, sending..."
+      ${notifySend} --app-name=Syncoid --urgency=normal \
+      "Large ZFS backup to ${nasSshHost}" "${dataset}: ~$size, sending..."
+  '';
+
+  notifyFailure = pkgs.writeShellScript "syncoid-notify-failure" ''
+    set -euo pipefail
+
+    case "''${SERVICE_RESULT:-}" in
+      (success|exec-condition|"") exit 0 ;;
+    esac
+
+    bus="/run/user/$UID/bus"
+    [ -S "$bus" ] || exit 0
+
+    DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" \
+      exec ${timeout} 5 ${notifySend} --app-name=Syncoid --urgency=critical \
+      "ZFS backup to ${nasSshHost} failed" \
+      "${dataset}: $SERVICE_RESULT (status: ''${EXIT_STATUS:-unknown}). See journalctl --unit=${unit}"
   '';
 in
 {
@@ -99,9 +130,9 @@ in
       "--no-sync-snap" # ? don't create own snapshots before syncing
       "--compress=none" # ? already compressed
     ];
-    commands."zroot/persistent" = {
+    commands.${dataset} = {
       # TODO: hardcoded
-      target = "admin@${nasSshHost}:tank/backups/ROG14/persistent";
+      target = "${remote}:${target}";
       #? raw send: NAS stores encrypted blocks
       sendOptions = "w";
       extraArgs = [
@@ -120,9 +151,6 @@ in
     #? the bind from StateDir isn't materialised yet at that stage); drop the
     #? mask: we have no other binds to re-target into the chroot root
     InaccessiblePaths = lib.mkForce [ ];
-    #? upstream's @system-service seccomp whitelist trips ssh (-G uses
-    #? prlimit/@resources) and bash /dev/tcp
-    SystemCallFilter = lib.mkForce [ ];
     #? need real ~/.ssh for `ssh -G`; ProtectHome=true mounts /home as noaccess;
     #? with tmpfs /home becomes empty, .ssh bind layers on top
     ProtectHome = lib.mkForce "tmpfs";
@@ -134,10 +162,10 @@ in
     #? blocks the backup; merges with upstream's zfs-allow ExecStartPre and runs
     #? after it (unitOption list concat preserves definition order)
     ExecStartPre = [ "-${notifyLargeSend}" ];
+    ExecStopPost = lib.mkBefore [
+      "-${notifyFailure}"
+    ];
   };
-
-  #? catch up a tick that was skipped while offline, once back online
-  systemd.timers."syncoid-zroot-persistent".timerConfig.Persistent = true;
 
   environment.systemPackages = [ nasBackup ];
 }
