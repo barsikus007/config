@@ -1,0 +1,9 @@
+https://github.com/threethan/LightningLauncher
+https://github.com/thedroidgeek/oculus-wireless-adb
+https://github.com/amnezia-vpn/amneziawg-android
+# generic VPN
+https://github.com/getlantern/lantern
+https://github.com/d4rken-org/sdmaid-se
+https://github.com/zhanghai/materialfiles
+# root solution
+https://github.com/Lumince/singularity

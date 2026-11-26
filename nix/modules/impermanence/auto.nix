@@ -51,6 +51,7 @@
       ++ lib.optional (builtins.elem "adbusers" (
         config.users.users.${username}.extraGroups or [ ]
       )) ".android"
+      ++ lib.optional config.services.wivrn.enable ".config/wivrn"
       ++ lib.optional (config ? sops && config.sops.secrets != { }) ".config/sops/age";
   };
 }

@@ -244,6 +244,7 @@
           ./modules/desktop/sound/usb-events.nix
 
           ./modules/gui/games.nix
+          ./modules/gui/vr.nix
           ./modules/gui/throne.nix
           ./modules/gui/remote.nix
           ./modules/gui/waydroid.nix

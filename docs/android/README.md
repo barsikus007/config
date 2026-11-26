@@ -2,7 +2,7 @@
 
 ## devices
 
-### [Oculus Quest 2](./oculus.md)
+### [Quest 2](./oculus.md)
 
 ### OnePlus 15
 
@@ -52,4 +52,5 @@ done
 
 ## TODO
 
-- `ADB_DELAYED_ACK=1` [when adb is used for large files transfer](https://developer.android.com/tools/adb#burstMode)
+- [when adb is used for large files transfer](https://developer.android.com/tools/adb#burstMode)
+  - `adb kill-server; ADB_BURST_MODE=1 adb start-server`

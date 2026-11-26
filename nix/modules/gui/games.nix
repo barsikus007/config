@@ -100,6 +100,13 @@
           gamemode
           gamescope
         ];
+      #? https://vronlinux.org/docs/distros/nixos/#steam-games-and-openvr-apps
+      extraProfile = ''
+        #? Allows Monado/WiVRn to be used
+        export PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES=1
+        #? Fixes timezones on VRChat
+        # unset TZ
+      '';
     };
     protontricks.enable = true;
     # gamescopeSession.enable = true;
