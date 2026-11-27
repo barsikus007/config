@@ -8,18 +8,18 @@ asus_anime_demo_select() {
   local SELECTED_VIDEO
   SELECTED_VIDEO=$(
     find "$ROG_ANIME_DIR" -mindepth 2 -maxdepth 2 \( -name "frames.gif" -o -name "sound.mp3" \) \
-      -printf '%h\n' | sort --unique \
-      | sed "s|$ROG_ANIME_DIR/||" \
-      | if [ "${1}" = "--interactive" ]; then
-          vicinae dmenu --placeholder "ROG ANIME preset> "
-        else
-          fzf --prompt="ROG ANIME preset> " --preview="ls $ROG_ANIME_DIR/{}"
-        fi
+      -printf '%h\n' | sort --unique |
+      sed "s|$ROG_ANIME_DIR/||" |
+      if [ "${1}" = "--interactive" ]; then
+        vicinae dmenu --placeholder "ROG ANIME preset> "
+      else
+        fzf --prompt="ROG ANIME preset> " --preview="ls $ROG_ANIME_DIR/{}"
+      fi
   ) || return 1
 
   local SELECTED_VIDEO_DIR="$ROG_ANIME_DIR/$SELECTED_VIDEO"
   [ -f "$SELECTED_VIDEO_DIR/frames.gif" ] && ln --symbolic --force "$SELECTED_VIDEO_DIR/frames.gif" "$ROG_ANIME_DIR/frames.gif" && echo "frames -> $SELECTED_VIDEO/frames.gif"
-  [ -f "$SELECTED_VIDEO_DIR/sound.mp3" ]  && ln --symbolic --force "$SELECTED_VIDEO_DIR/sound.mp3"  "$ROG_ANIME_DIR/sound.mp3"  && echo "sound  -> $SELECTED_VIDEO/sound.mp3"
+  [ -f "$SELECTED_VIDEO_DIR/sound.mp3" ] && ln --symbolic --force "$SELECTED_VIDEO_DIR/sound.mp3" "$ROG_ANIME_DIR/sound.mp3" && echo "sound  -> $SELECTED_VIDEO/sound.mp3"
 }
 asus_anime_demo_select_interactive() { asus_anime_demo_select --interactive; }
 
@@ -31,8 +31,8 @@ asus_anime_demo_download() {
     local VIDEO_ID_ENTRY
     VIDEO_ID_ENTRY=$(printf '%s\n' \
       "UkgK8eUdpAo bad-apple" \
-      "dQw4w9WgXcQ rickroll" \
-      | fzf --prompt="Download preset> ") || return 1
+      "dQw4w9WgXcQ rickroll" |
+      fzf --prompt="Download preset> ") || return 1
     VIDEO_ID=$(echo "$VIDEO_ID_ENTRY" | awk '{print $1}')
   fi
 
@@ -57,8 +57,8 @@ alias asus_anime_demo_start='asus_anime_demo_stop && asus_anime_demo_start_prepa
 asus_anime_toggle() {
   #? it could be setted to off for no reason
   asusctl anime --brightness high
-  if grep --quiet 'builtin_anims_enabled: true' /etc/asusd/anime.ron; then
   # if grep -q 'display_enabled: true' /etc/asusd/anime.ron; then
+  if grep --quiet 'builtin_anims_enabled: true' /etc/asusd/anime.ron; then
     asusctl anime --enable-powersave-anim false
     # asusctl anime --enable-display false
   else
@@ -78,6 +78,39 @@ asus_anime_demo_toggle() {
   )
 }
 
+#? asusctl specific
+asus_fans_monitor() {
+  watch --interval 1 "for f in /sys/class/hwmon/hwmon*/fan*_input; do echo \"\$(< \${f%_input}_label): \$(< \$f) RPM\"; done"
+}
+asus_fans_reset() {
+  sudo cp --force /etc/static/asusd/fan_curves.ron /etc/asusd/fan_curves.ron && sudo systemctl restart asusd.service
+}
+#! force stop fans (https://github.com/cronosun/atrofac/blob/master/ADVANCED.md#limits)
+asus_fans_stop_cpu() {
+  (
+    p=$(asusctl profile get | awk '/Active profile/ {print $3}')
+    asusctl fan-curve --mod-profile "$p" --fan cpu --data "39c:0%,49c:0%,59c:0%,69c:0%,79c:31%,89c:49%,99c:56%,100c:56%"
+    asusctl fan-curve --mod-profile "$p" --enable-fan-curves true
+  )
+}
+asus_fans_stop_gpu() {
+  (
+    p=$(asusctl profile get | awk '/Active profile/ {print $3}')
+    asusctl fan-curve --mod-profile "$p" --fan gpu --data "39c:0%,49c:0%,59c:0%,69c:0%,79c:34%,89c:51%,99c:61%,100c:61%"
+    asusctl fan-curve --mod-profile "$p" --enable-fan-curves true
+  )
+}
+asus_fans_stop() {
+  asus_fans_stop_cpu && asus_fans_stop_gpu
+}
+asus_fans_airplane() {
+  (
+    p=$(asusctl profile get | awk '/Active profile/ {print $3}')
+    asusctl fan-curve --mod-profile "$p" --fan cpu --data "20c:100%,44c:100%,47c:100%,50c:100%,53c:100%,56c:100%,60c:100%,98c:100%"
+    asusctl fan-curve --mod-profile "$p" --fan gpu --data "20c:100%,44c:100%,47c:100%,50c:100%,53c:100%,56c:100%,60c:100%,98c:100%"
+    asusctl fan-curve --mod-profile "$p" --enable-fan-curves true
+  )
+}
 
 #? laptop specific
 dgpu_check_processes() {
