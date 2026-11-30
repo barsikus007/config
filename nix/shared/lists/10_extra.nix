@@ -23,7 +23,8 @@ import ./11_powertoys.nix { inherit pkgs; }
   oxfmt
   oxlint
   nodejs
-  hadolint # ? Dockerfile
+  # TODO: unstable: https://github.com/NixOS/nixpkgs/issues/594855
+  # hadolint # ? Dockerfile
   pciutils # ? lspci
   usbutils # ? lsusb
   qrencode

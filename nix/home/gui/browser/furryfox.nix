@@ -48,8 +48,11 @@ in
       }) iconSizes
     )
     // {
-      "applications/firefox.desktop".text =
-        builtins.replaceStrings [ "Name=Firefox" ] [ "Name=FurryFox" ]
-          (builtins.readFile "${config.programs.firefox.finalPackage}/share/applications/firefox.desktop");
+      "applications/firefox.desktop".source = pkgs.runCommandLocal "furryfox.desktop" { } /* shell */ ''
+        substitute \
+          ${config.programs.firefox.finalPackage}/share/applications/firefox.desktop \
+          "$out" \
+          --replace-fail "Name=Firefox" "Name=FurryFox"
+      '';
     };
 }
