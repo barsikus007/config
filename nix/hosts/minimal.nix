@@ -15,7 +15,7 @@
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
   #? https://nixos.org/manual/nixos/unstable/release-notes
-  system.stateVersion = lib.mkDefault "26.05";
+  system.stateVersion = lib.mkDefault "26.11";
 
   hardware.ksm.enable = lib.mkDefault true;
 

@@ -9,7 +9,7 @@
   ];
   home = {
     #? https://nix-community.github.io/home-manager/release-notes.xhtml
-    stateVersion = lib.mkDefault "26.05";
+    stateVersion = lib.mkDefault "26.11";
 
     inherit username;
     homeDirectory = lib.mkDefault "/home/${username}";

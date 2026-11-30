@@ -23,9 +23,6 @@ in
   ];
   virtualisation.docker.storageDriver = lib.mkDefault "zfs";
 
-  # TODO: unstable: system.stateVersion = "26.11"
-  boot.zfs.forceImportRoot = lib.mkDefault false;
-
   services.zfs.autoScrub.enable = true;
   services.sanoid = {
     enable = true;
