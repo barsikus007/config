@@ -39,12 +39,14 @@ let
         "request_timeout_secs": 60,
         "max_retries": 2,
         "gemini": {
-          "model": "antigravity/gemini-3.8-flash",
+          "model": "groq/qwen/qwen3.8-27b",
           "api_key": "",
-          "endpoint": "<cliproxyapi-address>/v1beta/models",
+          "endpoint": "http://nas.lan:20128",
+          "whisper_model": "groq/whisper-large-v3",
+          "whisper_prompt": "${techPrompt}",
           "temperature": 0.0,
           "max_output_tokens": 1024,
-          "prompt": "${techPrompt}"
+          "prompt": "Ты — дословный редактор голосовой диктовки. В сообщении передана сырая расшифровка аудиозаписи.\n\nСтрогие правила:\n1. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНА ЦЕНЗУРА: сохраняй абсолютно весь русский мат, обсценную лексику, ругательства и сленг ровно так, как сказано. Никаких звёздочек (***), эвфемизмов или удалений.\n2. КАТЕГОРИЧЕСКИ ЗАПРЕЩЕНО СОКРАЩАТЬ: сохраняй все слова, структуру и длину предложений. Не пересказывай, не выбрасывай слова и не делай текст «лаконичнее».\n3. Исправляй только пунктуацию, регистр букв, заикания подряд («я я пошёл» → «я пошёл») и явные фонетические ошибки распознавателя.\n4. Названия технологий и софта пиши латиницей (Docker, Kubernetes, GitHub, GitLab, NixOS, niri, Wayland, systemd, Rust, Python и др.).\n5. Выведи ТОЛЬКО итоговый текст без кавычек, пояснений и тегов [Audio 1:]."
         },
         "groq": {
           "model": "whisper-large-v3-turbo",
@@ -265,8 +267,10 @@ let
       (gemini)
         m=$(${pkgs.jq}/bin/jq --raw-output '.transcription.gemini.model // "unknown"' "$cfg" 2>/dev/null || echo "unknown")
         ep=$(${pkgs.jq}/bin/jq --raw-output '.transcription.gemini.endpoint // "unknown"' "$cfg" 2>/dev/null || echo "unknown")
+        wm=$(${pkgs.jq}/bin/jq --raw-output '.transcription.gemini.whisper_model // empty' "$cfg" 2>/dev/null || true)
         echo "  model: $m"
         echo "  endpoint: $ep"
+        [ -n "$wm" ] && echo "  whisper_model: $wm"
         ;;
       (groq)
         m=$(${pkgs.jq}/bin/jq --raw-output '.transcription.groq.model // "unknown"' "$cfg" 2>/dev/null || echo "unknown")
@@ -411,7 +415,7 @@ let
     use anyhow::{Context, Result};
     use base64::engine::general_purpose::STANDARD as BASE64;
     use base64::Engine;
-    use reqwest::{Client, Url};
+    use reqwest::{multipart, Client, Url};
     use serde::{Deserialize, Serialize};
     use std::cmp;
     use std::time::{Duration, Instant};
@@ -421,12 +425,13 @@ let
     #[derive(Clone)]
     pub struct GeminiTranscriber {
         client: Client,
-        endpoint: Url,
+        chat_endpoint: Url,
+        transcription_endpoint: Url,
         api_key: String,
         prompt: String,
-        #[allow(dead_code)]
+        whisper_prompt: String,
+        whisper_model: String,
         temperature: f32,
-        #[allow(dead_code)]
         max_output_tokens: u32,
         model: String,
         request_timeout: Duration,
@@ -441,10 +446,30 @@ let
             max_retries: u32,
             prompt: String,
         ) -> Result<Self> {
-            let endpoint = resolve_endpoint(&config.endpoint)?;
+            let chat_endpoint = resolve_chat_endpoint(&config.endpoint)?;
+            let transcription_endpoint = if !config.whisper_endpoint.trim().is_empty() {
+                Url::parse(config.whisper_endpoint.trim())
+                    .with_context(|| format!("Invalid whisper_endpoint: {}", config.whisper_endpoint))?
+            } else {
+                resolve_transcription_endpoint(&config.endpoint)?
+            };
+
+            let whisper_model = if !config.whisper_model.trim().is_empty() {
+                config.whisper_model.trim().to_string()
+            } else if is_text_model(&config.model) {
+                "groq/whisper-large-v3".to_string()
+            } else {
+                String::new()
+            };
+
+            let whisper_prompt = if !config.whisper_prompt.trim().is_empty() {
+                config.whisper_prompt.trim().to_string()
+            } else {
+                "${techPrompt}".to_string()
+            };
 
             let client = Client::builder()
-                .user_agent("hyprwhspr-rs (gemini-openai)")
+                .user_agent("hyprwhspr-rs (gemini-pipeline)")
                 .connect_timeout(Duration::from_secs(10))
                 .timeout(request_timeout)
                 .pool_idle_timeout(Duration::from_secs(30))
@@ -453,9 +478,12 @@ let
 
             Ok(Self {
                 client,
-                endpoint,
+                chat_endpoint,
+                transcription_endpoint,
                 api_key,
                 prompt,
+                whisper_prompt,
+                whisper_model,
                 temperature: config.temperature,
                 max_output_tokens: config.max_output_tokens,
                 model: config.model.clone(),
@@ -469,15 +497,35 @@ let
                 anyhow::bail!("api_key in config or GEMINI_API_KEY is required to use the Gemini transcription backend");
             }
 
-            info!(
-                "✅ Gemini transcription ready (model: {}, endpoint: {}, timeout: {:?})",
-                self.model, self.endpoint, self.request_timeout
-            );
+            if !self.whisper_model.is_empty() {
+                info!(
+                    "✅ Two-stage pipeline ready (STT: {} at {}, LLM: {} at {}, timeout: {:?})",
+                    self.whisper_model, self.transcription_endpoint, self.model, self.chat_endpoint, self.request_timeout
+                );
+            } else {
+                info!(
+                    "✅ Direct audio chat ready (model: {}, endpoint: {}, timeout: {:?})",
+                    self.model, self.chat_endpoint, self.request_timeout
+                );
+            }
             Ok(())
         }
 
         pub fn provider_name(&self) -> &'static str {
-            "Gemini"
+            if !self.whisper_model.is_empty() {
+                "Whisper + LLM"
+            } else {
+                "Gemini"
+            }
+        }
+
+        fn auth_token(&self) -> &str {
+            let token = self.api_key.trim();
+            token
+                .strip_prefix("Bearer ")
+                .or_else(|| token.strip_prefix("bearer "))
+                .unwrap_or(token)
+                .trim()
         }
 
         pub async fn transcribe(&self, audio_data: Vec<f32>) -> Result<TranscriptionResult> {
@@ -491,24 +539,23 @@ let
             let duration_secs = audio_data.len() as f32 / 16000.0;
             info!(
                 provider = self.provider_name(),
-                "🧠 Transcribing {:.2}s of audio via Gemini (OpenAI chat completions)", duration_secs
+                "🧠 Transcribing {:.2}s of audio via {}", duration_secs, self.provider_name()
             );
 
             let encode_start = Instant::now();
             let encoded = encode_to_wav(&audio_data).await?;
-            let audio_payload = BASE64.encode(encoded.data.as_ref());
             let encode_duration = encode_start.elapsed();
-            let payload_bytes = audio_payload.len();
+            let payload_bytes = encoded.data.len();
 
             let transcribe_start = Instant::now();
-            let (raw, timings) = self.send_with_retry(&encoded, &audio_payload).await?;
+            let (raw, timings) = self.send_with_retry(&encoded).await?;
             let transcription_duration = transcribe_start.elapsed();
             let cleaned = clean_transcription(&raw, &self.prompt);
 
             if cleaned.is_empty() {
-                warn!("Gemini returned empty or non-speech transcription");
+                warn!("Backend returned empty or non-speech transcription");
             } else {
-                info!("✅ Transcription (Gemini): {}", cleaned);
+                info!("✅ Transcription: {}", cleaned);
             }
 
             let metrics = BackendMetrics {
@@ -529,12 +576,11 @@ let
         async fn send_with_retry(
             &self,
             audio: &EncodedAudio,
-            payload: &str,
         ) -> Result<(String, NetworkTimings)> {
             let attempts = cmp::max(1, self.max_retries.saturating_add(1));
 
             for attempt in 0..attempts {
-                match self.send_once(audio, payload).await {
+                match self.send_once(audio).await {
                     Ok(result) => return Ok(result),
                     Err(err) => {
                         if attempt + 1 == attempts {
@@ -544,7 +590,7 @@ let
                         warn!(
                             attempt = attempt + 1,
                             max_attempts = attempts,
-                            "Gemini transcription attempt failed: {}",
+                            "Transcription attempt failed: {}",
                             err
                         );
 
@@ -554,25 +600,133 @@ let
                 }
             }
 
-            Err(anyhow::anyhow!("Unknown Gemini transcription failure"))
+            Err(anyhow::anyhow!("Unknown transcription failure"))
         }
 
-        async fn send_once(
-            &self,
-            _audio: &EncodedAudio,
-            payload: &str,
-        ) -> Result<(String, NetworkTimings)> {
-            let instruction = build_instruction(&self.prompt);
+        async fn send_once(&self, audio: &EncodedAudio) -> Result<(String, NetworkTimings)> {
+            if !self.whisper_model.is_empty() {
+                self.send_two_stage(audio).await
+            } else {
+                self.send_single_stage(audio).await
+            }
+        }
 
-            let body = OpenAiChatRequest {
+        async fn send_two_stage(&self, audio: &EncodedAudio) -> Result<(String, NetworkTimings)> {
+            let request_start = Instant::now();
+            let token = self.auth_token();
+
+            // Stage 1: Whisper STT
+            let mut form = multipart::Form::new()
+                .text("model", self.whisper_model.clone())
+                .text("response_format", "json")
+                .text("temperature", "0")
+                .text("language", "ru");
+
+            if !self.whisper_prompt.is_empty() {
+                form = form.text("prompt", self.whisper_prompt.clone());
+            }
+
+            let file_part = multipart::Part::stream(audio.data.clone())
+                .file_name("audio.wav")
+                .mime_str(audio.content_type)
+                .context("Failed to set audio part MIME")?;
+            form = form.part("file", file_part);
+
+            let mut stt_req = self.client.post(self.transcription_endpoint.clone()).multipart(form);
+            if !token.is_empty() {
+                stt_req = stt_req.bearer_auth(token);
+            }
+
+            let stt_resp = stt_req.send().await.context("Whisper STT request failed")?;
+            let upload_duration = request_start.elapsed();
+
+            if !stt_resp.status().is_success() {
+                let status = stt_resp.status();
+                let err_body = stt_resp.text().await.unwrap_or_default();
+                anyhow::bail!("Whisper STT failed with status {status}: {err_body}");
+            }
+
+            let stt_payload: WhisperResponse = stt_resp.json().await.context("Failed to parse Whisper response")?;
+            let raw_stt = stt_payload.text.trim();
+            let cleaned_stt = clean_transcription(raw_stt, &self.whisper_prompt);
+
+            if cleaned_stt.is_empty() {
+                return Ok((
+                    String::new(),
+                    NetworkTimings {
+                        upload: upload_duration,
+                        response: request_start.elapsed(),
+                    },
+                ));
+            }
+
+            info!("🎙️ [Stage 1 Whisper] raw: {:?}", cleaned_stt);
+
+            // Stage 2: LLM Post-Correction
+            let chat_body = OpenAiChatRequest {
                 model: &self.model,
-                messages: vec![OpenAiMessage {
+                temperature: if self.temperature > 0.0 { Some(self.temperature) } else { None },
+                max_tokens: if self.max_output_tokens > 0 { Some(self.max_output_tokens) } else { None },
+                messages: vec![
+                    OpenAiChatMessage {
+                        role: "system",
+                        content: &self.prompt,
+                    },
+                    OpenAiChatMessage {
+                        role: "user",
+                        content: &cleaned_stt,
+                    },
+                ],
+            };
+
+            let mut chat_req = self.client.post(self.chat_endpoint.clone()).json(&chat_body);
+            if !token.is_empty() {
+                chat_req = chat_req.bearer_auth(token);
+            }
+
+            let chat_resp = chat_req.send().await.context("LLM chat request failed")?;
+            if !chat_resp.status().is_success() {
+                let status = chat_resp.status();
+                let err_body = chat_resp.text().await.unwrap_or_default();
+                warn!("LLM chat correction failed ({status}): {err_body}; falling back to raw Whisper text");
+                return Ok((
+                    cleaned_stt,
+                    NetworkTimings {
+                        upload: upload_duration,
+                        response: request_start.elapsed(),
+                    },
+                ));
+            }
+
+            let chat_payload: OpenAiChatResponse = chat_resp.json().await.context("Failed to parse LLM chat response")?;
+            let corrected = extract_text(chat_payload).unwrap_or(cleaned_stt);
+            let cleaned_corrected = strip_surrounding_quotes(&corrected).to_string();
+            let total_response = request_start.elapsed();
+
+            info!("✨ [Stage 2 LLM] polished in {:?}", total_response.saturating_sub(upload_duration));
+
+            Ok((
+                cleaned_corrected,
+                NetworkTimings {
+                    upload: upload_duration,
+                    response: total_response,
+                },
+            ))
+        }
+
+        async fn send_single_stage(&self, audio: &EncodedAudio) -> Result<(String, NetworkTimings)> {
+            let instruction = build_instruction(&self.prompt);
+            let audio_payload = BASE64.encode(audio.data.as_ref());
+
+            let body = OpenAiAudioChatRequest {
+                model: &self.model,
+                messages: vec![OpenAiAudioMessage {
                     role: "user",
                     content: vec![
                         OpenAiContentPart::Text { text: &instruction },
                         OpenAiContentPart::InputAudio {
                             input_audio: InputAudio {
-                                data: payload,
+                                data: &audio_payload,
                                 format: "wav",
                             },
                         },
@@ -581,14 +735,9 @@ let
             };
 
             let request_start = Instant::now();
-            let mut request = self.client.post(self.endpoint.clone()).json(&body);
+            let mut request = self.client.post(self.chat_endpoint.clone()).json(&body);
 
-            let token = self.api_key.trim();
-            let token = token
-                .strip_prefix("Bearer ")
-                .or_else(|| token.strip_prefix("bearer "))
-                .unwrap_or(token)
-                .trim();
+            let token = self.auth_token();
             if !token.is_empty() {
                 request = request.bearer_auth(token);
             }
@@ -641,6 +790,39 @@ let
         response: Duration,
     }
 
+    fn is_text_model(model: &str) -> bool {
+        let m = model.to_lowercase();
+        m.contains("qwen")
+            || m.contains("deepseek")
+            || m.contains("llama")
+            || m.contains("mistral")
+            || m.contains("claude")
+    }
+
+    fn strip_surrounding_quotes(s: &str) -> &str {
+        let mut trimmed = s.trim();
+        if (trimmed.starts_with('"') && trimmed.ends_with('"'))
+            || (trimmed.starts_with("'") && trimmed.ends_with("'"))
+        {
+            if trimmed.len() >= 2 {
+                trimmed = &trimmed[1..trimmed.len() - 1];
+            }
+        } else if trimmed.starts_with("«") && trimmed.ends_with("»") {
+            let start = "«".len();
+            let end = trimmed.len() - "»".len();
+            if start <= end {
+                trimmed = &trimmed[start..end];
+            }
+        } else if trimmed.starts_with("“") && trimmed.ends_with("”") {
+            let start = "“".len();
+            let end = trimmed.len() - "”".len();
+            if start <= end {
+                trimmed = &trimmed[start..end];
+            }
+        }
+        trimmed.trim()
+    }
+
     fn build_instruction(prompt: &str) -> String {
         let mut instruction = String::from(
             "You are a dedicated speech-to-text engine. Return only the verbatim transcription of the provided audio.\n",
@@ -654,21 +836,49 @@ let
         instruction
     }
 
-    fn resolve_endpoint(raw: &str) -> Result<Url> {
+    fn extract_base_url(raw: &str) -> String {
         let trimmed = raw.trim().trim_end_matches('/');
-        let target = if let Some(base) = trimmed.strip_suffix("/v1beta/models") {
-            format!("{base}/v1/chat/completions")
+        if let Some(base) = trimmed.strip_suffix("/v1/chat/completions") {
+            base.to_string()
+        } else if let Some(base) = trimmed.strip_suffix("/chat/completions") {
+            base.to_string()
+        } else if let Some(base) = trimmed.strip_suffix("/v1/audio/transcriptions") {
+            base.to_string()
+        } else if let Some(base) = trimmed.strip_suffix("/audio/transcriptions") {
+            base.to_string()
+        } else if let Some(base) = trimmed.strip_suffix("/v1beta/models") {
+            base.to_string()
         } else if let Some(base) = trimmed.strip_suffix("/v1beta") {
-            format!("{base}/v1/chat/completions")
-        } else if trimmed.ends_with("/chat/completions") {
-            trimmed.to_string()
+            base.to_string()
         } else if let Some(base) = trimmed.strip_suffix("/v1") {
-            format!("{base}/v1/chat/completions")
+            base.to_string()
         } else {
-            format!("{trimmed}/v1/chat/completions")
-        };
+            trimmed.to_string()
+        }
+    }
+
+    fn resolve_chat_endpoint(raw: &str) -> Result<Url> {
+        let trimmed = raw.trim();
+        if trimmed.ends_with("/chat/completions") {
+            return Url::parse(trimmed)
+                .with_context(|| format!("Invalid OpenAI chat completions endpoint: {trimmed}"));
+        }
+        let base = extract_base_url(trimmed);
+        let target = format!("{base}/v1/chat/completions");
         Url::parse(&target)
             .with_context(|| format!("Invalid OpenAI chat completions endpoint: {target} (from {raw})"))
+    }
+
+    fn resolve_transcription_endpoint(raw: &str) -> Result<Url> {
+        let trimmed = raw.trim();
+        if trimmed.ends_with("/audio/transcriptions") || trimmed.ends_with("/inference") {
+            return Url::parse(trimmed)
+                .with_context(|| format!("Invalid audio transcriptions endpoint: {trimmed}"));
+        }
+        let base = extract_base_url(trimmed);
+        let target = format!("{base}/v1/audio/transcriptions");
+        Url::parse(&target)
+            .with_context(|| format!("Invalid audio transcriptions endpoint: {target} (from {raw})"))
     }
 
     fn extract_text(response: OpenAiChatResponse) -> Option<String> {
@@ -699,11 +909,27 @@ let
     #[derive(Serialize)]
     struct OpenAiChatRequest<'a> {
         model: &'a str,
-        messages: Vec<OpenAiMessage<'a>>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        temperature: Option<f32>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        max_tokens: Option<u32>,
+        messages: Vec<OpenAiChatMessage<'a>>,
     }
 
     #[derive(Serialize)]
-    struct OpenAiMessage<'a> {
+    struct OpenAiChatMessage<'a> {
+        role: &'static str,
+        content: &'a str,
+    }
+
+    #[derive(Serialize)]
+    struct OpenAiAudioChatRequest<'a> {
+        model: &'a str,
+        messages: Vec<OpenAiAudioMessage<'a>>,
+    }
+
+    #[derive(Serialize)]
+    struct OpenAiAudioMessage<'a> {
         role: &'static str,
         content: Vec<OpenAiContentPart<'a>>,
     }
@@ -724,6 +950,12 @@ let
     }
 
     #[derive(Debug, Deserialize, Default)]
+    struct WhisperResponse {
+        #[serde(default)]
+        text: String,
+    }
+
+    #[derive(Debug, Deserialize, Default)]
     struct OpenAiChatResponse {
         choices: Option<Vec<OpenAiChoice>>,
     }
@@ -731,6 +963,11 @@ let
     #[derive(Debug, Deserialize)]
     struct OpenAiChoice {
         message: Option<OpenAiResponseMessage>,
+    }
+
+    #[derive(Debug, Deserialize)]
+    struct OpenAiResponseMessage {
+        content: Option<ResponseContent>,
     }
 
     #[derive(Debug, Deserialize)]
@@ -743,11 +980,6 @@ let
     #[derive(Debug, Deserialize)]
     struct ResponseContentPart {
         text: Option<String>,
-    }
-
-    #[derive(Debug, Deserialize)]
-    struct OpenAiResponseMessage {
-        content: Option<ResponseContent>,
     }
 
     #[derive(Debug, Deserialize, Default)]
@@ -771,8 +1003,8 @@ let
         postPatch = (previousAttrs.postPatch or "") + ''
           cp ${geminiOpenAiRs} src/transcription/gemini.rs
           substituteInPlace src/config.rs \
-            --replace-fail 'pub max_output_tokens: u32,' 'pub max_output_tokens: u32, pub api_key: String,' \
-            --replace-fail 'max_output_tokens: default_gemini_max_output_tokens(),' 'max_output_tokens: default_gemini_max_output_tokens(), api_key: String::new(),' \
+            --replace-fail 'pub max_output_tokens: u32,' 'pub max_output_tokens: u32, pub api_key: String, pub whisper_model: String, pub whisper_prompt: String, pub whisper_endpoint: String,' \
+            --replace-fail 'max_output_tokens: default_gemini_max_output_tokens(),' 'max_output_tokens: default_gemini_max_output_tokens(), api_key: String::new(), whisper_model: String::new(), whisper_prompt: String::new(), whisper_endpoint: String::new(),' \
             --replace-fail 'endpoint: default_groq_endpoint(),' 'endpoint: default_groq_endpoint(), api_key: String::new(),' \
             --replace-fail 'pub struct GroqConfig {' 'pub struct GroqConfig { pub api_key: String,'
           substituteInPlace src/transcription/mod.rs \
