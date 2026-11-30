@@ -99,7 +99,7 @@ claude_gemini() {
       "ANTHROPIC_DEFAULT_SONNET_MODEL",
       "CLAUDE_CODE_SUBAGENT_MODEL"
     ]
-    | map({(.): "antigravity/gemini-3.8-flash-high"}) | add) +
+    | map({(.): "antigravity/gemini-4-hydrogen-sonar"}) | add) +
     ([
       "ANTHROPIC_DEFAULT_HAIKU_MODEL",
       "ANTHROPIC_SMALL_FAST_MODEL"

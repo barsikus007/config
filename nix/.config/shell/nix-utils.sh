@@ -218,23 +218,31 @@ nix_build_time() {
   done
 }
 
+INFRA_FLAKE="$HOME/Projects/infra"
 nnn() {
   sudo true && nh os switch --keep-going "$@" && notify-send 'System build success' && exec $SHELL || notify-send 'System build failed'
+}
+nn_router() {
+  nix shell "$INFRA_FLAKE"#dewclaw-env --update-input public --command deploy-xiaomi_ax3600 --reload
 }
 nn_remote() {
   local hostname=$1
   shift
-  nh os switch ~/Projects/infra --update-input public --hostname="$hostname" --target-host="$hostname" "$@"
+  nh os switch "$INFRA_FLAKE" --update-input public --hostname="$hostname" --target-host="$hostname" "$@"
 }
 nnas() {
   nn_remote NAS --build-host=NAS --elevation-strategy=passwordless "$@"
 }
 deploy_remote() {
   (
-    cd ~/Projects/infra || exit 1
+    cd "$INFRA_FLAKE" || exit 1
     nix flake update public || exit 1
     deploy --skip-checks "$@" -- --max-jobs 16 --log-format internal-json |& nom --json
   )
+}
+unlock_remote() {
+  local host="${1:?usage: unlock_remote <host>}"
+  sops --decrypt --extract '["disk_key"]' "$INFRA_FLAKE/secrets/bootstrap/${host}.yaml" | ssh -p 22220 -t -o ConnectTimeout=3 -o ConnectionAttempts=30 "root@$host"
 }
 
 nix_home_manager_build_and_activate() {

@@ -64,6 +64,7 @@ in
         wine-setup-wayland
         wine-setup-theme
 
+        #? for some old classic windows programs
         ${winetricksWrapper} vb6run
       '';
     })

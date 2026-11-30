@@ -130,6 +130,8 @@ in
             "RUS-0"
             "RUS-1"
             "https://filters.adtidy.org/extension/ublock/filters/3.txt"
+            #! https://www.reddit.com/r/uBlockOrigin/s/hS9huyXDzd
+            "ublock-experimental"
           ];
           #? moz-extension://093a0647-97ae-405b-8215-910fe5b25fed/dashboard.html#1p-filters.html
           userFilters = /* adblock */ ''

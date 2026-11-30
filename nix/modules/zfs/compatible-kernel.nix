@@ -5,6 +5,7 @@
   ...
 }:
 #? https://wiki.nixos.org/wiki/ZFS#Selecting_the_latest_ZFS-compatible_Kernel
+#? https://github.com/NixOS/nixpkgs/blob/master/pkgs/os-specific/linux/zfs/unstable.nix
 let
   zfsCompatibleKernelPackages = lib.filterAttrs (
     name: kernelPackages:

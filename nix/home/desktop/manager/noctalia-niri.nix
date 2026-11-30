@@ -66,6 +66,22 @@ in
           allow-when-locked = true;
           action = noctalia-ipc "mic-volume-down";
         };
+        "XF86AudioPlay" = {
+          allow-when-locked = true;
+          action = noctalia-ipc "media" "toggle";
+        };
+        "XF86AudioStop" = {
+          allow-when-locked = true;
+          action = noctalia-ipc "media" "stop";
+        };
+        "XF86AudioPrev" = {
+          allow-when-locked = true;
+          action = noctalia-ipc "media" "previous";
+        };
+        "XF86AudioNext" = {
+          allow-when-locked = true;
+          action = noctalia-ipc "media" "next";
+        };
         "XF86MonBrightnessUp" = {
           allow-when-locked = true;
           action = noctalia-ipc "brightness-up" "*";

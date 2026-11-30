@@ -148,6 +148,8 @@ sudo zfs umount -u tank/backups/ROG14/persistent
   - `sync && sudo sysctl vm/drop_caches=3`
 - find corrupted data, sent with `zfs_send_corrupt_data` module param
   - `rg --text --files-with-matches --no-ignore --hidden '(?-u:\x0c\xb1\xdd\xba\xf5\x02\x00\x00)' ./`
+- show storage used by datasets
+  - `zfs list -o name,referenced,used,logicalused,compressratio,usedbysnapshots,available`
 
 ## git
 

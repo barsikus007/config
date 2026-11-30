@@ -2,8 +2,10 @@
 
 - 5408x2736 -- native resolution for Quest 2 PCVR
   - only HEVC is HW accelerated for 8K
-
-## TODO
+  - to play YT videos or open links
+    - `adb shell am start -a android.intent.action.VIEW -d <url>`
+    - `adb shell am start -p com.igalia.wolvic.metastore -a android.intent.action.VIEW -d <url>`
+    - `adb shell am start -p com.google.android.apps.youtube.vr.oculus -a android.intent.action.VIEW -d <url>`
 
 ## software
 

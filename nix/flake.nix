@@ -14,7 +14,7 @@
 
   inputs = {
     # nixpkgs-previous.url = "nixpkgs/commit_hash";
-    # nixpkgs-fix-for-<smth>.url = "nixpkgs/pull/1489/head"; # ? or use https://github.com/gepbird/nixpkgs-patcher
+    # nixpkgs-fix-for-<smth>.url = "github:NixOS/nixpkgs/pull/1489/head"; # ? or use https://github.com/gepbird/nixpkgs-patcher
     nixpkgs.url = "nixpkgs/nixos-unstable";
     #? more secure: https://determinate.systems/blog/nixpkgs-cooldown/
     # nixpkgs.url = "https://flakehub.com/f/DeterminateSystems/nixpkgs-weekly/0.1";

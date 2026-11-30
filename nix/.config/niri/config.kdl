@@ -210,6 +210,7 @@ window-rule {
     open-on-workspace "games"
 }
 window-rule {
+    match app-id=r"^com\.mojang\.minecraft$"
     match app-id=r"^Minecraft\S* (1\.)?\d{1,2}\.\d*"
     match app-id=r"^com\.gtnewhorizons\.Lwjgl3ifyMinecraft$"
 

@@ -31,7 +31,6 @@
       };
     mutableSettings = true;
     enableMcpIntegration = true;
-    configDir = "${config.xdg.configHome}/claude";
     hooks = {
       "notify.sh" =
         let

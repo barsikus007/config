@@ -17,9 +17,11 @@ in
   system.activationScripts.copyFlake = {
     deps = [ "users" ];
     text = ''
-      if [ ! -d ${flakePath} ]; then
+      #? skip real config repo
+      if [ ! -e "$(dirname ${flakePath})/.git" ] && [ ! -e "${flakePath}/.git" ]; then
         install --directory --owner=${uid} --group=${gid} --mode=0755 $(dirname ${flakePath}) ${flakePath}
-        ${lib.getExe pkgs.rsync} --archive --chmod=u+w --chown=${uid}:${gid} ${self.outPath}/. ${flakePath}
+        #? --checksum because /nix/store files share epoch mtime
+        ${lib.getExe pkgs.rsync} --archive --checksum --delete --chmod=u+w --chown=${uid}:${gid} ${self.outPath}/. ${flakePath}
       fi
     '';
   };

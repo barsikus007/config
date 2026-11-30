@@ -37,6 +37,9 @@ in
       builtins.readFile ./files/hotplug.d/iface/26-white-ip-miner;
   };
 
+  uci.retain = [
+    "luci-wol"
+  ];
   uci.settings = {
     network = {
       globals.globals.packet_steering = true;

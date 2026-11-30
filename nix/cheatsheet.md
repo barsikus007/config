@@ -34,6 +34,8 @@ fi
   - `sudo ventoy-web`
   - `mkdir tmp && sudo mount /dev/sdX1 tmp && sudo ventoy-plugson /dev/sdX`
     - `sudo umount tmp; rm --dir tmp/`
+  - `sudo -E qemu-system-x86_64 -enable-kvm -m 4G -vga std -drive if=pflash,format=raw,readonly=on,file=/run/libvirt/nix-ovmf/edk2-x86_64-code.fd -drive file=/dev/sdX,format=raw,snapshot=on`
+    - remove `-drive if=pflash,...` for legacy BIOS
 
 ## nixos
 

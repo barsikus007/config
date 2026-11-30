@@ -6,7 +6,19 @@
   ...
 }:
 let
-  codePkg = pkgs.vscode;
+  #? default Claude Agent Host sessions to auto permission mode
+  #? https://github.com/microsoft/vscode/issues/349020
+  codePkg = pkgs.vscode.overrideAttrs (old: {
+    postFixup = (old.postFixup or "") + ''
+      chmod +w $out/lib/vscode/resources/app/out/vs/platform/agentHost/node/agentHostMain.js
+      sed --in-place \
+        --expression='s/default:"default",sessionMutable:!0/default:"auto",sessionMutable:!0/g' \
+        --expression='s/{permissionMode:"default"}/{permissionMode:"auto"}/g' \
+        --expression='s/_resolvePermissionMode(e){return mI(e?.permissionMode)??"default"}/_resolvePermissionMode(e){return mI(e?.permissionMode)??"auto"}/g' \
+        --expression='s/a\.permissionMode??"default"/a.permissionMode??"auto"/g' \
+        $out/lib/vscode/resources/app/out/vs/platform/agentHost/node/agentHostMain.js
+    '';
+  });
   #! https://github.com/NixOS/nixpkgs/blob/c23193b943c6c689d70ee98ce3128239ed9e32d1/pkgs/applications/editors/vscode/generic.nix#L82
   # codePkg = pkgs.vscode-fhs
   editor = "code --wait";
