@@ -1,4 +1,9 @@
-{ lib, config, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
 #! 13Mb
 #? config for userless hosts
 {
@@ -34,6 +39,8 @@
 
   #? many tools (Python stdlib, uv) hardcode /etc/ssl/cert.pem
   environment.etc."ssl/cert.pem".source = "/etc/ssl/certs/ca-bundle.crt";
+
+  environment.systemPackages = import ../shared/lists/00_essential.nix { inherit pkgs; };
 
   #! 80Kb
   programs.nix-ld.enable = true;

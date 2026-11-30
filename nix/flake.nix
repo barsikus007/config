@@ -477,6 +477,7 @@
         openwrt-vm = pkgs.callPackage ./packages/openwrt/vm.nix {
           baseImage = self.legacyPackages.${system}.openwrt-x86_64;
         };
+        nix-toolkit = pkgs.callPackage ./packages/nix-toolkit.nix { specialArgs = mkSpecialArgs "root"; };
       }
       // pkgs.flakePackages;
       legacyPackages.${system} = {

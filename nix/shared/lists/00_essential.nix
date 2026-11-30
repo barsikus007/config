@@ -1,11 +1,19 @@
 { pkgs }:
 with pkgs;
 [
-  git
+  jq
+  pv
   curl
   wget
   zip
   unzip
+  rsync
+  ripgrep
+  fd # * ubuntu:fd-find
+  lsof
+  strace
+  pciutils # ? lspci
+  usbutils # ? lsusb
 
   file
   gawk

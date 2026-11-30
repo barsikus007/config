@@ -3,7 +3,6 @@
 //! generates shell aliases for linux/ubuntu and zsh completions for nix derivation
 //! from `export const commands` in nix/.config/scripts/*.ts
 //! runs on pre-commit; to apply without committing, from the repo root:
-//!   prek run compile-script-aliases-from-ts --all-files
 //!   ./nix/hooks/compile-script-aliases.ts
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';

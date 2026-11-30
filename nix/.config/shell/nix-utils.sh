@@ -347,3 +347,34 @@ nix_hot_reload_niri() {
 nix_open_package() {
   yazi "$(nix build --no-link --print-out-paths nixpkgs#"$1")"
 }
+
+nix_ssh_mount() {
+  #? mount remote host filesystem locally via sshfs and open subshell
+  #? usage: nix_ssh_mount <[user@]host> [remote_path]
+  local target=${1:?usage: nix_ssh_mount <[user@]host> [remote_path]}
+  local rpath=${2:-/}
+  local host=${target##*@}
+  local mnt="/tmp/sshfs-$host"
+  mkdir --parents "$mnt"
+  sshfs -o auto_unmount,compression=yes,kernel_cache "$target:$rpath" "$mnt" && (
+    cd "$mnt" && $SHELL
+  )
+  fusermount3 -u "$mnt" 2>/dev/null || true
+  rmdir "$mnt" 2>/dev/null || true
+}
+
+nix_ssh_env() {
+  #? push nix-toolkit to remote nix store and open its shell there
+  #? usage: nix_ssh_env <[user@]host> [ssh_opts...]
+  local target=${1:?usage: nix_ssh_env <[user@]host> [ssh_opts...]}
+  shift
+  local toolkit
+  toolkit=$(nix build --no-link --print-out-paths "${NH_FLAKE:-$HOME/config/nix}#nix-toolkit") || return 1
+  NIX_SSHOPTS="$*" nix copy --no-check-sigs --substitute-on-destination --to "ssh-ng://$target" "$toolkit" || return 1
+  #? own session name: a session started by the host's zellij would lack the toolkit env
+  ssh -t "$target" "$@" "$toolkit/bin/nix-toolkit $(_zellij_remote_cmd "${target##*@}-toolkit") || $toolkit/bin/nix-toolkit"
+}
+
+alias nsm=nix_ssh_mount
+alias nse=nix_ssh_env
+

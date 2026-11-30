@@ -13,26 +13,19 @@ import ./11_powertoys.nix { inherit pkgs; }
   git-lfs
   isd
   cloc
-  file
-  prek # ? pre-commit alternative
   tlrc
   aria2
-  sbctl # ? for systemd-boot (and lumine) secure boot
   unrar
   yq-go
   oxfmt
   oxlint
   nodejs
   # TODO: unstable: https://github.com/NixOS/nixpkgs/issues/594855
-  # hadolint # ? Dockerfile
-  pciutils # ? lspci
-  usbutils # ? lsusb
+  # hadolint # Dockerfile
   qrencode
   shellcheck
   ffmpeg-full
-  #? files monitoring
-  strace
-  inotify-tools
+  inotify-tools # files monitoring
   #? db tools
   lazysql
   pgcli

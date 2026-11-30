@@ -1,6 +1,5 @@
 {
   lib,
-  pkgs,
   config,
   modulesPath,
   ...
@@ -58,7 +57,6 @@ in
     "8.8.8.8"
   ];
 
-  environment.systemPackages = import ../../shared/lists/00_essential.nix { inherit pkgs; };
   disko.devices.disk.disk1.device = lib.mkDefault (
     if config.hardware.facter.enable then facterDevice else "/dev/sda"
   );

@@ -20,12 +20,7 @@
   ];
 
   #! 216Mb
-  environment.systemPackages = builtins.concatLists (
-    map (pkgsList: import pkgsList { inherit pkgs; }) [
-      ../shared/lists/00_essential.nix
-      ../shared/lists/01_base.nix
-    ]
-  );
+  environment.systemPackages = import ../shared/lists/01_base.nix { inherit pkgs; };
 
   #? don't forget to set a password with "passwd"
   users.users.${username} = {

@@ -18,6 +18,7 @@ alias capture_wezterm_zsh_cmd='capture-term.ts run'
 alias cheats='cheats.ts cheats'
 alias dcsh='docker-utils.ts sh'
 alias dcsha='docker-utils.ts sha'
+alias dcn='docker-utils.ts nix'
 alias dclf='docker-utils.ts logs'
 alias docker-clear-logs='docker-utils.ts clear-logs'
 alias pdiff='impermanence.ts diff'
@@ -28,6 +29,6 @@ if [ -n "$BASH_VERSION" ]; then
     complete -W 'scan connect disconnect shell-root shell-termux shell-nix fs-connected fs-connect fs-disconnect scrcpy-fast scrcpy-camera scrcpy-camera-ffmpeg' android-utils.ts
     complete -W 'run' capture-term.ts
     complete -W 'cheats' cheats.ts
-    complete -W 'sh sha logs clear-logs' docker-utils.ts
+    complete -W 'sh sha nix logs clear-logs' docker-utils.ts
     complete -W 'diff' impermanence.ts
 fi

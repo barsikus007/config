@@ -36,6 +36,29 @@ async function sha(name?: string) {
   return exec(['docker', 'exec', '-it', target, 'bash', '--rcfile', '/tmp/.custom_rc']);
 }
 
+//! enter container with host nix environment (zsh, yazi, nvim, proc, net)
+async function shNix(name?: string) {
+  const target = await resolve(name);
+  const script = `
+    PID=$(docker inspect -f '{{.State.Pid}}' "$1")
+    root=$(podman mount "$1")
+    mkdir -p "$root/nix/store" "$root/run/current-system"
+    mount --bind -o ro /nix/store "$root/nix/store"
+    mount --bind -o ro /run/current-system "$root/run/current-system"
+    mount --rbind "/proc/$PID/root/dev" "$root/dev"
+    trap 'umount -l "$root/proc" "$root/dev" "$root/run/current-system" "$root/nix/store" 2>/dev/null; podman unmount "$1" 2>/dev/null' EXIT
+
+    nsenter -t "$PID" --pid --net -- chroot "$root" /run/current-system/sw/bin/zsh -c "
+      mount -t proc proc /proc
+      export PATH=/run/current-system/sw/bin:\\$PATH
+      export TERM=\${TERM:-xterm-256color}
+      cd /app 2>/dev/null || true
+      exec /run/current-system/sw/bin/zsh
+    "
+  `;
+  return exec(['podman', 'unshare', 'bash', '-c', script, '--', target]);
+}
+
 //! follow compose logs, restarting the follow when the container dies
 async function logs(...args: string[]) {
   for (;;) {
@@ -54,6 +77,7 @@ async function clearLogs() {
 export const commands: Record<string, Command> = {
   sh: { alias: 'dcsh', run: sh, args: 'containers' },
   sha: { alias: 'dcsha', run: sha, args: 'containers' },
+  nix: { alias: 'dcn', run: shNix, args: 'containers', extraAliases: ['dcshn'] },
   logs: { alias: 'dclf', run: logs },
   'clear-logs': { alias: 'docker-clear-logs', run: clearLogs },
 };

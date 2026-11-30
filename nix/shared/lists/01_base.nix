@@ -1,8 +1,9 @@
 { pkgs }:
+#? essential interactive tools
 with pkgs;
 [
-  jq
-  pv
+  git
+
   bat
   duf
   gdu
@@ -11,10 +12,8 @@ with pkgs;
     cudaSupport = pkgs.stdenv.hostPlatform.isx86_64;
     rocmSupport = pkgs.stdenv.hostPlatform.isx86_64;
   })
-  rsync
   neovim
   zoxide
-  ripgrep
 
   ncurses # tput for convenient colors in scripts # * ubuntu:ncurses-bin # * termux:ncurses-utils
   # net-tools # arp

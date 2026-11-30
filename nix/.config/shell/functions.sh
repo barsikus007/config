@@ -2,19 +2,24 @@
 
 mkcd() { mkdir --parents "$@" && cd "$@" || exit; }
 
+_zellij_remote_cmd() {
+  #? remote command attaching zellij session $1 in the local darkman theme
+  #! https://github.com/wezterm/wezterm/pull/7723
+  local bat_theme="Coldark-Dark"
+  local zellij_theme="default"
+  if [ "$(darkman get 2>/dev/null)" = "light" ]; then
+    bat_theme="Coldark-Cold"
+    zellij_theme="catppuccin-latte"
+  fi
+  echo "env BAT_THEME=$bat_theme zellij attach --create $1 options --default-mode locked --session-serialization false --theme $zellij_theme"
+}
+
 ssht() {
   (
     case "$1" in
       (-*) echo "Specify hostname first"; return 1 ;;
     esac
-    #! https://github.com/wezterm/wezterm/pull/7723
-    local bat_theme="Coldark-Dark"
-    local zellij_theme="default"
-    if [ "$(darkman get 2>/dev/null)" = "light" ]; then
-      bat_theme="Coldark-Cold"
-      zellij_theme="catppuccin-latte"
-    fi
-    ssh "$@" -t "BAT_THEME=$bat_theme zellij attach --create $1 options --default-mode locked --session-serialization false --theme $zellij_theme || tmux new -As$1 || bash || sh"
+    ssh "$@" -t "$(_zellij_remote_cmd "$1") || tmux new -As$1 || bash || sh"
   )
 }
 

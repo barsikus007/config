@@ -36,11 +36,6 @@ export const commands: Record<string, Command> = {
 
 on NixOS, Home Manager builds aliases and completions directly into `/nix/store` via a Nix derivation.
 for Ubuntu, the [pre-commit hook](../../hooks/compile-script-aliases.ts) generates `linux/.config/shell/script-aliases.sh` and commits it to Git.
-to run the hook manually from the repo root:
-
-```shell
-prek run compile-script-aliases-from-ts --all-files
-```
 
 ## completions
 

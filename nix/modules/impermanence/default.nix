@@ -8,7 +8,18 @@
 #? https://github.com/nix-community/impermanence
 let
   cfg = config.custom.persist;
-  hm = config.home-manager.users.${username}.custom.persist;
+  #? userless hosts have no home-manager user
+  hm =
+    config.home-manager.users.${username}.custom.persist or {
+      home = {
+        directories = [ ];
+        files = [ ];
+      };
+      shit.home = {
+        directories = [ ];
+        files = [ ];
+      };
+    };
   shitDir = if cfg.shit.dir != null then cfg.shit.dir else cfg.dir;
 in
 {

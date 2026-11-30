@@ -1,4 +1,4 @@
-{ config, username, ... }:
+{ config, ... }:
 #? https://wiki.nixos.org/wiki/ZFS#Remote_unlock
 #? https://wiki.nixos.org/wiki/Remote_disk_unlocking
 {
@@ -7,7 +7,7 @@
     ssh = {
       enable = true;
       port = 22220;
-      authorizedKeys = config.users.users.${username}.openssh.authorizedKeys.keys;
+      authorizedKeys = config.users.users.root.openssh.authorizedKeys.keys;
       hostKeys = [ "/persistent/etc/ssh/initrd/ssh_host_ed25519_key" ];
     };
   };
