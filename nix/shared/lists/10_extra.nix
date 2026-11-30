@@ -2,6 +2,7 @@
 with pkgs;
 import ./11_powertoys.nix { inherit pkgs; }
 ++ import ./12_python.nix { inherit pkgs; }
+++ import ./13_offline_toolkit.nix { inherit pkgs; }
 ++ [
   #! other (specific cli tools)
   (_7zip-zstd.override {
@@ -28,7 +29,6 @@ import ./11_powertoys.nix { inherit pkgs; }
   qrencode
   shellcheck
   ffmpeg-full
-  copyparty-most
   #? files monitoring
   strace
   inotify-tools

@@ -58,10 +58,12 @@ in
       uv
       aria2
     ]
-    ++ import ../../shared/lists { inherit pkgs; };
+    ++ import ../../shared/lists { inherit pkgs; }
+    ++ import ../../shared/lists/13_offline_toolkit.nix { inherit pkgs; };
   environment.motd = "Welcome to Nix-on-Droid!";
   environment.sessionVariables.SHELL = zsh_bin;
-  environment.etc."ld-nix.so.preload".text = "${pkgs.flakePackages.dnshack}/lib/libdnshackbridge.so\n";
+  environment.etc."ld-nix.so.preload".text =
+    "${pkgs.flakePackages.dnshack}/lib/libdnshackbridge.so\n";
 
   #? backup etc files instead of failing to activate generation if a file already exists in /etc
   # environment.etcBackupExtension = ".nodbackup";
