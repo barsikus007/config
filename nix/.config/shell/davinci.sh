@@ -15,7 +15,7 @@ davinci_build() {
   if [ -z "$out_path" ]; then
     echo "building davinci..."
     export NIXPKGS_ALLOW_UNFREE=1
-    if ! out_path=$(nom build "$flake_path#davinci-resolve-studio" --no-link --print-out-paths --impure) || [ -z "$out_path" ]; then
+    if ! out_path=$(rom build "$flake_path#davinci-resolve-studio" --no-link --print-out-paths --impure) || [ -z "$out_path" ]; then
       echo "error: failed to build davinci" >&2
       return 1
     fi

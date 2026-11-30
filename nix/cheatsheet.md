@@ -207,12 +207,6 @@ CACHE_NAME=nix-community.cachix.org
 nix path-info --all --json --json-format 1 | jq --raw-output --arg cache_name "$CACHE_NAME" 'to_entries[] | select(.value.signatures // [] | any(contains($cache_name))) | .key [44:]' | sort | uniq --count
 ```
 
-### [nom run](https://github.com/maralorn/nix-output-monitor/issues/110)
-
-```shell
-nix run <something> --log-format internal-json |& nom --json
-```
-
 ### override recipes
 
 - [rust](https://nea.moe/blog/patching-nix-packages/)

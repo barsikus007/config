@@ -77,9 +77,9 @@ in
     programs.bash.initExtra = sshAgentInit;
     programs.zsh.initContent = sshAgentInit;
     home.shellAliases = {
-      #? sh $(nom build --impure $HOME/config/nix#nixOnDroidConfigurations.default.activationPackage --no-link --print-out-paths)/activate
+      #? sh $(rom build --impure $HOME/config/nix#nixOnDroidConfigurations.default.activationPackage --no-link --print-out-paths)/activate
       nn = lib.mkForce "nix-on-droid switch --flake ${flakePath}";
-      nn-nom = "sh $(nom build --impure ${flakePath}#nixOnDroidConfigurations.default.activationPackage --no-link --print-out-paths)/activate";
+      nn-rom = "sh $(rom build --impure ${flakePath}#nixOnDroidConfigurations.default.activationPackage --no-link --print-out-paths)/activate";
       nr = lib.mkForce "nix repl --expr '(builtins.getFlake \"${flakePath}\").nixOnDroidConfigurations.default'";
     };
   };

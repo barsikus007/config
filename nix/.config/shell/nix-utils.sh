@@ -237,7 +237,7 @@ deploy_remote() {
   (
     cd "$INFRA_FLAKE" || exit 1
     nix flake update public || exit 1
-    deploy --skip-checks "$@" -- --max-jobs 16 --log-format internal-json |& nom --json
+    deploy --skip-checks "$@" -- --max-jobs 16 --log-format internal-json 2>&1 | rom
   )
 }
 unlock_remote() {

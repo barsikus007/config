@@ -13,6 +13,7 @@ builtins.concatLists (
 ++ (with pkgs; [
   #? nix
   dix
+  rom
   nurl
   nix-tree
   deploy-rs
