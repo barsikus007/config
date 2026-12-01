@@ -338,35 +338,23 @@
       nixosConfigurations."minimalIso-${system}" = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = mkSpecialArgs "nixos";
-        modules = [
-          (
-            { modulesPath, ... }:
-            {
-              imports = [
-                (modulesPath + "/installer/cd-dvd/installation-cd-minimal-combined.nix")
-                ./hosts/iso
-              ];
-            }
-          )
-        ];
+        modules = [ ./hosts/iso/minimal-combined.nix ];
       };
       nixosConfigurations."plasmaIso-${system}" = nixpkgs.lib.nixosSystem {
         inherit system;
         specialArgs = mkSpecialArgs "nixos";
         modules = [
-          (
-            { username, modulesPath, ... }:
-            {
-              imports = [
-                (modulesPath + "/installer/cd-dvd/installation-cd-base.nix")
-                ./hosts/iso/plasma.nix
-              ];
-              home-manager.users.${username}.imports = [
-                ./home/gui/terminal.nix
-                ./home/gui/browser/firefox.nix
-              ];
-            }
-          )
+          ./hosts/iso/plasma-combined.nix
+          ({ username, ... }: {
+            home-manager.users.${username}.imports = [
+              ./home/shell/404.nix
+
+              ./home/desktop/manager/plasma.nix
+
+              ./home/gui/terminal.nix
+              ./home/gui/browser/firefox.nix
+            ];
+          })
         ];
       };
 

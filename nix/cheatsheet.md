@@ -50,6 +50,7 @@ nh os switch /home/ogurez/config/nix -- --option substitute false
 
 ```shell
 nix build ./nix#nixos-minimalIso
+cp ./result/iso/*.iso  /run/media/$USER/Ventoy/ventoy/ISO/Linux/ && sync
 dd bs=4M conv=fsync oflag=direct status=progress if=./result/iso/nixos-minimal- of=/dev/sd
 qemu-system-x86_64 -enable-kvm -m 256 -cdrom result/iso/nixos-minimal*.iso -nic user,hostfwd=tcp::22222-:2222
 qemu-system-x86_64 -enable-kvm -m 2048 -smp 4 -cdrom result/iso/nixos-graphical*.iso -nic user,hostfwd=tcp::22222-:2222
@@ -58,13 +59,6 @@ ssh root@localhost -p 22222 -o StrictHostKeyChecking=no -o ConnectionAttempts=60
 nh os build-vm --hostname minimalIso-x86_64-linux
 nh os build-vm --hostname minimalIso-x86_64-linux && ./result/bin/run-nixos-vm -monitor stdio
 ```
-
-#### paste how-to
-
-QEMU console is `Ctrl+Shift+2`, to return `Ctrl+Shift+1` then idk
-in console to `sendkey ctrl-alt-f2`
-add `-monitor stdio` to open QEMU console in terminal, where script is launching
-add `-serial stdio` to open serial console in terminal, where script is launching
 
 ### config introspector
 

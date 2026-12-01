@@ -161,6 +161,20 @@ git commit --fixup=$HASH
 git rebase --interactive --autosquash $HASH~1
 ```
 
+## qemu
+
+### QEMU console (`-monitor stdio`)
+
+- forward TCP ports
+  - `hostfwd_add user.0 tcp::22222-:2222`
+
+### shortcuts
+
+QEMU console is `Ctrl+Shift+2`, to return `Ctrl+Shift+1` then idk
+in console to `sendkey ctrl-alt-f2`
+add `-monitor stdio` to open QEMU console in terminal, where script is launching
+add `-serial stdio` to open serial console in terminal, where script is launching
+
 ## other commands
 
 ### [drop ram caches](https://linuxconfig.org/clear-cache-on-linux)

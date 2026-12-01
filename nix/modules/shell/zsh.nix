@@ -1,6 +1,6 @@
-{ pkgs, ... }:
+{ config, ... }:
 {
-  users.defaultUserShell = pkgs.zsh;
+  users.defaultUserShell = config.programs.zsh.package;
   programs.zsh = {
     enable = true;
     autosuggestions.enable = true;
