@@ -11,7 +11,9 @@ let
     "google-chrome-beta"
   ];
   hmConfig = builtins.head (lib.attrValues config.home-manager.users);
-  hmOptions = options.home-manager.users.type.getSubOptions [ ];
+  hmOptions =
+    (builtins.head (builtins.attrValues options.home-manager.users.valueMeta.attrs))
+    .configuration.options;
   inherit (config.environment) systemPackages;
   homePackages = hmConfig.home.packages;
 

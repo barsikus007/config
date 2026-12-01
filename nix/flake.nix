@@ -367,13 +367,6 @@
           ./home/shell/minimal.nix
           ./home/shell/neovim.nix
         ])
-        (mkHomeCfg "nixd" [
-          #! https://github.com/nix-community/nixd/issues/705#issuecomment-3103731843
-          inputs.nixcord.homeModules.default
-          inputs.nvf.homeModules.default
-          inputs.plasma-manager.homeModules.plasma-manager
-          inputs.niri.homeModules.niri
-        ])
       ];
 
       nixOnDroidConfigurations.default = inputs.nix-on-droid.lib.nixOnDroidConfiguration {

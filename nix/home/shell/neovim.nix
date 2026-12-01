@@ -2,6 +2,7 @@
   lib,
   pkgs,
   inputs,
+  username,
   flakePath,
   ...
 }:
@@ -48,7 +49,7 @@
               nixpkgs.expr = "${flake}.nixosConfigurations.ROG14.pkgs";
               options = rec {
                 nixos.expr = "${flake}.nixosConfigurations.ROG14.options";
-                home-manager.expr = "${nixos.expr}.home-manager.users.type.getSubOptions [] // ${flake}.homeConfigurations.nixd.options";
+                home-manager.expr = "${nixos.expr}.home-manager.users.valueMeta.attrs.${username}.configuration.options";
               };
             };
         };
