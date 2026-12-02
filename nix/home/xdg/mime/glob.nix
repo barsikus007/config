@@ -1,6 +1,6 @@
 { lib, pkgs, ... }@args:
 let
-  imageApps = args.imageApps or [ "org.kde.gwenview.desktop" ];
+  imageApps = args.imageApps or [ "org.gnome.Loupe.desktop" ];
   videoApps = args.videoApps or [ "mpv.desktop" ];
   audioApps =
     args.audioApps or [

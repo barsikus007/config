@@ -104,6 +104,7 @@ f3d
 ffuf
 git-lfs
 hxd
+imgburn
 lmstudio
 lua
 mosh-client

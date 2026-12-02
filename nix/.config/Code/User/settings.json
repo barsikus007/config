@@ -117,13 +117,14 @@
     },
     //! AI AI AI
     "chat.editor.workingSet.enabled": false,
+    "chat.newSession.defaultMode": "agent",
     "chat.agentSessions.showExternal": "last30Days",
+    "chat.agentsWindowBanner.enabled": false,
+    "chat.titleBar.openInAgentsWindow.enabled": false,
+    "chat.implicitContext.includeActiveEditor": false,
     "github.copilot.enable": {
         "*": false,
     },
-    "claudeCode.hideOnboarding": true,
-    "claudeCode.disableLoginPrompt": true,
-    "claudeCode.preferredLocation": "panel",
     "gitlens.ai.enabled": false,
     "gitlens.gitkraken.mcp.autoEnabled": false,
     // #endregion misc

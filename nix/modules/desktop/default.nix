@@ -1,5 +1,6 @@
 {
   lib,
+  pkgs,
   config,
   username,
   ...
@@ -11,6 +12,8 @@
 
     ./style/account.nix
   ];
+
+  environment.systemPackages = with pkgs; [ glib.bin ];
 
   #? https://wiki.archlinux.org/title/Java#Java_applications_cannot_open_external_links
   # also for gio mount

@@ -1,6 +1,6 @@
 # [Quest 2](./README.md)
 
-- 5408x2736 -- native resolution for Quest 2 PCVR
+- 5408x2736 - native resolution for Quest 2 PCVR
   - only HEVC is HW accelerated for 8K
   - to play YT videos or open links
     - `adb shell am start -a android.intent.action.VIEW -d <url>`
@@ -10,7 +10,7 @@
 ## software
 
 - [WiVRn](https://www.meta.com/experiences/7959676140827574)
-  - [github](https://github.com/WiVRn/WiVRn/releases/latest/download/WiVRn-release.apk)
+  - `VERSION=$(wivrn-server --version) && VERSION=${VERSION#'WiVRn version '}; curl --fail --silent --show-error --location --output /tmp/wivrn.apk "https://github.com/WiVRn/WiVRn/releases/download/v$VERSION/WiVRn-release.apk" && adb install -r /tmp/wivrn.apk && rm --force /tmp/wivrn.apk`
 - SteamVR.apk
   - `adb -d install "$HOME/.local/share/Steam/steamapps/common/SteamVR/drivers/vrlink/resources/android-steamlinkvr-release.apk"`
 - [cast](https://horizon.meta.com/casting/)

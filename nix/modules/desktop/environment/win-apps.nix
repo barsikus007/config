@@ -13,6 +13,9 @@
 
     kdePackages.elisa
     kdePackages.gwenview
+    loupe
+    #! waiting for 1.0: https://github.com/woelper/oculante/issues/823
+    oculante
     kdePackages.kimageformats
   ];
 }

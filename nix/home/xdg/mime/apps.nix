@@ -9,7 +9,7 @@
         "code.desktop"
         "mpv.desktop"
       ];
-      "image/*" = "org.kde.gwenview.desktop";
+      "image/*" = "org.gnome.Loupe.desktop";
       "video/*" = "mpv.desktop";
       "audio/*" = [
         "org.kde.elisa.desktop"

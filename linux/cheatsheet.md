@@ -9,7 +9,7 @@
 
 - `kioclient exec <file>.desktop`
 - [windows aero theme](https://github.com/nyakase/aerothemeplasma-nix) for lulz
-  - `rom run --override-input nixpkgs nixpkgs github:nyakase/aerothemeplasma-nix#nixosConfigurations.atp.config.system.build.vm`
+  - `nix run --override-input nixpkgs nixpkgs github:nyakase/aerothemeplasma-nix#nixosConfigurations.atp.config.system.build.vm --log-format internal-json |& rom`
 
 ### waydroid
 
@@ -128,6 +128,7 @@ distrobox create --name astra --image registry.astralinux.ru/astra/ubi18:latest
   - `sudo parted`
 - `nix shell nixpkgs#ntfsprogs-plus --command sudo ntfsck /dev/disk/by-label/System --repair-auto`
   - `sudo ntfsfix /dev/disk/by-label/System`
+- `nix shell nixpkgs#ntfsprogs-plus --command sudo ntfsclone --save-image --output - /dev/disk/by-label/System | zstd -T0 -3 -v > ./windows.ntfs.zst`
 
 ## ZFS
 

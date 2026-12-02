@@ -19,7 +19,6 @@ builtins.concatLists (
   deploy-rs
   hydra-check
   nixos-anywhere
-  nix-output-monitor
 
   nixd
   tree-sitter

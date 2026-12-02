@@ -84,7 +84,7 @@ nix_build_time_medians() {
 }
 
 nix_build_time_parse_date() {
-  #? date string or shorthand (1w, 7d, 24h, 30m, 10s) -> UTC "YYYY-MM-DD HH:MM:SS"
+  #? date string or shorthand (1w, 7d, 24h, 30m, 10s) -> UTC with fixed-width nanoseconds
   local val=$1
   case $val in
     (*[0-9]w) val="${val%w} weeks ago" ;;
@@ -93,32 +93,50 @@ nix_build_time_parse_date() {
     (*[0-9]m) val="${val%m} minutes ago" ;;
     (*[0-9]s) val="${val%s} seconds ago" ;;
   esac
-  date --utc --date="$val" '+%F %T' 2>/dev/null
+  date --utc --date="$val" '+%FT%T.%NZ' 2>/dev/null
+}
+
+nix_build_time_rows() {
+  LC_ALL=C awk --field-separator=, --assign="since=$2" --assign="until=$3" --assign="prefix=${4:-}" '
+    $4 ~ /^[0-9]+$/ && index($2, prefix) == 1 {
+      fraction = substr($3, 21)
+      sub(/Z$/, "", fraction)
+      stamp = substr($3, 1, 19) "." substr(fraction "000000000", 1, 9) "Z"
+      if ((since == "" || stamp >= since) && (until == "" || stamp <= until))
+        print $1 "," $2 "," stamp "," $4
+    }
+  ' "$1"
+}
+
+nix_build_time_print_rows() {
+  local name end secs
+  while IFS=, read -r _ name end secs; do
+    printf '%s\t%s\t%s\n' "$(date --date="$end" '+%F %T')" "$(nix_build_time_fmt "$secs")" "$name"
+  done
 }
 
 nix_build_time() {
-  #? build durations measured by nom itself: ~/.local/state/nix-output-monitor/build-reports.csv
-  #? keyed by drv name without version, so the history survives rebuilds and drv hash changes
-  #? covers only builds that ran through nom; the median is what nom shows as (∅ X) while building
+  #? build durations recorded by rom: ~/.local/state/rom/build-reports-v1.csv
+  #? rom keeps the last ten successful builds per versioned drv name and host, not per drv hash
+  #? matches drv names by prefix and reports medians across the selected rows
   #? usage: nix_build_time [--since <time>] [--until <time>] <name>...
   #?        nix_build_time [--since <time>] [--until <time>] --top [N]   (default 10)
   #?        nix_build_time --since <time> [--until <time>]
-  local csv=${XDG_STATE_HOME:-$HOME/.local/state}/nix-output-monitor/build-reports.csv
-  if [[ ! -f $csv ]]; then
-    echo "$csv: no such file (nom never recorded a build here)" >&2
-    return 1
-  fi
-  local since="" until="" top=""
-  local since_utc="" until_utc=""
+  local csv=${XDG_STATE_HOME:-$HOME/.local/state}/rom/build-reports-v1.csv
+  local since_utc="" until_utc="" top="" bound arg rows name med count
   local packages=()
   while [[ $# -gt 0 ]]; do
     case $1 in
-      (--since)
-        since=$2
-        shift 2
-        ;;
-      (--until)
-        until=$2
+      (--since|--until)
+        if [[ -z ${2:-} ]] || ! bound=$(nix_build_time_parse_date "$2"); then
+          printf 'nix_build_time: invalid %s date: %s\n' "$1" "${2:-}" >&2
+          return 1
+        fi
+        if [[ $1 == --since ]]; then
+          since_utc=$bound
+        else
+          until_utc=$bound
+        fi
         shift 2
         ;;
       (--top)
@@ -127,7 +145,7 @@ nix_build_time() {
           shift 2
         else
           top=10
-          shift 1
+          shift
         fi
         ;;
       (--)
@@ -136,7 +154,7 @@ nix_build_time() {
         break
         ;;
       (-*)
-        echo "nix_build_time: unknown option: $1" >&2
+        printf 'nix_build_time: unknown option: %s\n' "$1" >&2
         return 1
         ;;
       (*)
@@ -145,82 +163,60 @@ nix_build_time() {
         ;;
     esac
   done
-  if [[ -n $since ]]; then
-    since_utc=$(nix_build_time_parse_date "$since") || {
-      echo "nix_build_time: invalid --since date: $since" >&2
-      return 1
-    }
-    [[ -z $since_utc ]] && {
-      echo "nix_build_time: invalid --since date: $since" >&2
-      return 1
-    }
+  if [[ -z $top && -z $since_utc && -z $until_utc ]] && ((${#packages[@]} == 0)); then
+    printf 'usage: nix_build_time [--since <time>] [--until <time>] [<name>... | --top [N]]\n' >&2
+    return 1
   fi
-  if [[ -n $until ]]; then
-    until_utc=$(nix_build_time_parse_date "$until") || {
-      echo "nix_build_time: invalid --until date: $until" >&2
-      return 1
-    }
-    [[ -z $until_utc ]] && {
-      echo "nix_build_time: invalid --until date: $until" >&2
-      return 1
-    }
+  if [[ ! -r $csv ]]; then
+    printf '%s: cannot read rom build history\n' "$csv" >&2
+    return 1
   fi
   if [[ -n $top ]]; then
-    #? nom's csv encoder emits CRLF (RFC 4180); without stripping, the last field never parses as a number
-    tr --delete '\r' < "$csv" \
-      | awk --field-separator=, -v s="$since_utc" -v u="$until_utc" '
-          $4 ~ /^[0-9]+$/ && (s == "" || $3 >= s) && (u == "" || $3 <= u) { print $2, $4 }
-        ' \
+    nix_build_time_rows "$csv" "$since_utc" "$until_utc" \
+      | awk --field-separator=, '{print $2, $4}' \
       | nix_build_time_medians \
-      | sort --numeric-sort --reverse \
-      | head --lines="$top" \
+      | sort --key=1,1nr --key=3,3 \
+      | awk --assign="limit=$top" 'NR <= limit' \
       | while read -r med count name; do
-          printf '%s\t%s (%d build%s)\n' "$(nix_build_time_fmt "$med")" "$name" "$count" "$([[ $count -gt 1 ]] && echo s)"
+          printf '%s\t%s (%d build%s)\n' "$(nix_build_time_fmt "$med")" "$name" "$count" "$([[ $count -gt 1 ]] && printf s)"
         done
     return
   fi
   if ((${#packages[@]} == 0)); then
-    if [[ -z $since_utc && -z $until_utc ]]; then
-      echo "usage: nix_build_time [--since <time>] [--until <time>] <package name>... | --top [N]" >&2
-      return 1
-    fi
-    tr --delete '\r' < "$csv" \
-      | awk --field-separator=, -v s="$since_utc" -v u="$until_utc" '
-          $4 ~ /^[0-9]+$/ && (s == "" || $3 >= s) && (u == "" || $3 <= u)
-        ' \
+    nix_build_time_rows "$csv" "$since_utc" "$until_utc" \
       | sort --field-separator=, --key=3,3 \
-      | while IFS=, read -r _ name end secs; do
-          printf '%s\t%s\t%s\n' "$(date --date="$end UTC" '+%F %T')" "$(nix_build_time_fmt "$secs")" "$name"
-        done
+      | nix_build_time_print_rows
     return
   fi
-  local arg matches filtered name end secs med count
   for arg in "${packages[@]}"; do
-    matches=$(rg --fixed-strings ",$arg" "$csv") || {
-      echo "$arg: no builds recorded by nom" >&2
-      continue
-    }
-    #? nom's csv encoder emits CRLF (RFC 4180); without stripping, the last field never parses as a number
-    matches=${matches//$'\r'/}
-    filtered=$(printf '%s\n' "$matches" | awk --field-separator=, -v s="$since_utc" -v u="$until_utc" '
-      $4 ~ /^[0-9]+$/ && (s == "" || $3 >= s) && (u == "" || $3 <= u)
-    ')
-    if [[ -z $filtered ]]; then
-      echo "$arg: no builds recorded in specified period" >&2
+    rows=$(nix_build_time_rows "$csv" "$since_utc" "$until_utc" "$arg") || return 1
+    if [[ -z $rows ]]; then
+      printf '%s: no matching builds recorded by rom\n' "$arg" >&2
       continue
     fi
-    printf '%s\n' "$filtered" | sort --field-separator=, --key=2,2 --key=3,3 | while IFS=, read -r _ name end secs; do
-      printf '%s\t%s\t%s\n' "$(date --date="$end UTC" '+%F %T')" "$(nix_build_time_fmt "$secs")" "$name"
-    done
-    printf '%s\n' "$filtered" | awk --field-separator=, '{print $2, $4}' | nix_build_time_medians | while read -r med count name; do
-      printf '∅ %s: %s (%d build%s)\n' "$name" "$(nix_build_time_fmt "$med")" "$count" "$([[ $count -gt 1 ]] && echo s)"
+    printf '%s\n' "$rows" | sort --field-separator=, --key=2,2 --key=3,3 | nix_build_time_print_rows
+    printf '%s\n' "$rows" | awk --field-separator=, '{print $2, $4}' | nix_build_time_medians | while read -r med count name; do
+      printf '∅ %s: %s (%d build%s)\n' "$name" "$(nix_build_time_fmt "$med")" "$count" "$([[ $count -gt 1 ]] && printf s)"
     done
   done
 }
 
 INFRA_FLAKE="$HOME/Projects/infra"
 nnn() {
-  sudo true && nh os switch --keep-going "$@" && notify-send 'System build success' && exec $SHELL || notify-send 'System build failed'
+  local flake=${NH_OS_FLAKE:-${NH_FLAKE:-$HOME/config/nix}}
+  local prefetched snapshot
+
+  if sudo true &&
+    prefetched=$(command nix flake prefetch --json "$flake") &&
+    snapshot=$(jq --raw-output --exit-status '
+      "path:\(.storePath)" + (if .locked.dir then "?dir=" + (.locked.dir | @uri) else "" end)
+    ' <<< "$prefetched") &&
+    nh os switch "$snapshot" --keep-going --no-write-lock-file "$@"; then
+    notify-send 'System build success' && exec "$SHELL"
+  fi
+
+  notify-send 'System build failed'
+  return 1
 }
 nn_router() {
   nix shell "$INFRA_FLAKE"#dewclaw-env --update-input public --command deploy-xiaomi_ax3600 --reload

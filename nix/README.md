@@ -56,9 +56,12 @@ prek install
 ## other
 
 - Steam
-  - Top left steam logo > Settings > Compatibility
-    - Enable steam play for all titles
-    - Default compatibility tool: GE-Proton (Wrapped)
+  - Top left steam logo > Settings
+    - Downloads
+      - Shader Pre-Caching > Enable Shader Pre-caching: off
+    - Compatibility > Steam Play
+      - Enable steam play for all titles
+      - Default compatibility tool: GE-Proton (Wrapped)
   - [NTFS library fix](https://github.com/ValveSoftware/Proton/wiki/Using-a-NTFS-disk-with-Linux-and-Windows#preventing-ntfs-read-errors)
   - `nvidia-offload gamemoderun mangohud %command%`
 - Telegram > Settings

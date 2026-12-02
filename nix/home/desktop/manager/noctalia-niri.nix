@@ -169,6 +169,7 @@ in
                 "alexander/screen-toolkit:widget"
                 "thepunkoff/pomodoro:widget"
                 "pozzoo/hassio:status"
+                "demencia89/androidconnect:bar"
               ];
             }
             {
@@ -325,6 +326,7 @@ in
           #? noctalia msg plugin alexander/screen-toolkit:service all toggle
           "alexander/screen-toolkit"
           "pozzoo/hassio"
+          "demencia89/androidconnect"
         ];
         source = [
           {

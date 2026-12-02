@@ -1,7 +1,24 @@
-{ pkgs, inputs, ... }:
-#? https://vronlinux.org/
+{
+  pkgs,
+  inputs,
+  username,
+  ...
+}:
 #? https://wiki.nixos.org/wiki/VR
 {
+  custom.persist.home.directories = [
+    ".config/wayvr"
+    ".config/wivrn"
+  ];
+
+  home-manager.users.${username}.xdg.configFile."wayvr/conf.d/zz-saved-config.json5" = {
+    text = builtins.toJSON {
+      capture_method = "ScreenCopyCpu";
+      handsfree_pointer = "None";
+    };
+    mutable = true;
+  };
+
   services.wivrn = {
     enable = true;
     openFirewall = true;
@@ -17,7 +34,9 @@
     wantedBy = [ "graphical-session.target" ];
     serviceConfig = {
       #? use stock nixpkgs to avoid rebuild triggered by niri overlay overriding xwayland-satellite
-      ExecStart = "${inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.wayvr}/bin/wayvr --replace";
+      ExecStart = "${
+        inputs.nixpkgs.legacyPackages.${pkgs.stdenv.hostPlatform.system}.wayvr
+      }/bin/wayvr --replace";
       Restart = "on-failure";
     };
   };
