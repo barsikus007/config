@@ -60,6 +60,10 @@ let
     || lib.hasInfix "environment.d" target;
 
   #? all themed paths
+  darkXdg = darkSys.config.home-manager.users.${username}.xdg.configFile;
+  lightXdg = lightSys.config.home-manager.users.${username}.xdg.configFile;
+  hasGtk4Css = darkXdg ? "gtk-4.0/gtk.css" && lightXdg ? "gtk-4.0/gtk.css";
+  gtk4Target = darkXdg."gtk-4.0/gtk.css".target;
   themeHomeKeys = builtins.filter (
     k:
     let
@@ -68,6 +72,7 @@ let
       target = b.target or k;
     in
     !isUserIgnored target
+    && (!hasGtk4Css || target != gtk4Target)
     && (
       if (b ? text && l ? text && b.text != null && l.text != null) then
         b.text != l.text
@@ -75,15 +80,28 @@ let
         (toString b.source) != (toString l.source)
     )
   ) allHomeKeys;
+  getFileSource =
+    entry: fallbackName:
+    if entry ? source && entry.source != null then
+      entry.source
+    else
+      pkgs.writeText fallbackName entry.text;
   getHomeSource =
     s: k:
     let
       entry = s.config.home-manager.users.${username}.home.file.${k};
     in
-    if entry ? source && entry.source != null then
-      entry.source
-    else
-      pkgs.writeText (baseNameOf (entry.target or k)) entry.text;
+    getFileSource entry (baseNameOf (entry.target or k));
+  #? gtk4 loads gtk-4.0/gtk.css once at startup and re-evaluates @media on color-scheme change
+  gtk4MediaCss = pkgs.runCommandLocal "gtk4-media.css" { } ''
+    {
+      printf '@media (prefers-color-scheme: dark) {\n'
+      cat ${getFileSource darkXdg."gtk-4.0/gtk.css" "gtk4-dark.css"}
+      printf '}\n@media (prefers-color-scheme: light) {\n'
+      cat ${getFileSource lightXdg."gtk-4.0/gtk.css" "gtk4-light.css"}
+      printf '}\n'
+    } > "$out"
+  '';
   userDarkFarm = pkgs.linkFarm "stylix-user-dark" (
     map (k: {
       name = baseHome.${k}.target or k;
@@ -175,6 +193,10 @@ in
             "/home/${username}/.local/state/stylix/current/${baseHome.${k}.target or k}"
         );
       });
+
+      xdg.configFile."gtk-4.0/gtk.css" = lib.mkIf hasGtk4Css {
+        source = lib.mkForce gtk4MediaCss;
+      };
     };
   };
 }

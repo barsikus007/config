@@ -90,10 +90,6 @@ let
       vicinae theme set stylix || true
     fi
     pkill -SIGUSR2 btop 2>/dev/null || true
-    #! xdg-desktop-portal-gnome caches color-scheme at its process start
-    #! restarting it alone clears ScreenCast properties on xdg-desktop-portal
-    ${systemctl} --user restart xdg-desktop-portal-gnome.service || true
-    ${systemctl} --user restart xdg-desktop-portal.service || true
   '';
 in
 {
