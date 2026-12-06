@@ -372,6 +372,14 @@ in
   #   gtk-enable-primary-paste = false;
   # };
 
+  programs.firefox = {
+    nativeMessagingHosts = with pkgs; [ kdePackages.plasma-browser-integration ];
+    policies.ExtensionSettings."plasma-browser-integration@kde.org" = {
+      install_url = "https://addons.mozilla.org/firefox/downloads/latest/plasma-integration/latest.xpi";
+      installation_mode = "normal_installed";
+    };
+  };
+
   #? https://store.kde.org/p/2138867
   xdg.dataFile."kwin/scripts/alt-f4-desktop".source = fetchTarball {
     url = "https://github.com/micha4w/kde-alt-f4-desktop/archive/0e02d395075a0a9f06b18e2cb81fbf64149eae25.tar.gz";

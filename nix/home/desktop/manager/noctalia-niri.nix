@@ -14,6 +14,30 @@ let
   systemctl = lib.getExe' pkgs.systemd "systemctl";
   busctl = lib.getExe' pkgs.systemd "busctl";
   sleep = lib.getExe' pkgs.coreutils "sleep";
+
+  raise-active-player = lib.getExe (
+    pkgs.writeShellApplication {
+      name = "raise-active-player";
+      runtimeInputs = with pkgs; [
+        jq
+        systemd
+      ];
+      text = ''
+        bus_name=$(
+          busctl --user --json=short call dev.noctalia.Mpris /dev/noctalia/Mpris dev.noctalia.Mpris GetActivePlayer 2>/dev/null \
+            | jq --raw-output 'if .data[0] then .data[1].bus_name.data // empty else empty end'
+        )
+        if [[ -z $bus_name ]]; then
+          bus_name=$(
+            busctl --user --json=short call org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus ListNames 2>/dev/null \
+              | jq --raw-output '[.data[0][] | select(startswith("org.mpris.MediaPlayer2.firefox."))][0] // empty'
+          )
+        fi
+        [[ -n $bus_name ]] || exit 0
+        exec busctl --user call "$bus_name" /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2 Raise
+      '';
+    }
+  );
 in
 {
   # imports = [ ../sound/theme.nix ];
@@ -353,7 +377,6 @@ in
           "Russian" = "🇷🇺";
         };
         launch_apps_as_systemd_services = true;
-        mpris.blacklist = [ "firefox.instance" ];
         niri_overview_type_to_launch_enabled = true;
         panel = {
           list_item_background = true;
@@ -390,7 +413,7 @@ in
         music_button = {
           type = "custom_button";
           glyph = "music-pin";
-          actions.left = "exec dbus-send --type=method_call --dest=org.kde.plasma.browser_integration /org/mpris/MediaPlayer2 org.mpris.MediaPlayer2.Raise";
+          actions.left = "exec ${raise-active-player}";
         };
         privacy.hide_inactive = true;
         network = {

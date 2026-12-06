@@ -11,11 +11,8 @@ in
   # programs.firefoxpwa.enable = true;
   programs.firefox = {
     enable = true;
-    nativeMessagingHosts = with pkgs; [
-      kdePackages.plasma-browser-integration
-      #? firefox pwa, if I ever need it
-      # firefoxpwa
-    ];
+    #? firefox pwa, if I ever need it
+    # nativeMessagingHosts = with pkgs; [ firefoxpwa ];
     # https://github.com/tupakkatapa/mozid
     # nix run --override-input nixpkgs nixpkgs github:tupakkatapa/mozid -- '<url>'
     policies = {
@@ -48,7 +45,6 @@ in
         };
       in
       builtins.listToAttrs [
-        (extension "plasma-integration" "plasma-browser-integration@kde.org")
         (extension "pwas-for-firefox" "firefoxpwa@filips.si")
         (extension "sidebery" "{3c078156-979c-498b-8990-85f7987dd929}")
         (extension "ublock-origin" "uBlock0@raymondhill.net") # https://ublockorigin.com
