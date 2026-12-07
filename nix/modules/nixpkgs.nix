@@ -32,6 +32,7 @@ let
     # "cuda_nvml_dev"
 
     "vscode"
+    "antigravity-cli"
     "discord"
     "discord-phoenix"
     "discord-phoenix-unwrapped"

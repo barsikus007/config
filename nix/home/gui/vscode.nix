@@ -6,6 +6,26 @@
   ...
 }:
 let
+  antigravityGateway = pkgs.flakePackages.ahp-acp-gateway;
+  antigravityState = "${config.xdg.stateHome}/vscode-antigravity";
+  antigravityConnector = pkgs.writeText "antigravity-package.json" (builtins.toJSON {
+    name = "antigravity-connector";
+    publisher = "local";
+    displayName = "Antigravity Agent Host Connector";
+    version = "0.1.0";
+    engines.vscode = "^1.148.0";
+    extensionKind = [ "ui" ];
+    activationEvents = [ "onStartupFinished" ];
+    enabledApiProposals = [ "remoteAgentHost" ];
+    capabilities = {
+      agentsWindow.supported = true;
+      untrustedWorkspaces.supported = false;
+      virtualWorkspaces = false;
+    };
+    main = "./extension.cjs";
+    gatewayTokenFile = "${antigravityState}/token";
+  });
+
   #? default Claude Agent Host sessions to auto permission mode
   #? https://github.com/microsoft/vscode/issues/349020
   #? advertise vision for native and Copilot-routed Claude models
@@ -26,6 +46,11 @@ let
       #? https://github.com/microsoft/vscode/pull/331885
       ${lib.getExe pkgs.nodejs} ${./vscode-claude-replay.mjs} \
         "$out/lib/vscode/resources/app/out/vs/platform/agentHost/node/agentHostMain.js"
+
+      connector="$out/lib/vscode/resources/app/extensions/antigravity-connector"
+      mkdir --parents "$connector"
+      install --mode=644 ${antigravityConnector} "$connector/package.json"
+      install --mode=644 ${./vscode-antigravity-connector.cjs} "$connector/extension.cjs"
     '';
   });
   #! https://github.com/NixOS/nixpkgs/blob/c23193b943c6c689d70ee98ce3128239ed9e32d1/pkgs/applications/editors/vscode/generic.nix#L82
@@ -145,6 +170,26 @@ in
           -e 's|^Name=Visual Studio Code$|Name=Visual Studio Code (Scratch)|' \
           ${codePkg}/share/applications/code.desktop > $out
       '';
+  systemd.user.services.vscode-antigravity = {
+    Unit = {
+      Description = "Google Antigravity Agent Host gateway";
+      PartOf = [ "graphical-session.target" ];
+    };
+    Service = {
+      ExecStartPre = "${lib.getExe pkgs.nodejs_24} ${./vscode-antigravity-gateway.mjs} ${antigravityGateway}/lib/node_modules/ahp-acp-gateway/ahp-acp-gateway.default.json ${lib.getExe config.programs.antigravity-cli.package}";
+      ExecStart = "${lib.getExe antigravityGateway} --config %t/vscode-antigravity/config.json";
+      RuntimeDirectory = "vscode-antigravity";
+      RuntimeDirectoryMode = "0700";
+      StateDirectory = "vscode-antigravity";
+      StateDirectoryMode = "0700";
+      UMask = "0077";
+      Restart = "on-failure";
+      RestartSec = "2s";
+      Environment = "PATH=${lib.makeBinPath [ pkgs.xdg-utils ]}:/run/current-system/sw/bin";
+    };
+    Install.WantedBy = [ "graphical-session.target" ];
+  };
+
   home.packages = [
     codePkg
     code-scratch

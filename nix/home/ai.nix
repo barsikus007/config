@@ -6,6 +6,7 @@
 }:
 {
   custom.persist.home.directories = [
+    ".gemini"
     ".config/codex"
   ];
 
@@ -19,6 +20,7 @@
     };
   };
 
+  programs.antigravity-cli.enable = true;
   programs.claude-code = {
     enable = true;
     package =
