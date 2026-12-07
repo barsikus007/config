@@ -6,6 +6,8 @@
 }:
 let
   cfg = config.services.free-turn-proxy;
+  clientStateDir = "/var/lib/free-turn-proxy-client";
+  vkSessionFile = "${clientStateDir}/free-turn-proxy/vk_session.json";
 
   obfProfiles = [
     "none"
@@ -54,10 +56,12 @@ let
       flags,
       hardening,
       name,
+      credentials ? [ ],
       environment ? { },
+      preStart ? "",
     }:
     lib.mkIf c.enable {
-      inherit description environment;
+      inherit description environment preStart;
       wantedBy = [ "multi-user.target" ];
       after = [ "network-online.target" ];
       wants = [ "network-online.target" ];
@@ -66,7 +70,7 @@ let
           inherit binary flags;
           inherit (c) obfKeyFile;
         };
-        LoadCredential = lib.optional (c.obfKeyFile != null) "obf-key:${c.obfKeyFile}";
+        LoadCredential = lib.optional (c.obfKeyFile != null) "obf-key:${c.obfKeyFile}" ++ credentials;
         Restart = "always";
         RestartSec = 5;
         StateDirectory = name;
@@ -141,7 +145,7 @@ let
       type = lib.types.nullOr lib.types.str;
       default = null;
       example = "20ms";
-      description = "Inter packet delay for RTP mimicry, only with obfProfile != none and mode udp";
+      description = "Inter-packet delay, requires a non-none obfuscation profile";
     };
 
     debug = lib.mkOption {
@@ -162,6 +166,15 @@ let
   };
 in
 {
+  imports = [
+    (lib.mkRemovedOptionModule [
+      "services"
+      "free-turn-proxy"
+      "client"
+      "manualCaptcha"
+    ] "Free TURN Proxy 5 uses a VK web session. Use vkCookiesFile to load it from a secret file.")
+  ];
+
   options.services.free-turn-proxy = {
     package = lib.mkOption {
       type = lib.types.package;
@@ -238,7 +251,7 @@ in
         example = "https://example.com/sub.md";
         description = ''
           Subscription URL for server list
-          Format: https://github.com/hackdiaz-dev/free-turn-proxy/blob/master/docs/sub.md
+          Format: https://github.com/hackdiaz-dev/free-turn-proxy/blob/v5.1.0/docs/sub.md
         '';
       };
 
@@ -246,22 +259,23 @@ in
         type = lib.types.listOf lib.types.str;
         default = [ ];
         example = [ "https://vk.ru/call/join/AAA" ];
-        description = "VK Calls links used as TURN creds source, required for provider vk";
+        description = "VK Calls or VK WorkSpace guest (https://calls.myteam.mail.ru/join/...) links used as TURN creds source, required unless provider is direct; WorkSpace links switch provider vk to workspace";
       };
 
       provider = lib.mkOption {
         type = lib.types.enum [
           "vk"
+          "workspace"
           "direct"
         ];
         default = "vk";
-        description = "TURN creds source: vk (relay) or direct (peer direct)";
+        description = "TURN creds source: vk (VK Calls relay, needs a VK session), workspace (VK WorkSpace guest relay, no account) or direct (peer direct)";
       };
 
       streams = lib.mkOption {
         type = lib.types.nullOr lib.types.ints.positive;
         default = null;
-        description = "Number of parallel TURN streams (-n), null for provider default (vk: 12, direct: 1)";
+        description = "Number of parallel TURN streams (-n), null for provider default (vk, workspace: 12; direct: 1)";
       };
 
       streamsPerCred = lib.mkOption {
@@ -281,10 +295,15 @@ in
         description = "VK auth persona device class: desktop or mobile (only provider vk)";
       };
 
-      manualCaptcha = lib.mkOption {
-        type = lib.types.bool;
-        default = false;
-        description = "Manual VK captcha in browser instead of auto (only provider vk)";
+      vkCookiesFile = lib.mkOption {
+        type = lib.types.nullOr lib.types.externalPath;
+        default = null;
+        example = "/run/secrets/free-turn-proxy/vk-session";
+        description = ''
+          File with a VK Cookie header value or vk_session.json, only used by the VK provider.
+          The service copies it into its state directory when the input changes so the client can save refreshed cookies.
+          If null, the client uses a saved session.
+        '';
       };
 
       routes = lib.mkOption {
@@ -336,9 +355,9 @@ in
         assertion =
           !cfg.client.enable
           || cfg.client.subUrl != null
-          || cfg.client.provider != "vk"
+          || cfg.client.provider == "direct"
           || cfg.client.links != [ ];
-        message = "services.free-turn-proxy.client: links is required with provider vk";
+        message = "services.free-turn-proxy.client: links is required unless provider is direct";
       }
       {
         assertion = !cfg.client.enable || !cfg.client.bond || cfg.client.mode == "tcp";
@@ -385,6 +404,19 @@ in
       description = "Free TURN Proxy client";
       c = cfg.client;
       binary = "free-turn-proxy-client";
+      credentials = lib.optional (cfg.client.vkCookiesFile != null) "vk-session:${cfg.client.vkCookiesFile}";
+      preStart = lib.optionalString (cfg.client.vkCookiesFile != null) ''
+        source="$CREDENTIALS_DIRECTORY/vk-session"
+        session=${lib.escapeShellArg vkSessionFile}
+        checksum="$session.source-sha256"
+        digest=$(sha256sum < "$source")
+        #? do not overwrite refreshed cookies on restart unless the input changed
+        if [ ! -f "$session" ] || [ ! -f "$checksum" ] || [ "$(cat "$checksum")" != "$digest" ]; then
+          install --directory --mode=0700 "$(dirname "$session")"
+          install --mode=0600 "$source" "$session"
+          printf '%s\n' "$digest" > "$checksum"
+        fi
+      '';
       flags = [
         "-listen"
         cfg.client.listen
@@ -405,7 +437,10 @@ in
         "-platform"
         cfg.client.platform
       ]
-      ++ lib.optional cfg.client.manualCaptcha "-manual-captcha"
+      ++ lib.optionals (cfg.client.vkCookiesFile != null) [
+        "--vk-cookies-file"
+        vkSessionFile
+      ]
       ++ lib.optional cfg.client.routes "-routes"
       ++ lib.optional cfg.client.bond "-bond"
       ++ lib.optionals (cfg.client.peer != null) [
@@ -445,8 +480,8 @@ in
             "AF_NETLINK"
           ];
         };
-      #? client caches VK creds next to the binary or in XDG_CONFIG_HOME
-      environment.XDG_CONFIG_HOME = "/var/lib/free-turn-proxy-client";
+      #? upstream falls back to XDG_CONFIG_HOME when the binary directory is read-only
+      environment.XDG_CONFIG_HOME = clientStateDir;
     };
 
     networking.firewall.allowedUDPPorts = lib.mkIf (cfg.server.enable && cfg.server.openFirewall) [

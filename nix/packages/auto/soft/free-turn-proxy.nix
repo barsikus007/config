@@ -6,14 +6,14 @@
 }:
 buildGoModule (finalAttrs: {
   pname = "free-turn-proxy";
-  version = "4.1.5";
+  version = "5.1.0";
   src = fetchFromGitHub {
     owner = "hackdiaz-dev";
     repo = "free-turn-proxy";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-WSFNdVt/L58htENK4qYEnJsWwSNnPK1BXG4bgTjcXAo=";
+    hash = "sha256-X1DY859WhkKpHbLrYiTg0PAJXvLLw2pO8bvLPWgTD8c=";
   };
-  vendorHash = "sha256-jLKRSoVscLgO7cyNV17x0/MH5q70PsH96UvFRVh+ZQs=";
+  vendorHash = "sha256-lNyKQ64Pp+HDOas01fIB2tCkgeRzQ0uhzsIaHn7HBw4=";
   #? both binaries are named too generic to keep in PATH as is
   postInstall = ''
     mv $out/bin/client $out/bin/free-turn-proxy-client

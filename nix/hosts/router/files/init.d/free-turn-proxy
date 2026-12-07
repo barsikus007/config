@@ -11,6 +11,7 @@ start_service() {
 
     local obf_key=""
     [ -s /etc/free-turn-proxy/obf-key ] && obf_key="$(cat /etc/free-turn-proxy/obf-key)"
+    [ -n "$obf_key" ] || { logger -t free-turn-proxy "no obf-key"; return 1; }
 
     procd_open_instance free-turn-proxy
     procd_set_param command "$PROG" \
