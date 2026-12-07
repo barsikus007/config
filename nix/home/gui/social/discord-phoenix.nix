@@ -20,14 +20,19 @@ let
 
   vencord = config.programs.nixcord.config.plugins;
   themed = config.stylix.enable or false;
+  #? https://github.com/sunbird-tools/plugins
   #? https://github.com/sunbird-tools/sunbird/tree/main/plugins
   plugins = {
+    #! Ctrl+Up to reply
     fakenitro = vencord.fakeNitro.enable;
     no-f1 = vencord.noF1.enable;
     platform-indicators = vencord.platformIndicators.enable;
     reverse-image-search = vencord.reverseImageSearch.enable;
     silent-typing = vencord.silentTyping.enable;
     desktop-themes = themed;
+    favorite-anything = true;
+    clear-urls = true;
+    no-telemetry = true;
   };
   externalPins = "${sunbird}/web/external.json";
   releases = lib.optionals (builtins.pathExists externalPins) (lib.importJSON externalPins);
@@ -66,18 +71,16 @@ let
   disabled = lib.attrNames (lib.filterAttrs (_: enabled: !enabled) availablePlugins);
   enabledLocal = lib.attrNames (lib.filterAttrs (_: lib.id) localPlugins);
   # sunbird follows our nixpkgs, so its upstream vendoring hash does not apply
-  pluginStdDeps = pkgs.rustPlatform.fetchCargoVendor {
-    name = "plugin-rust-std-deps";
-    src = sunbird.inputs.fenix.packages.${system}.latest.rust-src;
-    cargoRoot = "lib/rustlib/src/rust/library";
-    hash = "sha256-l2p6tJTG+SWjn8Aw5WA6jKKWT/FKIAVPW2+K1f4OU0g=";
-  };
+  #? importCargoLock needs no hash to bump with every fenix update, at the cost of IFD on rust-src
+  rustSrc = sunbird.inputs.fenix.packages.${system}.latest.rust-src;
   pluginBundles = sunbird.packages.${system}.plugins.overrideAttrs (_: {
     cargoDeps = pkgs.symlinkJoin {
       name = "cargo-vendor-dir";
       paths = [
         (pkgs.rustPlatform.importCargoLock { lockFile = "${sunbird}/plugins/Cargo.lock"; })
-        "${pluginStdDeps}/source-registry-0"
+        (pkgs.rustPlatform.importCargoLock {
+          lockFile = "${rustSrc}/lib/rustlib/src/rust/library/Cargo.lock";
+        })
       ];
     };
     buildPhase = ''

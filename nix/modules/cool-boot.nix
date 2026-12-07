@@ -28,7 +28,7 @@
     config = {
       #? Cascadia Code NF lacks the Bootvine spinner glyphs
       #? https://codeberg.org/wvhulle/bootvine/src/tag/v0.1.7/bootvine-screen/src/screen_settings/font_glyphs.rs#L102
-      font-name = lib.mkForce "CaskaydiaMono Nerd Font Mono";
+      font-name = lib.mkForce "CaskaydiaCove Nerd Font Mono";
       font-size = lib.mkForce 0;
       multi-monitor = "largest"; # scaled
     };

@@ -129,8 +129,5 @@ in
       cudaSupport = pkgs.stdenv.hostPlatform.isx86_64;
       rocmSupport = pkgs.stdenv.hostPlatform.isx86_64;
     };
-    settings = {
-      proc_tree = true;
-    };
   };
 }

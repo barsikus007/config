@@ -15,8 +15,6 @@ function restoreClaudeFileAttachments(blocks, URI, toSnapshotMeta) {
     const snapshot = reference.endsWith(snapshotSuffix);
     const path = snapshot ? reference.slice(2, -snapshotSuffix.length) : reference.slice(2);
     const lineSuffix = /:([1-9]\d*)$/.exec(path);
-    // only snapshot basenames are guaranteed not to contain a colon
-    if (lineSuffix && !snapshot) return { text };
     const uri = URI.file(lineSuffix ? path.slice(0, lineSuffix.index) : path);
     const label = uri.path.slice(uri.path.lastIndexOf('/') + 1);
     if (!label || label === '.' || label === '..') return { text };
@@ -33,6 +31,30 @@ function restoreClaudeFileAttachments(blocks, URI, toSnapshotMeta) {
   return { text: blocks.slice(0, -1).map(block => block.text).join('\n'), attachments };
 }
 
+function isClaudeInternalDispatch(message, content) {
+  const origin = message.origin;
+  if (message.queueTranscriptOnly === true && origin?.kind === 'task-notification') return true;
+  if (message.isMeta === true && message.promptSource === 'system' && origin?.kind === 'peer'
+    && typeof origin.body === 'string' && origin.body.startsWith('[Subagent hand-back] ')) return true;
+
+  // the SDK history reader can omit the transcript metadata
+  const text = typeof content === 'string' ? content.trim()
+    : content.length === 1 && content[0].type === 'text' ? content[0].text.trim() : '';
+  if (/^<task-notification>\s*<task-id>[^<>\s]+<\/task-id>/.test(text)
+    && /<status>(?:completed|failed|stopped)<\/status>\s*<summary>[\s\S]+?<\/summary>/.test(text)
+    && text.indexOf('</task-notification>') === text.length - '</task-notification>'.length) return true;
+
+  const intro = 'Another Claude session sent a message:\n';
+  const wrapped = text.startsWith(intro);
+  const frame = wrapped ? text.slice(intro.length) : text;
+  if (!/^<agent-message from="[a-f0-9]+">\s*\[Subagent hand-back\] The text below is the final report of a subagent this session delegated to\./.test(frame)) return false;
+  const close = frame.lastIndexOf('</agent-message>');
+  if (close === -1) return false;
+  const tail = frame.slice(close + '</agent-message>'.length);
+  return tail === '' || (wrapped && tail.startsWith('\n\nThat "other Claude session" is an agent working inside this same session')
+    && tail.endsWith("that's permission laundering."));
+}
+
 const [, , path] = process.argv;
 let source = readFileSync(path, 'utf8');
 
@@ -44,7 +66,8 @@ function replace(anchor, replacement) {
   source = source.slice(0, start) + replacement + source.slice(start + anchor.length);
 }
 
-replace('function dTt(r,i){', `${restoreClaudeFileAttachments}\nfunction dTt(r,i){`);
+replace('function dTt(r,i){', `${restoreClaudeFileAttachments}\n${isClaudeInternalDispatch}\nfunction dTt(r,i){`);
+replace('if(e===void 0||STt(e))return;', 'if(e===void 0||STt(e)||isClaudeInternalDispatch(r,e))return;');
 replace('text:t.map(n=>n.text).join(`\n`),timestamp:i', '...restoreClaudeFileAttachments(t,I,FT),timestamp:i');
 replace('userText:i.text,startedAt:i.timestamp', 'userText:i.text,userAttachments:i.attachments,startedAt:i.timestamp');
 replace('message:{text:i.userText,origin:{kind:"user"}}', 'message:{text:i.userText,origin:{kind:"user"},attachments:i.userAttachments}');

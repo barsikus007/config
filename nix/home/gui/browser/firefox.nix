@@ -550,17 +550,17 @@ in
             "Anime" = {
               urls = [
                 {
-                  template = "https://site.yummyani.me/search";
+                  template = "https://en.yummyani.me/catalog/media";
                   params = [
                     {
-                      name = "word";
+                      name = "q";
                       value = "{searchTerms}";
                     }
                   ];
                 }
               ];
 
-              iconMapObj."32" = "https://site.yummyani.me/favicon.ico";
+              iconMapObj."32" = "https://en.yummyani.me/favicon.ico";
               definedAliases = [ "a" ];
             };
             "Shikimori" = {

@@ -1,6 +1,6 @@
 # [Quest 2](./README.md)
 
-- 5408x2736 - native resolution for Quest 2 PCVR
+- 5408x2736 - native resolution for Quest 2 PCVR (140% in WiVRn)
   - only HEVC is HW accelerated for 8K
   - to play YT videos or open links
     - `adb shell am start -a android.intent.action.VIEW -d <url>`

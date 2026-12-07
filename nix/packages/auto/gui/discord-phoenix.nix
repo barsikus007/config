@@ -1,13 +1,13 @@
 {
   lib,
-  stdenvNoCC,
-  fetchurl,
   brotli,
   buildFHSEnv,
-  writeShellScript,
+  fetchurl,
   makeDesktopItem,
-  sunbirdLoader ? null,
+  stdenvNoCC,
+  writeShellScript,
   sunbirdHome ? null,
+  sunbirdLoader ? null,
 }:
 let
   pname = "discord-phoenix";
@@ -51,7 +51,10 @@ let
     exec = "${pname} %U";
     icon = "com.discord.libdiscord";
     mimeTypes = [ "x-scheme-handler/discord" ];
-    categories = [ "Network" "InstantMessaging" ];
+    categories = [
+      "Network"
+      "InstantMessaging"
+    ];
     startupWMClass = "com.discord.libdiscord";
   };
 in
@@ -98,10 +101,11 @@ buildFHSEnv {
       pciutils
       fontconfig
       freetype
+      #? sunbird dlopens libcurl.so.4 for its plugin catalog
+      curl.out
     ];
 
   runScript = writeShellScript "${pname}-launch" ''
-    export LD_LIBRARY_PATH="${unwrapped}''${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
     ${lib.optionalString (sunbirdHome != null) ''
       export PHOENIX_HOME=${lib.escapeShellArg sunbirdHome}
     ''}
@@ -111,11 +115,6 @@ buildFHSEnv {
     exec "${unwrapped}/bin/${pname}" "$@"
   '';
 
-  extraBwrapArgs = [
-    "--bind-try /run /run"
-    "--ro-bind-try /sys /sys"
-  ];
-
   extraInstallCommands = ''
     mkdir "$out/share"
     ln --symbolic "${desktopItem}/share/applications" "$out/share/applications"
@@ -123,5 +122,7 @@ buildFHSEnv {
   '';
 
   passthru = { inherit unwrapped; };
-  meta = unwrapped.meta // { mainProgram = pname; };
+  meta = unwrapped.meta // {
+    mainProgram = pname;
+  };
 }
