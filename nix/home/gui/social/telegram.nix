@@ -1,5 +1,6 @@
 { lib, pkgs, ... }:
 let
+  inherit (import ../../../lib { inherit pkgs; }) replaceDesktopItem;
   #? t.me paths don't map 1:1 to tg:// - tg:// uses resolve?domain=/join?invite=/etc,
   #? see https://core.telegram.org/api/links for the full mapping
   tgClient = "AyuGram";
@@ -52,6 +53,10 @@ in
 {
   imports = [
     ./telegram-priority.nix
+  ];
+
+  xdg.autostart.entries = [
+    (replaceDesktopItem pkgs.ayugram-desktop "com.ayugram.desktop.desktop" "AyuGram -autostart")
   ];
 
   xdg.mimeApps = {

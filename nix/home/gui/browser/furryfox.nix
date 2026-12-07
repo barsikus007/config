@@ -1,6 +1,7 @@
 { pkgs, config, ... }:
 #? stolen from https://github.com/Spliterash/nix-config/blob/78aec7fd5e0bca659c2e205fc7e1291b5d6e734b/home/soft/furryfox/furryfox.nix
 let
+  inherit (import ../../../lib { inherit pkgs; }) hicolorIcons;
   furryIcon = pkgs.fetchurl {
     name = "furryicon";
     #? https://e621.net/posts/5480197
@@ -18,9 +19,8 @@ let
     "128x128"
     "256x256"
   ];
-  mkIcon =
-    size:
-    pkgs.runCommandLocal "furryfox-icon-${size}.png"
+  furryIconCut =
+    pkgs.runCommandLocal "furryfox-icon.png"
       {
         nativeBuildInputs = [ pkgs.imagemagick ];
         # } "magick ${furryIcon} -resize ${size} png:$out";
@@ -35,24 +35,16 @@ let
           -draw "color 0,$((H-1)) floodfill" \
           -draw "color $((W-1)),$((H-1)) floodfill" \
           -trim +repage \
-          -resize ${size} \
           png:$out
       '';
 in
 {
-  xdg.dataFile =
-    builtins.listToAttrs (
-      map (s: {
-        name = "icons/hicolor/${s}/apps/firefox.png";
-        value.source = mkIcon s;
-      }) iconSizes
-    )
-    // {
-      "applications/firefox.desktop".source = pkgs.runCommandLocal "furryfox.desktop" { } /* shell */ ''
-        substitute \
-          ${config.programs.firefox.finalPackage}/share/applications/firefox.desktop \
-          "$out" \
-          --replace-fail "Name=Firefox" "Name=FurryFox"
-      '';
-    };
+  xdg.dataFile = hicolorIcons "firefox" furryIconCut iconSizes // {
+    "applications/firefox.desktop".source = pkgs.runCommandLocal "furryfox.desktop" { } /* shell */ ''
+      substitute \
+        ${config.programs.firefox.finalPackage}/share/applications/firefox.desktop \
+        "$out" \
+        --replace-fail "Name=Firefox" "Name=FurryFox"
+    '';
+  };
 }

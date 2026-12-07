@@ -6,25 +6,28 @@
   ...
 }:
 let
+  inherit (import ../../lib { inherit pkgs; }) patchDesktopItem;
   antigravityGateway = pkgs.flakePackages.ahp-acp-gateway;
   antigravityState = "${config.xdg.stateHome}/vscode-antigravity";
-  antigravityConnector = pkgs.writeText "antigravity-package.json" (builtins.toJSON {
-    name = "antigravity-connector";
-    publisher = "local";
-    displayName = "Antigravity Agent Host Connector";
-    version = "0.1.0";
-    engines.vscode = "^1.148.0";
-    extensionKind = [ "ui" ];
-    activationEvents = [ "onStartupFinished" ];
-    enabledApiProposals = [ "remoteAgentHost" ];
-    capabilities = {
-      agentsWindow.supported = true;
-      untrustedWorkspaces.supported = false;
-      virtualWorkspaces = false;
-    };
-    main = "./extension.cjs";
-    gatewayTokenFile = "${antigravityState}/token";
-  });
+  antigravityConnector = pkgs.writeText "antigravity-package.json" (
+    builtins.toJSON {
+      name = "antigravity-connector";
+      publisher = "local";
+      displayName = "Antigravity Agent Host Connector";
+      version = "0.1.0";
+      engines.vscode = "^1.148.0";
+      extensionKind = [ "ui" ];
+      activationEvents = [ "onStartupFinished" ];
+      enabledApiProposals = [ "remoteAgentHost" ];
+      capabilities = {
+        agentsWindow.supported = true;
+        untrustedWorkspaces.supported = false;
+        virtualWorkspaces = false;
+      };
+      main = "./extension.cjs";
+      gatewayTokenFile = "${antigravityState}/token";
+    }
+  );
 
   #? default Claude Agent Host sessions to auto permission mode
   #? https://github.com/microsoft/vscode/issues/349020
@@ -162,14 +165,10 @@ in
     EOF
   '';
   # TODO: extract as lib function (also from autostart)
-  xdg.dataFile."applications/code-scratch.desktop".source =
-    pkgs.runCommand "code-scratch.desktop" { }
-      ''
-        sed \
-          -e 's|^Exec=code %F$|Exec=${lib.getExe code-scratch} %F|' \
-          -e 's|^Name=Visual Studio Code$|Name=Visual Studio Code (Scratch)|' \
-          ${codePkg}/share/applications/code.desktop > $out
-      '';
+  xdg.dataFile."applications/code-scratch.desktop".source = patchDesktopItem codePkg "code.desktop" {
+    Exec = "${lib.getExe code-scratch} %F";
+    Name = "Visual Studio Code (Scratch)";
+  };
   systemd.user.services.vscode-antigravity = {
     Unit = {
       Description = "Google Antigravity Agent Host gateway";

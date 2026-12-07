@@ -1,5 +1,6 @@
 { pkgs, config, ... }:
 let
+  inherit (import ../../../lib { inherit pkgs; }) hicolorIcons;
   rootCaCert = pkgs.fetchurl {
     name = "russian-trusted-root-ca_pem.crt";
     url = "https://gu-st.ru/content/lending/russian_trusted_root_ca_pem.crt";
@@ -26,16 +27,6 @@ let
     "256x256"
     "512x512"
   ];
-  mkIcon =
-    size:
-    pkgs.runCommandLocal "amigo-icon-${size}.png"
-      {
-        nativeBuildInputs = [ pkgs.imagemagick ];
-      }
-      /* shell */ ''
-        magick ${amigoIcon} -resize ${size} png:$out
-      '';
-
   profileDir = "${config.xdg.configHome}/mozilla/firefox/cheburnet";
 
   allowedAddons = [
@@ -93,12 +84,7 @@ in
 {
   home.packages = [ firefoxCheburnet ];
 
-  xdg.dataFile = builtins.listToAttrs (
-    map (s: {
-      name = "icons/hicolor/${s}/apps/amigo.png";
-      value.source = mkIcon s;
-    }) iconSizes
-  );
+  xdg.dataFile = hicolorIcons "amigo" amigoIcon iconSizes;
 
   programs.firefox.profiles.cheburnet = {
     id = 1;

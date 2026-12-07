@@ -9,6 +9,7 @@
 let
   inherit (inputs) sunbird;
   inherit (pkgs.stdenv.hostPlatform) system;
+  inherit (import ../../../lib { inherit pkgs; }) replaceDesktopItem;
   sunbirdDir = "discord-phoenix/sunbird-nix";
   sunbirdHome = "${config.xdg.dataHome}/${sunbirdDir}";
   sunbirdLoader = pkgs.callPackage ../../../packages/sunbird.nix { inherit sunbird; };
@@ -129,6 +130,9 @@ let
 in
 {
   home.packages = [ phoenix ];
+  xdg.autostart.entries = [
+    (replaceDesktopItem phoenix "discord-phoenix.desktop" "discord-phoenix --start-minimized")
+  ];
 
   xdg.mimeApps.defaultApplications."x-scheme-handler/discord" = "discord-phoenix.desktop";
   xdg.configFile."handlr/handlr.toml".text = /* toml */ ''

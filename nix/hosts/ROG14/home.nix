@@ -7,7 +7,6 @@
     ../../home/ai.nix
 
     ../../home/xdg/desktop.nix
-    ../../home/xdg/autostart.nix
     ../../home/xdg/base-dirs.nix
 
     ../../home/gui/syncthing.nix
