@@ -1,0 +1,94 @@
+name: ci
+
+on:
+  pull_request:
+    paths:
+      - nix/**
+      - .github/workflows/ci.yml
+  push:
+    branches: [master]
+    paths:
+      - nix/**
+      - .github/workflows/ci.yml
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  #? on master a cancelled build would upload nothing (the push runs at the end); queue instead, GitHub keeps only the newest pending run
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  eval-build:
+    strategy:
+      fail-fast: false
+      matrix:
+        host: [ROG14]
+    runs-on: ubuntu-latest
+    timeout-minutes: 360 # default
+    env:
+      HOST: ${{ matrix.host }}
+      TOPLEVEL: .#nixosConfigurations.${{ matrix.host }}.config.system.build.toplevel
+      CACHIX_CACHE: barsikus007 # https://app.cachix.org/cache/barsikus007
+    steps:
+      - uses: actions/checkout@v7
+      #? ROG14 toplevel takes ~44 GiB unpacked on a fresh runner; holster joins free disks into /nix (~76 GiB) without purging tools
+      - uses: wimpysworld/nothing-but-nix@v12
+        with:
+          hatchet-protocol: holster
+      - uses: cachix/install-nix-action@v32
+      - name: eval check all configurations
+        working-directory: nix
+        run: ./scripts/eval-check.sh
+      - name: upload eval error report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: eval-errors-${{ matrix.host }}
+          path: nix/eval-errors.md
+          if-no-files-found: ignore
+
+      #? PRs only eval: dependabot runs get no secrets, and master builds right after merge anyway
+      - id: probe
+        if: github.event_name != 'pull_request'
+        working-directory: nix
+        run: |
+          drv=$(nix path-info --derivation "$TOPLEVEL")
+          out=$(nix-store --query --outputs "$drv")
+          echo "toplevel: $out"
+          echo "out=$out" >> "$GITHUB_OUTPUT"
+          #? the toplevel never reaches cachix (see scripts/cachix-push.sh), so a marker named after it stands for "built and pushed"
+          printf '%s' "$out" > "$RUNNER_TEMP/marker"
+          marker=$(nix store add --dry-run --name "ci-$HOST" "$RUNNER_TEMP/marker")
+          if [ "$GITHUB_EVENT_NAME" != workflow_dispatch ] && nix path-info --store "https://$CACHIX_CACHE.cachix.org" "$marker" > /dev/null 2>&1; then
+            echo "build=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "build=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: write binary caches from nixosConfigurations.${{ matrix.host }} to nix.conf
+        if: steps.probe.outputs.build == 'true'
+        working-directory: nix
+        run: |
+          settings=$(nix eval --json ".#nixosConfigurations.$HOST.config.nix.settings")
+          {
+            printf 'extra-substituters = %s\n' "$(printf '%s' "$settings" | jq --raw-output '(.substituters + .["extra-substituters"]) | join(" ")')"
+            printf 'extra-trusted-public-keys = %s\n' "$(printf '%s' "$settings" | jq --raw-output '(.["trusted-public-keys"] + .["extra-trusted-public-keys"]) | join(" ")')"
+            echo 'fsync-metadata = false'
+          } | sudo tee --append /etc/nix/nix.conf
+          if [ -d /run/systemd/system ]; then sudo systemctl restart nix-daemon; fi
+      - uses: cachix/cachix-action@v18
+        if: steps.probe.outputs.build == 'true'
+        with:
+          name: ${{ env.CACHIX_CACHE }}
+          authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          skipAddingSubstituter: true # prevent running `cachix use`, which rewrites nix.conf to limited set of 2 caches
+          skipPush: true # the last step pushes a filtered set
+      - if: steps.probe.outputs.build == 'true'
+        working-directory: nix
+        #? keep-going: report every broken package in one run
+        run: nix build --no-link --keep-going "$TOPLEVEL"
+      - name: push to cachix without paths from third-party caches
+        if: steps.probe.outputs.build == 'true'
+        working-directory: nix
+        env:
+          OUT: ${{ steps.probe.outputs.out }}
+        run: ./scripts/cachix-push.sh "$OUT" "$HOST"

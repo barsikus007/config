@@ -82,6 +82,9 @@ let
     ];
   };
 
+  #? double keys are repeated on purpose: each one is greppable as a whole
+  statixConfig = toml "statix.toml" { disabled = [ "repeated_keys" ]; };
+
   includes = [ "*.nix" ];
   excludes = [ "**/.direnv/*" ];
   #! the linters have to skip exactly what `nix fmt` skips - deadnix, statix and fd all take the
@@ -112,7 +115,7 @@ let
 
       deadnix --fail ${excludeArgs "--exclude"} "$target" || status=1
       #! statix reads statix.toml from cwd only, so the path is baked in
-      statix check ${excludeArgs "--ignore"} "$target" || status=1
+      statix check --config ${statixConfig} ${excludeArgs "--ignore"} "$target" || status=1
       fd --extension nix . "$target" ${excludeArgs "--exclude"} \
         --exec-batch pedantix --check --config ${pedantixConfig} || status=1
 
@@ -141,7 +144,11 @@ pkgs.treefmt.withConfig {
       statix = {
         inherit includes;
         command = "statix";
-        options = [ "fix" ];
+        options = [
+          "fix"
+          "--config"
+          statixConfig
+        ];
         no-positional-arg-support = true;
       };
       #? https://github.com/Swarsel/pedantix

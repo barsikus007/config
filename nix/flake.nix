@@ -253,7 +253,7 @@
           ./modules/desktop/sound/usb-events.nix
 
           ./modules/gui/games.nix
-          ./modules/gui/vr.nix
+          # ./modules/gui/vr.nix
           ./modules/gui/throne.nix
           ./modules/gui/remote.nix
           ./modules/gui/waydroid.nix
@@ -490,11 +490,7 @@
         #! nix flake check: openwrt hash drifts
         openwrt-xiaomi_ax3600 = import ./packages/openwrt/xiaomi_ax3600.nix { inherit pkgs inputs; };
         openwrt-x86_64 = import ./packages/openwrt/x86_64.nix { inherit pkgs inputs; };
-      }
-      // (import ./packages/_cachix.nix {
-        inherit pkgs self system;
-        inherit (nixpkgs) lib;
-      });
+      };
       formatter.${system} = import ./treefmt.nix { inherit pkgs; };
     };
 }

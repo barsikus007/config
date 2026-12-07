@@ -88,17 +88,17 @@ for target in "${targets[@]}"; do
   case "$target" in
     (nixosConfigurations.*)
       host="${target#nixosConfigurations.}"
-      eval_attr="${FLAKE_DIR}#nixosConfigurations.\"${host}\".config.system.build.toplevel.drvPath"
+      eval_attr="${FLAKE_DIR}#nixosConfigurations.\"${host}\".config.system.build.toplevel"
       ;;
     (homeConfigurations.*)
       host="${target#homeConfigurations.}"
-      eval_attr="${FLAKE_DIR}#homeConfigurations.\"${host}\".activationPackage.drvPath"
+      eval_attr="${FLAKE_DIR}#homeConfigurations.\"${host}\".activationPackage"
       ;;
     (nixOnDroidConfigurations.*)
       #? nix-on-droid upstream hardcodes store path strings, requiring impure eval
       extra_flags+=(--impure)
       host="${target#nixOnDroidConfigurations.}"
-      eval_attr="${FLAKE_DIR}#nixOnDroidConfigurations.\"${host}\".activationPackage.drvPath"
+      eval_attr="${FLAKE_DIR}#nixOnDroidConfigurations.\"${host}\".activationPackage"
       ;;
     (*)
       eval_attr="${FLAKE_DIR}#${target}"
@@ -109,7 +109,8 @@ for target in "${targets[@]}"; do
   start_time=$(date +%s)
   err_file="${tmp_dir}/${target}.err"
 
-  if timeout --kill-after=10s "$timeout_sec" nix eval --raw --show-trace "${extra_flags[@]}" "$eval_attr" >/dev/null 2>"$err_file"; then
+  #? unlike `nix eval`, path-info reads the flake eval cache, so later `nix build` of the same attr skips re-evaluation
+  if timeout --kill-after=10s "$timeout_sec" nix path-info --derivation --show-trace "${extra_flags[@]}" "$eval_attr" >/dev/null 2>"$err_file"; then
     duration=$(( $(date +%s) - start_time ))
     printf '\033[32m[OK]\033[0m (%ds)\n' "$duration"
     passed=$((passed + 1))
