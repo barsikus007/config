@@ -133,6 +133,28 @@
         "type": "indirect"
       }
     },
+    "fenix": {
+      "inputs": {
+        "nixpkgs": [
+          "sunbird",
+          "nixpkgs"
+        ],
+        "rust-analyzer-src": "rust-analyzer-src"
+      },
+      "locked": {
+        "lastModified": 1795647608,
+        "narHash": "sha256-8hzkqOlDn7PjxpZfwWUA5Q0ZyLAc5Muh+a/6c9/YTe0=",
+        "owner": "nix-community",
+        "repo": "fenix",
+        "rev": "150d4c13da6ad34adadb46a0314287d61a9d56f1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "fenix",
+        "type": "github"
+      }
+    },
     "firefox-gnome-theme": {
       "flake": false,
       "locked": {
@@ -950,7 +972,25 @@
         "openwrt-imagebuilder": "openwrt-imagebuilder",
         "plasma-manager": "plasma-manager",
         "sops-nix": "sops-nix",
-        "stylix": "stylix"
+        "stylix": "stylix",
+        "sunbird": "sunbird"
+      }
+    },
+    "rust-analyzer-src": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1795455634,
+        "narHash": "sha256-dQs68Zn+7G1CX+Z40TmtPCIfw3fpfYEuZ90EqiZWIaE=",
+        "owner": "rust-lang",
+        "repo": "rust-analyzer",
+        "rev": "9c74e78e01d7cd31663f4ecf71e65b1cc4b9ccb8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "rust-lang",
+        "ref": "nightly",
+        "repo": "rust-analyzer",
+        "type": "github"
       }
     },
     "scss-reset": {
@@ -1020,6 +1060,27 @@
       "original": {
         "owner": "nix-community",
         "repo": "stylix",
+        "type": "github"
+      }
+    },
+    "sunbird": {
+      "inputs": {
+        "fenix": "fenix",
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796616222,
+        "narHash": "sha256-b6ggIEEQ4yw9WC0NMZyxBc2W1AmCckNT7D7s95gdS9A=",
+        "owner": "sunbird-tools",
+        "repo": "sunbird",
+        "rev": "8b87c3dce6b7c57f7f504a31cbf58454f3fa4474",
+        "type": "github"
+      },
+      "original": {
+        "owner": "sunbird-tools",
+        "repo": "sunbird",
         "type": "github"
       }
     },

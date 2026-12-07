@@ -8,7 +8,8 @@
     "code"
     "com.ayugram.desktop"
 
-    "discord"
+    # "discord"
+    "discord-phoenix"
     # "vesktop"
     # "dorion"
 

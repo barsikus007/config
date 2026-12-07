@@ -1,6 +1,7 @@
 {
   lib,
   pkgs,
+  config,
   osConfig,
   ...
 }:
@@ -17,6 +18,8 @@ let
   lightWallpaper = cfg.light.image;
   darkPlasma = cfg.scripts.darkPlasma or null;
   lightPlasma = cfg.scripts.lightPlasma or null;
+  sunbirdDir = "${config.xdg.dataHome}/discord-phoenix/sunbird-nix";
+  sunbirdTheme = lib.removePrefix "${config.home.homeDirectory}/" "${sunbirdDir}/stylix.css";
 
   stylixSwitch = pkgs.writeShellScriptBin "stylix-switch" ''
     set -euo pipefail
@@ -64,6 +67,17 @@ let
 
     ln --symbolic --force --no-dereference "$farm" "$stateDir/current"
     ln --symbolic --force --no-dereference "$wallpaper" "$stateDir/current-wallpaper"
+    # sunbird rejects symlinks outside its themes directory and watches mtime and size
+    (
+      themeSource="$farm"/${lib.escapeShellArg sunbirdTheme}
+      themeDir=${lib.escapeShellArg "${sunbirdDir}/themes"}
+      [ -f "$themeSource" ] || exit 0
+      mkdir --parents "$themeDir" || exit 1
+      themeTmp=$(mktemp "$themeDir/.stylix.XXXXXXXX") || exit 1
+      trap 'rm --force "$themeTmp"' EXIT
+      install --mode=644 "$themeSource" "$themeTmp" &&
+        mv --force --no-target-directory "$themeTmp" "$themeDir/stylix.theme.css"
+    ) || printf '%s\n' 'Failed to update the Sunbird theme' >&2
     if [ -n "$plasmaScript" ]; then
       "$plasmaScript" || true
     fi

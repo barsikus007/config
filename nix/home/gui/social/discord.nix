@@ -38,33 +38,8 @@ in
 {
   imports = [ inputs.nixcord.homeModules.default ];
 
-  xdg.desktopEntries.discord-url = {
-    name = "Discord - URL Handler";
-    exec = "Discord --url -- %u";
-    icon = "discord";
-    terminal = false;
-    noDisplay = true;
-    mimeType = [ "x-scheme-handler/discord" ];
-  };
-
-  xdg.mimeApps = {
-    defaultApplications = {
-      "x-scheme-handler/discord" = [
-        "discord-url.desktop"
-        # "vesktop.desktop"
-        # "dorion.desktop"
-      ];
-    };
-  };
-
-  xdg.configFile."handlr/handlr.toml".text = /* toml */ ''
-    [[handlers]]
-    exec = 'bash -c "x=%u; discord --url -- discord://''${x#*://}"'
-    regexes = ['^https://(www\.)?discord\.com/.*']
-  '';
-
   programs.nixcord = {
-    enable = true;
+    enable = false;
     discord = {
       # enable = false;
       # branch = "canary";

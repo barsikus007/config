@@ -98,6 +98,10 @@
       inputs.home-manager.follows = "home-manager";
       inputs.nixpkgs-packages.follows = "nixpkgs";
     };
+    sunbird = {
+      url = "github:sunbird-tools/sunbird";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     niri.url = "github:epireyn/niri-flake";
     hermes-agent = {
       url = "github:NousResearch/hermes-agent";

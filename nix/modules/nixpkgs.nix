@@ -33,6 +33,8 @@ let
 
     "vscode"
     "discord"
+    "discord-phoenix"
+    "discord-phoenix-unwrapped"
     "bcompare"
     "obsidian"
     "xnconvert"

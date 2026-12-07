@@ -1,5 +1,13 @@
-{ pkgs, config, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
 let
+  phoenix = lib.findFirst (
+    package: (package.pname or null) == "discord-phoenix"
+  ) null config.home.packages;
   replaceDesktopItem =
     package: name: newExec:
     (pkgs.runCommand name { } ''
@@ -22,9 +30,9 @@ in
       # outName = "Throne.desktop";
 
       (replaceDesktopItem pkgs.ayugram-desktop "com.ayugram.desktop.desktop" "AyuGram -autostart")
-      (replaceDesktopItem config.programs.nixcord.finalPackage.discord "discord.desktop"
-        "Discord --start-minimized"
-      )
+      # (replaceDesktopItem config.programs.nixcord.finalPackage.discord "discord.desktop"
+      #   "Discord --start-minimized"
+      # )
       # (replaceDesktopItem config.programs.nixcord.finalPackage.vesktop "vesktop.desktop"
       #   "vesktop --start-minimized"
       # )
@@ -38,6 +46,9 @@ in
       #   "X-GNOME-Autostart-enabled" = true;
       #   "X-LXQt-Need-Tray" = true;
       # };
-    ];
+    ]
+    ++ lib.optional (phoenix != null) (
+      replaceDesktopItem phoenix "discord-phoenix.desktop" "discord-phoenix --start-minimized"
+    );
   };
 }

@@ -235,6 +235,7 @@ workspace "social" {
 }
 window-rule {
     match app-id="^discord$"
+    match app-id=r"^com\.discord\.libdiscord$"
     match app-id="^vesktop$"
     match app-id=r"^com\.ayugram\.desktop$"
     open-on-workspace "social"
