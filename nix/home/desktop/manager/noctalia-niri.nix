@@ -15,6 +15,62 @@ let
   busctl = lib.getExe' pkgs.systemd "busctl";
   sleep = lib.getExe' pkgs.coreutils "sleep";
 
+  focused-app-volume = lib.getExe (
+    pkgs.writeShellApplication {
+      name = "focused-app-volume";
+      runtimeInputs = with pkgs; [
+        jq
+        pipewire
+        procps
+        util-linux
+        wireplumber
+      ];
+      text = ''
+        case "$1" in
+          (up) volume=25%+ ;;
+          (down) volume=25%- ;;
+          (reset) volume=100% ;;
+          (*) exit 2 ;;
+        esac
+
+        pid=$(get-focused-window-pid)
+        [[ $pid =~ ^[1-9][0-9]*$ ]] || exit 0
+
+        # serialize relative updates from adjacent scroll steps
+        exec 9>"$XDG_RUNTIME_DIR/focused-app-volume.lock"
+        flock --timeout 0.5 9 || exit 0
+
+        stream_ids=$(pw-dump --no-colors | jq --raw-output --arg pid "$pid" \
+          --rawfile processes <(ps --user "$UID" --no-headers --format pid,ppid) '
+            (reduce ($processes | splits("\n") | [scan("[0-9]+")] | select(length == 2)) as [$child, $parent]
+              ({}; .[$child] = $parent)) as $parents
+            | def belongs_to_app($candidate):
+                ($candidate | tostring) as $key
+                | if $key == $pid then true
+                  elif $parents[$key] == null then false
+                  else belongs_to_app($parents[$key])
+                  end;
+              (reduce (.[] | select(.type == "PipeWire:Interface:Client")) as $client
+                ({}; .[$client.id | tostring] = $client.info.props)) as $clients
+              | .[]
+              | select(.info.props["media.class"] == "Stream/Output/Audio")
+              | .info.props as $props
+              | $clients[$props["client.id"] | tostring] as $client
+              | select(belongs_to_app($props["application.process.id"]
+                  // $client["application.process.id"] // $client["pipewire.sec.pid"]))
+              | .id
+          ')
+        [[ -n $stream_ids ]] || exit 0
+
+        while read -r id; do
+          wpctl set-volume --limit ${
+            if config.programs.noctalia.settings.audio.enable_overdrive then "1.5" else "1.0"
+          } "$id" "$volume" || continue
+        done <<< "$stream_ids"
+      '';
+    }
+  );
+
   raise-active-player = lib.getExe (
     pkgs.writeShellApplication {
       name = "raise-active-player";
@@ -400,6 +456,11 @@ in
         cpu.visualization = "graph";
         ram.visualization = "graph";
 
+        active_window.actions = {
+          scroll_up = "exec ${focused-app-volume} up";
+          scroll_down = "exec ${focused-app-volume} down";
+          middle = "exec ${focused-app-volume} reset";
+        };
         taskbar.group_by_workspace = true;
 
         tray = {
