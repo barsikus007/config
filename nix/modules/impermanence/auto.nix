@@ -16,6 +16,7 @@
       ++ lib.optional config.services.upower.enable "/var/lib/upower" # ? history of power usage
       ++ lib.optional config.services.printing.enable "/var/lib/cups"
       ++ lib.optional config.virtualisation.libvirtd.enable "/var/lib/libvirt"
+      ++ lib.optional config.services.cardwired.enable "/var/lib/cardwire" # ? selected mode and per-app policies
       ++ lib.optional config.services.fprintd.enable "/var/lib/fprint" # ? enrolled fingerprints
       ++ lib.optional config.virtualisation.waydroid.enable "/var/lib/waydroid"
       ++ lib.optional config.virtualisation.podman.enable "/var/lib/containers"
@@ -43,10 +44,8 @@
       ++ lib.optional config.programs.obs-studio.enable ".config/obs-studio"
       ++ lib.optional config.programs.gpu-screen-recorder.enable ".config/gpu-screen-recorder"
       ++ lib.optional config.programs.steam.enable ".steam"
-      ++ lib.optionals config.services.sunshine.enable [
-        ".config/sunshine" # ? auth
-        ".config/Moonlight Game Streaming Project"
-      ]
+      ++ lib.optional config.services.sunshine.enable ".config/sunshine" # ? auth
+      ++ lib.optional config.programs.moonlight-qt.enable ".config/Moonlight Game Streaming Project"
       ++ lib.optional (lib.any (
         p: lib.getName p == "rustdesk"
       ) config.environment.systemPackages) ".config/rustdesk"

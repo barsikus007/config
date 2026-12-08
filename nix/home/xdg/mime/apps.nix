@@ -16,7 +16,7 @@
         "mpv.desktop"
       ];
       "application/zip" = "org.kde.ark.desktop";
-      "application/x-msdownload" = "wine";
+      "application/x-msdownload" = "wine.desktop";
     }
     //
       lib.genAttrs

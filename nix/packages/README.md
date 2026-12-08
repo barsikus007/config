@@ -66,7 +66,6 @@ nix shell ./nix#dewclaw-env --command deploy-vm --reload
 - soft
   - [adbfs with libfuse experimental](./auto/soft/adbfs-rootless-libfuse-3.nix)
   - [free-turn-proxy](./auto/soft/free-turn-proxy.nix)
-  - [shdotenv](./auto/soft/shdotenv.nix)
 
 ### [kompas3d](./kompas3d)
 

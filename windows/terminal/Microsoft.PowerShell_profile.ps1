@@ -109,11 +109,11 @@ if (Test-Path Alias:\nv) { Remove-Item Alias:\nv -Force }
 Function nv { editor $(fzf) }
 Function 1ip { wget -qO - icanhazip.com }
 Function 2ip { curl "internet-lab.ru/ip" }
-Function mkcd { New-Item @args -ItemType Directory -Force | Select-Object Name | Set-Location }
+Function mkcd { New-Item @args -ItemType Directory -Force | Set-Location }
 
 # ls
-Function l { ls -CF @args }
-Function ll { ls -la @args }
+Function l { Get-ChildItem @args }
+Function ll { Get-ChildItem -Force @args }
 if (Test-Command eza) {
     Set-Alias -Option AllScope ls eza
     Function l { eza -F -bghM --smart-group --group-directories-first --color=auto --color-scale --icons=always --no-quotes --hyperlink @args }
@@ -121,10 +121,10 @@ if (Test-Command eza) {
 }
 
 # package managers and updaters
-Function suss { scoop update | scoop status }
-Function i { scoop install }
+Function suss { scoop update; scoop status }
+Function i { scoop install @args }
 #! shim priority, weakest first
-Function u { suss | scoop update *; scoop reset busybox microsoft-coreutils grep less wget }
+Function u { suss; scoop update *; scoop reset busybox microsoft-coreutils grep less wget }
 Function cu {
     cd ~/config
     if ($?) { git pull }
@@ -207,16 +207,7 @@ Register-ArgumentCompleter -Native -CommandName winget -ScriptBlock {
 
 #f45873b3-b655-43a6-b217-97c00aa0db58 PowerToys CommandNotFound module
 
-if (Get-Module -Name Microsoft.WinGet.CommandNotFound) {
+if (Get-Module -ListAvailable -Name Microsoft.WinGet.CommandNotFound) {
     Import-Module -Name Microsoft.WinGet.CommandNotFound
 }
 #f45873b3-b655-43a6-b217-97c00aa0db58
-
-
-# terminate if powershell version is less than 7
-if ($PSVersionTable.PSVersion.Major -lt 7) {
-    Write-Host "Limited profile loaded" -ForegroundColor Red
-    Write-Host "PowerShell version 7 or higher is required" -ForegroundColor Red
-    Write-Host "winget install --exact --id Microsoft.PowerShell" -ForegroundColor DarkGray
-    exit
-}

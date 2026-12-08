@@ -11,6 +11,7 @@ stdenv.mkDerivation {
   makeFlags = kernel.commonMakeFlags;
 
   buildPhase = ''
+    runHook preBuild
     BUILT_KERNEL=$kernel_dev/lib/modules/$kernelVersion/build
 
     cp $BUILT_KERNEL/Module.symvers .
@@ -19,8 +20,10 @@ stdenv.mkDerivation {
 
     make "-j$NIX_BUILD_CORES" $makeFlags modules_prepare
     make "-j$NIX_BUILD_CORES" $makeFlags M=$modulePath modules
+    runHook postBuild
   '';
   installPhase = ''
+    runHook preInstall
     make \
       "-j$NIX_BUILD_CORES" \
       $makeFlags \
@@ -30,6 +33,7 @@ stdenv.mkDerivation {
       XZ="xz --check=crc32 --threads=$NIX_BUILD_CORES" \
       M="$modulePath" \
       modules_install
+    runHook postInstall
   '';
   kernelVersion = kernel.modDirVersion;
   kernel_dev = kernel.dev;

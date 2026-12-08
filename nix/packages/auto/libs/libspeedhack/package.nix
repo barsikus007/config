@@ -24,14 +24,18 @@ multiStdenv.mkDerivation (finalAttrs: {
   '';
 
   buildPhase = ''
+    runHook preBuild
     make multilib
+    runHook postBuild
   '';
 
   installPhase = ''
+    runHook preInstall
     mkdir --parents $out/lib/64 $out/lib/32 $out/bin
     cp lib64/* $out/lib/64
     cp lib32/* $out/lib/32
     cp ${finalAttrs.meta.mainProgram} $out/bin
+    runHook postInstall
   '';
 
   meta = {

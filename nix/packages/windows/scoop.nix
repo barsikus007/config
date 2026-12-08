@@ -157,7 +157,7 @@ runCommand "scoop-dir"
           logallrefupdates = true
           ignorecase = true
         [remote "origin"]
-          url = https://github.com/ScoopInstaller/${bucket.repo}.git
+          url = https://github.com/${bucket.owner}/${bucket.repo}.git
           fetch = +refs/heads/*:refs/remotes/origin/*
         [branch "master"]
           remote = origin

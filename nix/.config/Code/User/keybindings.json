@@ -240,4 +240,9 @@
         "key": "ctrl+shift+[Backquote]",
         "command": "workbench.action.terminal.new"
     },
+    {
+        "key": "escape",
+        "command": "workbench.action.chat.cancel",
+        "when": "(chatSessionHasActiveRequest || chatTranscriptProgressActive) && !chatRemoteJobCreating && inChat && !suggestWidgetVisible"
+    },
 ]

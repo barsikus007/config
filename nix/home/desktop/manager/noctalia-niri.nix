@@ -3,6 +3,7 @@
   pkgs,
   config,
   options,
+  flakePath,
   ...
 }:
 #? https://github.com/noctalia-dev/noctalia
@@ -373,13 +374,6 @@ in
           media = false;
         };
       };
-      #? https://noctalia.dev/plugins/official/screen_recorder
-      plugin_settings."noctalia/screen_recorder" = {
-        copy_to_clipboard = true;
-        frame_rate = 144;
-        video_codec = "hevc";
-        audio_source = "both";
-      };
       #? https://noctalia.dev/plugins/community/screen-toolkit
       plugin_settings."alexander/screen-toolkit" = {
         selected-ocr-lang = "eng+rus";
@@ -412,7 +406,7 @@ in
           {
             name = "gsr-indicator";
             kind = "path";
-            location = "/home/ogurez/config/nix/home/desktop/manager/noctalia-plugins";
+            location = "${flakePath}/home/desktop/manager/noctalia-plugins";
             enabled = true;
           }
           {

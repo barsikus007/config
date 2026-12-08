@@ -18,7 +18,7 @@ echo "DEPRECATION WARNING!!! I USE NIX NOW"
 
   add_line_if_not_exists() {
     #? appends $1 to $2 if it does not exist
-    if ! grep --quiet "$1" "$2"; then
+    if ! grep --quiet --line-regexp --fixed-strings -- "$1" "$2"; then
       echo "$1" >> "$2"
     fi
   }

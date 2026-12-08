@@ -12,6 +12,9 @@ on:
       - .github/workflows/ci.yml
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.ref }}
   #? on master a cancelled build would upload nothing (the push runs at the end); queue instead, GitHub keeps only the newest pending run

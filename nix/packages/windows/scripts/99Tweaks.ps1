@@ -47,7 +47,7 @@ $pwshStable = @(
 ) | Where-Object { Test-Path $_ } | Select-Object -First 1
 if ($pwshStable) {
   Write-Host "pwsh.exe found at $pwshStable" -ForegroundColor Gray
-  sudo New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell -Value $pwshStable -PropertyType String -Force
+  sudo { New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell -Value $using:pwshStable -PropertyType String -Force }
 }
 
 Write-Host "set wallpaper to https://www.wallpaperhub.app/wallpapers/5512" -ForegroundColor Green
@@ -73,7 +73,7 @@ Set-ItemProperty -Path $ThemePath -Name "AppsUseLightTheme" -Value 0
 Set-ItemProperty -Path $ThemePath -Name "ColorPrevalence" -Value 1
 
 Write-Host "set VirtIO network as private" -ForegroundColor Green
-Get-NetAdapter | Where-Object InterfaceDescription -like "*VirtIO*" | Get-NetConnectionProfile | sudo Set-NetConnectionProfile -NetworkCategory Private
+sudo { Get-NetAdapter | Where-Object InterfaceDescription -like "*VirtIO*" | Get-NetConnectionProfile | Set-NetConnectionProfile -NetworkCategory Private }
 
 #? https://learn.microsoft.com/en-us/windows/configuration/taskbar/pinned-apps
 Write-Host "set taskbar icons (explorer.exe, wt.exe, firefox.exe)" -ForegroundColor Green
@@ -99,7 +99,7 @@ $XmlContent = @'
 </LayoutModificationTemplate>
 '@
 # 2. define paths
-# path for the CURRENT user (may require re-login to apply)
+# path for the CURRENT user (Windows reads it only at the profile's first sign-in)
 $CurrentPath = "$env:LOCALAPPDATA\Microsoft\Windows\Shell\LayoutModification.xml"
 # 3. write the file to the Current User profile
 Write-Host "Configuring for Current User..." -ForegroundColor Cyan
@@ -110,7 +110,7 @@ try {
 
     # write file
     $XmlContent | Out-File -FilePath $CurrentPath -Encoding utf8 -Force
-    Write-Host "Success. You must SIGN OUT and SIGN BACK IN to see changes." -ForegroundColor Yellow
+    Write-Host "Written. Windows applies it only at a profile's first sign-in, the current taskbar may stay as is." -ForegroundColor Yellow
 }
 catch {
     Write-Error "Failed to update current user: $_"

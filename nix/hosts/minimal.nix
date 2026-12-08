@@ -1,4 +1,4 @@
-{ lib, ... }:
+{ lib, config, ... }:
 #! 13Mb
 #? config for userless hosts
 {
@@ -37,4 +37,10 @@
 
   #! 80Kb
   programs.nix-ld.enable = true;
+
+  #? hosts with nh manage cleanup via programs.nh.clean, which asserts nix.gc is off
+  nix.gc = {
+    automatic = !config.programs.nh.enable;
+    options = "--delete-older-than 7d";
+  };
 }

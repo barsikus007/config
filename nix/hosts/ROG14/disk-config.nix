@@ -78,6 +78,7 @@ in
         device = "/dev/disk/by-label/System";
         mountOptions = [
           "rw"
+          "nofail"
           "usermapping=${ntfsUserMapping}"
         ];
       };

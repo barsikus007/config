@@ -1,5 +1,6 @@
 #!/bin/sh
 # shellcheck disable=SC2016
+set -e
 
 #? nix code was borrowed from home modules itself
 

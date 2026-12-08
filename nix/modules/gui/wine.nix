@@ -9,7 +9,7 @@ let
   winePkg = pkgs.wineWow64Packages.unstableFull;
   wineBin = lib.getExe' winePkg ".wine";
   winetricksWrapper = pkgs.writeShellScriptBin "winetricks" ''
-    WINE_BIN=${wineBin} ${lib.getExe pkgs.winetricks}
+    WINE_BIN=${wineBin} ${lib.getExe pkgs.winetricks} "$@"
   '';
 
   #? map stylix base16 palette to wine `Control Panel\Colors` (space-separated RGB)
@@ -65,7 +65,7 @@ in
         wine-setup-theme
 
         #? for some old classic windows programs
-        ${winetricksWrapper} vb6run
+        ${lib.getExe winetricksWrapper} vb6run
       '';
     })
     (pkgs.writeShellApplication {

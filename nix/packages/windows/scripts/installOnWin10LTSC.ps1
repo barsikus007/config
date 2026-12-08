@@ -139,4 +139,5 @@ Locked=1
 "@ | Out-File -FilePath $installsIni -Encoding utf8 -Force
 
 
+Update-SessionEnvironment
 pwsh.exe -Command 'cd && git clone --depth 1 https://github.com/barsikus007/config && cd ~\config\ && .\windows\install.ps1 && cd -'

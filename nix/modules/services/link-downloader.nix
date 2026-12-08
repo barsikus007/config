@@ -56,8 +56,8 @@ let
             aria2c \
               --dir="$downloads_dir" \
               --max-connection-per-server=8 \
-              "$file" || echo "aria2c failed to process torrent: $file"
-            rm --force "$file"
+              --seed-time=0 \
+              "$file" && rm --force "$file" || echo "aria2c failed to process torrent: $file"
             continue
           fi
 
@@ -83,6 +83,7 @@ let
                 --max-connection-per-server=8 \
                 --split=8 \
                 --min-split-size=1M \
+                --seed-time=0 \
                 "$url" || echo "aria2c failed to download: $url"
             else
               if ! yt-dlp \

@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { existsSync } from 'node:fs';
+import { existsSync, writeFileSync } from 'node:fs';
 import { capture, die, dispatch, exec, pickOne, probeTcp, type Command } from './lib/shell';
 
 const ADB_PORT = 5555;
@@ -119,6 +119,41 @@ async function shellAsNix(serial?: string) {
   ]);
 }
 
+async function unmountAdbfs(path: string): Promise<number> {
+  const fuse = Bun.which('fusermount3') ?? Bun.which('fusermount');
+  const [cmd, normal, lazy] = fuse ? [fuse, ['-u'], ['-u', '-z']] : ['umount', [], ['--lazy']];
+
+  const proc = Bun.spawn([cmd, ...normal, path], { stdin: 'ignore', stdout: 'ignore', stderr: 'ignore' });
+  const code = await Promise.race([proc.exited, Bun.sleep(2000).then(() => null)]);
+  if (code === 0) return 0;
+
+  //? busy or hung on dead adb: abort fuse connection, kill adbfs + workers, then lazy-unmount
+  const mountinfo = await Bun.file('/proc/self/mountinfo').text();
+  const minor = mountinfo
+    .split('\n')
+    .find((l) => l.includes(` ${path} `) && l.includes(' - fuse'))
+    ?.split(' ')[2]
+    ?.split(':')[1];
+  if (minor) {
+    try {
+      writeFileSync(`/sys/fs/fuse/connections/${minor}/abort`, '1');
+    } catch {}
+  }
+
+  for (const pid of (await capture(['pgrep', '--full', `^adbfs ${path}( |$)`])).split('\n').filter(Boolean)) {
+    for (const sh of (await capture(['pgrep', '--parent', pid])).split('\n').filter(Boolean)) {
+      await capture(['pkill', '--signal', 'KILL', '--parent', sh]);
+    }
+    await capture(['pkill', '--signal', 'KILL', '--parent', pid]);
+    try {
+      process.kill(Number(pid), 'SIGKILL');
+    } catch {}
+  }
+
+  if (code === null && (await proc.exited) === 0) return 0;
+  return exec([cmd, ...lazy, path]);
+}
+
 async function fsConnect(serial?: string) {
   const device = await resolveDevice(serial);
 
@@ -140,8 +175,11 @@ async function fsConnect(serial?: string) {
   const deviceFolder = `${baseFolder}/${model}`;
   console.error(`Device folder: ${deviceFolder}`);
 
-  console.error('Unmounting...');
-  await capture(['umount', deviceFolder]);
+  const mounts = await Bun.file('/proc/self/mountinfo').text();
+  if (mounts.includes(` ${deviceFolder} `)) {
+    console.error('Unmounting...');
+    if ((await unmountAdbfs(deviceFolder)) !== 0) die(`Failed to unmount ${deviceFolder}`);
+  }
   await exec(['mkdir', '--parents', deviceFolder]);
 
   const uid = await capture(['id', '--user']);
@@ -164,22 +202,12 @@ async function fsDisconnect() {
   const picked = (await pickOne(lines)) || die('No mount selected');
 
   //? mount prints "<device> on <path> type <fstype> (<options>)", path is field 3
-  const path = picked.split(/\s+/)[2];
-
-  await exec(['pgrep', '--full', path]);
-  return exec(['umount', path]);
+  return unmountAdbfs(picked.split(/\s+/)[2]!);
 }
 
 async function scrcpyFast(...args: string[]) {
   const device = await resolveDevice();
-  return exec([
-    'scrcpy',
-    '--keyboard=uhid',
-    '--no-audio',
-    '--video-bit-rate=1M',
-    `--serial=${device}`,
-    ...args,
-  ]);
+  return exec(['scrcpy', '--keyboard=uhid', '--no-audio', '--video-bit-rate=1M', `--serial=${device}`, ...args]);
 }
 
 async function scrcpyCamera(...args: string[]) {

@@ -1,7 +1,9 @@
 {
   lib,
   cmake,
+  coreutils,
   fetchFromGitHub,
+  glibc,
   makeWrapper,
   python3Packages,
   rustPlatform,
@@ -42,6 +44,12 @@ let
     postInstall = ''
       wrapProgram $out/bin/penguin-burnerd \
         --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ vulkan-loader ]}:/run/opengl-driver/lib \
+        --prefix PATH : ${
+          lib.makeBinPath [
+            glibc.bin
+            coreutils
+          ]
+        } \
         --run 'if [ -z "$PENGUIN_BURNER_DAEMON_ALLOWED_UID" ]; then if [ -n "$PKEXEC_UID" ]; then export PENGUIN_BURNER_DAEMON_ALLOWED_UID="$PKEXEC_UID"; elif [ -n "$SUDO_UID" ]; then export PENGUIN_BURNER_DAEMON_ALLOWED_UID="$SUDO_UID"; fi; fi' \
         --run 'if [ -z "$PENGUIN_BURNER_HOME" ]; then if [ -n "$PKEXEC_UID" ]; then export PENGUIN_BURNER_HOME="$(getent passwd "$PKEXEC_UID" | cut -d: -f6)"; elif [ -n "$SUDO_USER" ]; then export PENGUIN_BURNER_HOME="$(getent passwd "$SUDO_USER" | cut -d: -f6)"; fi; fi'
     '';

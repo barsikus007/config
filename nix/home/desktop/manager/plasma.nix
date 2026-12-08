@@ -14,7 +14,7 @@ let
         value = {
           inherit (shortcut) name;
           inherit (shortcut) command;
-          key = builtins.replaceStrings [ "Mod" ] [ "Meta" ] shortcut.keys;
+          key = builtins.replaceStrings [ "Mod" "Grave" ] [ "Meta" "`" ] shortcut.keys;
         };
       }) shortcuts
     );

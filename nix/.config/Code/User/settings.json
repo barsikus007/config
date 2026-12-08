@@ -127,6 +127,10 @@
     },
     "gitlens.ai.enabled": false,
     "gitlens.gitkraken.mcp.autoEnabled": false,
+    "accessibility.signals.chatResponseReceived": {
+        "sound": "on"
+    },
+    "chat.notifyWindowOnResponseReceived": "always",
     // #endregion misc
     // #region git
     "git.defaultBranchName": "master",

@@ -51,7 +51,7 @@ setInterval(() => {
     if (popup.offsetParent === null) return 'Not visible';
     if (!popupTexts.some((popupText) => popup.innerText.includes(popupText)))
       return 'Not target';
-    popup.querySelector(confirmSelector).click();
+    popup.querySelector(confirmSelector)?.click();
     // popupNode.remove();
     console.log('YouTube Fix:', 'Confirmed in', popup.innerText);
   });

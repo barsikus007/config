@@ -50,6 +50,32 @@ let
       ${lib.getExe pkgs.nodejs} ${./vscode-claude-replay.mjs} \
         "$out/lib/vscode/resources/app/out/vs/platform/agentHost/node/agentHostMain.js"
 
+      #? let RemoteAgentHost inherit the open workspace folder when gateway addresses file://
+      wb="$out/lib/vscode/resources/app/out/vs/workbench/workbench.desktop.main.js"
+      chmod +w "$wb"
+      ${lib.getExe pkgs.nodejs} - "$wb" <<'EOF'
+      const fs = require('node:fs');
+      const path = process.argv[2];
+      let src = fs.readFileSync(path, 'utf8');
+      for (const [re, rep, label] of [
+        [
+          /this\._workingDirectoryResolver\.registerResolver\((\w+),\(\)=>null,(\w+)=>(\w+)\.isNewSession\(\2\)\)/g,
+          'this._workingDirectoryResolver.registerResolver($1,()=>void 0,$2=>$3.isNewSession($2))',
+          'remote resolver',
+        ],
+        [
+          /(_hostAddressableWorkingDirectories\([^)]*\)\{.{0,450}?return )(\w+)\.scheme===(\w+)\|\|(\w+&&\w+\(\2\))/g,
+          '$1$2.scheme===$3||$3==="file"&&$2.scheme==="vscode-agent-host"||$4',
+          'host-addressable dirs',
+        ],
+      ]) {
+        const matches = [...src.matchAll(re)];
+        if (matches.length !== 1) throw new Error('RemoteAgentHost patch (' + label + '): expected 1 match, got ' + matches.length);
+        src = src.replace(re, rep);
+      }
+      fs.writeFileSync(path, src);
+      EOF
+
       connector="$out/lib/vscode/resources/app/extensions/antigravity-connector"
       mkdir --parents "$connector"
       install --mode=644 ${antigravityConnector} "$connector/package.json"

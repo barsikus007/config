@@ -42,7 +42,8 @@ in
 if (_class == "nixos") then
   lib.attrsets.recursiveUpdate { inherit nix; } {
     environment.etc."nixpkgs" = lib.mkIf config.custom.isDev {
-      source = pkgs.path;
+      #? pkgs.path is a path value, so it was copied to the store a second time (+228 MiB per nixpkgs bump)
+      source = config.nixpkgs.flake.source;
     };
     nix = {
       channel.enable = false;

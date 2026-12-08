@@ -27,7 +27,7 @@
       in
       /* shell */ ''
         password=$(cat ${config.sops.secrets."hosts/${config.system.name}/smb/passwd".path})
-        printf "$password\n$password\n" | ${smbpasswd} -sa ${username}
+        printf '%s\n%s\n' "$password" "$password" | ${smbpasswd} -sa ${username}
       '';
   };
 

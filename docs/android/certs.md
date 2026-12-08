@@ -12,10 +12,9 @@ adb shell settings delete global global_http_proxy_port
 
 # https://nibarius.github.io/learning-frida/cheat-sheet/
 cert_name=http-toolkit-ca-certificate.crt
-openssl x509 -inform DER -in $cert_name -out ${FILE%%.*}-conv.crt
+openssl x509 -inform DER -in $cert_name -out ${cert_name%%.*}-conv.crt
 # convert certs
 cert_name=http-toolkit-ca-certificate-conv.crt
-hashed_name=`openssl x509 -inform der -subject_hash_old -in $cert_name | head -1` && cp $cert_name $hashed_name.0
 # or
 hashed_name=`openssl x509 -inform PEM -subject_hash_old -in $cert_name | head -1` && cp $cert_name $hashed_name.0
 

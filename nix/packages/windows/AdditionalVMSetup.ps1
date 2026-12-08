@@ -103,7 +103,7 @@ New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell -Value "C:\Wi
 Invoke-WebRequest `
     -Uri https://github.com/winfsp/winfsp/releases/download/v2.1/winfsp-2.1.25156.msi `
     -OutFile "C:\Windows\Temp\winfsp.msi"
-Invoke-Expression "C:\Windows\Temp\winfsp.msi /passive"
+Start-Process msiexec -ArgumentList "/i C:\Windows\Temp\winfsp.msi /passive" -Wait
 
 # register VirtIO-FS automount services for Data (D:) and System (S:)
 $viofsExe = "C:\Program Files\Virtio-Win\VioFS\virtiofs.exe"

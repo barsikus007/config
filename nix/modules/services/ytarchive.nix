@@ -21,7 +21,7 @@ let
         ExecStart = lib.concatStringsSep " " [
           (lib.getExe pkgs.ytarchive)
           "--thumbnail"
-          "--output='${streamsDir}/${channel}/%(start_date)s-%(title)s [%(id)s]'"
+          "--output='${streamsDir}/${channel}/%%(start_date)s-%%(title)s [%%(id)s]'"
           "--retry-stream=900"
           "--add-metadata"
           "--monitor-channel"

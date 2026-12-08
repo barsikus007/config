@@ -35,9 +35,9 @@ stdenv.mkDerivation {
     cp --recursive opt $out/
 
     mkdir --parents $out/lib/systemd/system/
-    cp $out/opt/guardant/grdcontrol/grdcontrol.service $out/lib/systemd/system/
     substituteInPlace $out/opt/guardant/grdcontrol/grdcontrol.service \
       --replace-fail "/opt/guardant" "$out/opt/guardant"
+    cp $out/opt/guardant/grdcontrol/grdcontrol.service $out/lib/systemd/system/
 
     runHook postInstall
   '';

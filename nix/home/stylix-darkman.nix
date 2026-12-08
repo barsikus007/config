@@ -11,7 +11,7 @@ let
   gsettings = lib.getExe' pkgs.glib "gsettings";
   sed = lib.getExe pkgs.gnused;
 
-  cfg = osConfig.stylix-activationless or null;
+  cfg = osConfig.stylix-activationless;
   userDarkFarm = cfg.farms.userDark;
   userLightFarm = cfg.farms.userLight;
   darkWallpaper = osConfig.stylix.image;
@@ -27,11 +27,11 @@ let
     export XDG_RUNTIME_DIR="''${XDG_RUNTIME_DIR:-/run/user/$(id -u)}"
     userEnv=$(${systemctl} --user show-environment 2>/dev/null || true)
     if [ -z "''${WAYLAND_DISPLAY:-}" ]; then
-      WAYLAND_DISPLAY=$(sed -En 's/^WAYLAND_DISPLAY=(.*)/\1/p' <<< "$userEnv")
+      WAYLAND_DISPLAY=$(${sed} -En 's/^WAYLAND_DISPLAY=(.*)/\1/p' <<< "$userEnv")
       export WAYLAND_DISPLAY
     fi
     if [ -z "''${DBUS_SESSION_BUS_ADDRESS:-}" ]; then
-      DBUS_SESSION_BUS_ADDRESS=$(sed -En 's/^DBUS_SESSION_BUS_ADDRESS=(.*)/\1/p' <<< "$userEnv")
+      DBUS_SESSION_BUS_ADDRESS=$(${sed} -En 's/^DBUS_SESSION_BUS_ADDRESS=(.*)/\1/p' <<< "$userEnv")
       export DBUS_SESSION_BUS_ADDRESS
     fi
     export XDG_DATA_DIRS="/run/current-system/sw/share:${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}:''${XDG_DATA_DIRS:-}"
@@ -47,7 +47,7 @@ let
         colorScheme="prefer-light"
         gtkTheme="Breeze"
         iconTheme="breeze"
-        plasmaScript="${lightPlasma}"
+        plasmaScript="${toString lightPlasma}"
         noctaliaMode="light"
         ;;
       (dark|*stylix-user-dark*)
@@ -56,7 +56,7 @@ let
         colorScheme="prefer-dark"
         gtkTheme="Breeze-Dark"
         iconTheme="breeze-dark"
-        plasmaScript="${darkPlasma}"
+        plasmaScript="${toString darkPlasma}"
         noctaliaMode="dark"
         ;;
       (*)
@@ -111,8 +111,9 @@ in
 
   #! QT-based apps: https://github.com/telegramdesktop/tdesktop/issues/26370
   #! Dolphin drops its view-props xattr on this reload, so it binds to dolphinViewProperties
+  #! plasma-manager's configure-plasma rewrites kdeglobals with the build-time (dark) colors
   home.activation.applyStylixTheme =
-    lib.hm.dag.entryBetween [ "dolphinViewProperties" ] [ "dconfSettings" ]
+    lib.hm.dag.entryBetween [ "dolphinViewProperties" ] [ "dconfSettings" "configure-plasma" ]
       /* shell */ ''
         mode=$(${lib.getExe pkgs.darkman} get 2>/dev/null || true)
         if [ "$mode" != "dark" ] && [ "$mode" != "light" ]; then

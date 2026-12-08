@@ -25,6 +25,7 @@ if [ "$#" -gt 0 ]; then
     esac
   done
 else
+  command -v jq >/dev/null || { echo "jq required" >&2; exit 1; }
   #? discover all configurations from flake outputs
   if nixos_json=$(nix eval --json "${FLAKE_DIR}#nixosConfigurations" --apply builtins.attrNames 2>/dev/null); then
     while IFS= read -r host; do
@@ -53,26 +54,28 @@ fi
 tmp_dir=$(mktemp --directory)
 trap 'rm --recursive --force "$tmp_dir"' EXIT
 
-#? glob patterns to skip when auto-discovering targets
+#? glob patterns to skip when auto-discovering targets; explicitly passed targets are never skipped
 read -r -a SKIP_PATTERNS <<< "${EVAL_SKIP:-coolvm* *Iso* nixOnDroid*}"
 
 #? filter out skipped targets
-filtered_targets=()
-for target in "${targets[@]}"; do
-  skip=0
-  for pattern in "${SKIP_PATTERNS[@]}"; do
-    # shellcheck disable=SC2254
-    case "$target" in
-      ($pattern | *.${pattern}) skip=1 ;;
-    esac
+if [ "$#" -eq 0 ]; then
+  filtered_targets=()
+  for target in "${targets[@]}"; do
+    skip=0
+    for pattern in "${SKIP_PATTERNS[@]}"; do
+      # shellcheck disable=SC2254
+      case "$target" in
+        ($pattern | *.${pattern}) skip=1 ;;
+      esac
+    done
+    if [ "$skip" -eq 0 ]; then
+      filtered_targets+=("$target")
+    else
+      printf '  skipping %s (matches SKIP_PATTERNS)\n' "$target"
+    fi
   done
-  if [ "$skip" -eq 0 ]; then
-    filtered_targets+=("$target")
-  else
-    printf '  skipping %s (matches SKIP_PATTERNS)\n' "$target"
-  fi
-done
-targets=("${filtered_targets[@]}")
+  targets=("${filtered_targets[@]}")
+fi
 
 timeout_sec="${EVAL_TIMEOUT:-300s}"
 report_file="${EVAL_REPORT:-eval-errors.md}"

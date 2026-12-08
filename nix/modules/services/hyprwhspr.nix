@@ -34,7 +34,6 @@ let
       "audio_feedback": true,
       "global_paste_shortcut": true,
       "transcription": {
-        // gemini | parakeet | custom.local
         "provider": "parakeet",
         "request_timeout_secs": 60,
         "max_retries": 2,
@@ -116,7 +115,7 @@ let
       idx=$(printf '%s' "$devs" | ${pkgs.gnugrep}/bin/grep --only-matching --perl-regexp 'ggml_vulkan: \K\d+(?= = .*(RADV|AMD|Radeon))' | head -1)
       export WHISPER_GPU=amd
     fi
-    [ -n "''${idx:-}" ] && export GGML_VK_VISIBLE_DEVICES="$idx"
+    if [ -n "''${idx:-}" ]; then export GGML_VK_VISIBLE_DEVICES="$idx"; fi
   '';
 
   #? model choice lives here, not in the wrapper, so swapping it never touches hyprwhspr-rs
@@ -182,7 +181,7 @@ let
       case "$cls" in
         (active)
           touch "$stamp"
-          prov=$(${pkgs.jq}/bin/jq --raw-output '.transcription.provider // empty' "$HOME/.config/hyprwhspr-rs/config.jsonc" 2>/dev/null || true)
+          prov=$(${pkgs.gnused}/bin/sed '/^[[:space:]]*\/\//d' "$HOME/.config/hyprwhspr-rs/config.jsonc" 2>/dev/null | ${pkgs.jq}/bin/jq --raw-output '.transcription.provider // empty' 2>/dev/null || true)
           if [ "$prov" = "custom.local" ] || [ "$prov" = "whisper_cpp" ]; then
             #! the server picks its device ONCE at start, so a dgpu_switch_* while it is up leaves it
             #! transcribing on the old card (and on the old model) - compare against the stamp
@@ -253,7 +252,9 @@ let
   whsprStatus = pkgs.writeShellScriptBin "whspr-status" ''
     set -u
     cfg="$HOME/.config/hyprwhspr-rs/config.jsonc"
-    prov=$(${pkgs.jq}/bin/jq --raw-output '.transcription.provider // empty' "$cfg" 2>/dev/null || echo "unknown")
+    #? jq rejects the // comments jsonc allows
+    cfgjq() { [ -r "$cfg" ] || return 1; ${pkgs.gnused}/bin/sed '/^[[:space:]]*\/\//d' "$cfg" | ${pkgs.jq}/bin/jq "$@"; }
+    prov=$(cfgjq --raw-output '.transcription.provider // empty' 2>/dev/null || echo "unknown")
     echo "== backend: $prov =="
     case "$prov" in
       (parakeet)
@@ -265,16 +266,16 @@ let
         [ -n "''${rss:-}" ] && echo "  daemon rss: $((rss / 1024))M"
         ;;
       (gemini)
-        m=$(${pkgs.jq}/bin/jq --raw-output '.transcription.gemini.model // "unknown"' "$cfg" 2>/dev/null || echo "unknown")
-        ep=$(${pkgs.jq}/bin/jq --raw-output '.transcription.gemini.endpoint // "unknown"' "$cfg" 2>/dev/null || echo "unknown")
-        wm=$(${pkgs.jq}/bin/jq --raw-output '.transcription.gemini.whisper_model // empty' "$cfg" 2>/dev/null || true)
+        m=$(cfgjq --raw-output '.transcription.gemini.model // "unknown"' 2>/dev/null || echo "unknown")
+        ep=$(cfgjq --raw-output '.transcription.gemini.endpoint // "unknown"' 2>/dev/null || echo "unknown")
+        wm=$(cfgjq --raw-output '.transcription.gemini.whisper_model // empty' 2>/dev/null || true)
         echo "  model: $m"
         echo "  endpoint: $ep"
         [ -n "$wm" ] && echo "  whisper_model: $wm"
         ;;
       (groq)
-        m=$(${pkgs.jq}/bin/jq --raw-output '.transcription.groq.model // "unknown"' "$cfg" 2>/dev/null || echo "unknown")
-        ep=$(${pkgs.jq}/bin/jq --raw-output '.transcription.groq.endpoint // "unknown"' "$cfg" 2>/dev/null || echo "unknown")
+        m=$(cfgjq --raw-output '.transcription.groq.model // "unknown"' 2>/dev/null || echo "unknown")
+        ep=$(cfgjq --raw-output '.transcription.groq.endpoint // "unknown"' 2>/dev/null || echo "unknown")
         echo "  model: $m"
         echo "  endpoint: $ep"
         ;;
@@ -999,7 +1000,6 @@ let
     }).overrideAttrs
       (previousAttrs: {
         doCheck = false;
-        buildInputs = (previousAttrs.buildInputs or []) ++ [ pkgs.oniguruma ];
         postPatch = (previousAttrs.postPatch or "") + ''
           cp ${geminiOpenAiRs} src/transcription/gemini.rs
           substituteInPlace src/config.rs \

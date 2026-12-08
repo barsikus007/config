@@ -84,7 +84,7 @@ in
     historySize = 100000;
     historyControl = [ "ignoreboth" ];
     initExtra = ''
-      for file in "$XDG_CONFIG_HOME"/shell/*.sh; do
+      for file in "''${XDG_CONFIG_HOME:-$HOME/.config}"/shell/*.sh; do
         [[ "$file" == */script-aliases.sh ]] && continue
         source "$file"
       done

@@ -52,6 +52,7 @@
         "claude.ai"
         "groq.com"
         "githubcopilot.com"
+        "openrouter.ai"
       ];
       name = "ai";
       via = "exit";
@@ -163,6 +164,45 @@
       via = "exit";
     }
 
+    #? selected entries from https://github.com/v2fly/domain-list-community/blob/master/data/steam
+    {
+      domains = [
+        "s.team"
+        "steam-api.com"
+        "steam-chat.com"
+        "steam.tv"
+        "steamcommunity.com"
+        "steamcontent.com"
+        "steamdeck.com"
+        "steamgames.com"
+        "steamos.cloud"
+        "steampowered.com"
+        "steamserver.net"
+        "steamstatic.com"
+        "steamusercontent.com"
+        "valve.net"
+        "valvesoftware.com"
+        "steam.apac.qtlglb.com"
+        "steam.eca.qtlglb.com"
+        "steam.naeu.qtlglb.com"
+        "steam.ru.qtlglb.com"
+        "steambroadcast.akamaized.net"
+        "steamcdn-a.akamaihd.net"
+        "steamcommunity-a.akamaihd.net"
+        "steammobile.akamaized.net"
+        "steampipe-kr.akamaized.net"
+        "steampipe-partner.akamaized.net"
+        "steampipe.akamaized.net"
+        "steamstore-a.akamaihd.net"
+        "steamusercontent-a.akamaihd.net"
+        "steamuserimages-a.akamaihd.net"
+        "steamvideo-a.akamaihd.net"
+        "steamcloudsweden.blob.core.windows.net"
+        "steamugcquincy.blob.core.windows.net"
+      ];
+      name = "steam";
+      via = "direct";
+    }
     {
       domains = [
         "animego.me"

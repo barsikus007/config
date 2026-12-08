@@ -34,8 +34,9 @@ function restoreClaudeFileAttachments(blocks, URI, toSnapshotMeta) {
 function isClaudeInternalDispatch(message, content) {
   const origin = message.origin;
   if (message.queueTranscriptOnly === true && origin?.kind === 'task-notification') return true;
-  if (message.isMeta === true && message.promptSource === 'system' && origin?.kind === 'peer'
-    && typeof origin.body === 'string' && origin.body.startsWith('[Subagent hand-back] ')) return true;
+  if (message.isMeta === true && message.promptSource === 'system' && origin?.kind === 'peer') return true;
+  if (message.renderedRole === 'system' && message.attachment?.type === 'queued_command'
+    && message.attachment.isMeta === true && message.attachment.origin?.kind === 'peer') return true;
 
   // the SDK history reader can omit the transcript metadata
   const text = typeof content === 'string' ? content.trim()
@@ -44,15 +45,22 @@ function isClaudeInternalDispatch(message, content) {
     && /<status>(?:completed|failed|stopped)<\/status>\s*<summary>[\s\S]+?<\/summary>/.test(text)
     && text.indexOf('</task-notification>') === text.length - '</task-notification>'.length) return true;
 
-  const intro = 'Another Claude session sent a message:\n';
-  const wrapped = text.startsWith(intro);
-  const frame = wrapped ? text.slice(intro.length) : text;
-  if (!/^<agent-message from="[a-f0-9]+">\s*\[Subagent hand-back\] The text below is the final report of a subagent this session delegated to\./.test(frame)) return false;
+  const reminderStart = '<system-reminder>\n';
+  const reminderEnd = '\n</system-reminder>';
+  const reminder = text.startsWith(reminderStart) && text.endsWith(reminderEnd);
+  const body = reminder ? text.slice(reminderStart.length, -reminderEnd.length) : text;
+  const intro = /^Another Claude session sent a message( while you were working)?:\n/.exec(body);
+  const frame = intro ? body.slice(intro[0].length) : body;
+  if (!/^<agent-message from="[a-f0-9]+">/.test(frame)) return false;
   const close = frame.lastIndexOf('</agent-message>');
   if (close === -1) return false;
   const tail = frame.slice(close + '</agent-message>'.length);
-  return tail === '' || (wrapped && tail.startsWith('\n\nThat "other Claude session" is an agent working inside this same session')
-    && tail.endsWith("that's permission laundering."));
+  const handBack = /^<agent-message from="[a-f0-9]+">\s*\[Subagent hand-back\] The text below is the final report of a subagent this session delegated to\./.test(frame);
+  if (handBack && tail === '') return true;
+  if (!intro || !tail.startsWith('\n\nThat "other Claude session" is an agent working inside this same session')) return false;
+  const warningEnd = "that's permission laundering.";
+  const replyHint = ' After completing your current task, decide whether/how to respond (reply via SendMessage to the `from=` address).';
+  return intro[1] ? tail.endsWith(warningEnd + replyHint) : (handBack || reminder) && tail.endsWith(warningEnd);
 }
 
 const [, , path] = process.argv;

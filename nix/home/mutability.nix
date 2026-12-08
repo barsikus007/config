@@ -66,8 +66,8 @@ in
           target = lib.escapeShellArg "${config.home.homeDirectory}/${file.target}";
         in
         ''
-          $VERBOSE_ECHO "${source} -> ${target}"
-          $DRY_RUN_CMD cp --remove-destination --no-preserve=mode ${source} ${target}
+          verboseEcho "${source} -> ${target}"
+          run cp --remove-destination --no-preserve=mode ${source} ${target}
         '';
     in
     {

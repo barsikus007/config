@@ -1,15 +1,17 @@
 {
   lib,
-  stdenv,
-  fetchFromGitHub,
   coreutils,
+  fetchFromGitHub,
   gawk,
   gnugrep,
+  gnused,
   iproute2,
+  iputils,
+  iw,
   makeWrapper,
-  net-tools,
   nmap,
   sipcalc,
+  stdenv,
 }:
 
 stdenv.mkDerivation {
@@ -29,7 +31,9 @@ stdenv.mkDerivation {
   buildInputs = [
     gnugrep
     gawk
-    net-tools
+    iw
+    gnused
+    iputils
     iproute2
 
     coreutils
@@ -49,7 +53,9 @@ stdenv.mkDerivation {
         lib.makeBinPath [
           gnugrep
           gawk
-          net-tools
+          iw
+          gnused
+          iputils
           iproute2
 
           coreutils

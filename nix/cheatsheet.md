@@ -77,7 +77,7 @@ introspected.<tab>
 ### recover NixOS-on-ZFS system with liveUSB
 
 ```shell
-sudo su
+sudo -i
 
 zpool import -fR /mnt zroot
 zfs load-key -a
@@ -88,16 +88,38 @@ mount /dev/disk/by-partlabel/disk-nvme-ESP /mnt/boot
 nixos-enter
 ```
 
+#### inside mounted system
+
+```shell
+mkdir -p /run/binfmt
+
+mkdir -p /run/systemd/resolve
+( set -o noclobber; printf 'nameserver 1.1.1.1\n' > /run/systemd/resolve/stub-resolv.conf )
+
+NIX_REMOTE=local NIX_CONFIG='access-tokens =' \
+  nixos-rebuild boot --flake /persistent/home/ogurez/config/nix#ROG14 \
+  --log-format internal-json -v 2>&1 | rom
+
+
+su - ogurez
+```
+
+#### after
+
+```shell
+zpool export zroot
+```
+
 ## nix
 
 ### hash
 
 ```shell
 nix hash file <filename>
-nix-hash --type sha256 --sri <filename>
+nix-hash --type sha256 --sri --flat <filename>
 
 nix hash path <filename>
-nix-hash --type sha256 --sri --flat <filename>
+nix-hash --type sha256 --sri <filename>
 
 nix hash convert sha256:<full-sha256>
 ```
@@ -165,7 +187,7 @@ let
         # touch $out
       '';
     };
-in fakefetchzip { url = "smth"; hash = "sha256-smth" }
+in fakefetchzip { url = "smth"; hash = "sha256-smth"; }
 ```
 
 ### advanced nix-copy-closure

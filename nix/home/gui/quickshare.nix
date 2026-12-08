@@ -18,7 +18,7 @@ in
     text = builtins.toJSON {
       startminimized = true;
       visibility = 0;
-      autostart = true;
+      autostart = false;
       realclose = false;
       inherit port;
     };

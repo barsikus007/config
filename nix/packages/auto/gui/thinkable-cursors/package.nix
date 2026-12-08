@@ -73,6 +73,7 @@ stdenvNoCC.mkDerivation {
     ln --symbolic aero_helpsel whats_this
     ln --symbolic aero_helpsel 5c6cd98b3f3ebcb1f9c7f1c204630408
     ln --symbolic aero_helpsel d965f792e2fb46e31f0520307a847358
+    ln --symbolic aero_helpsel d9ce0ab605698f320427677b458ad60b
 
     # move
     ln --symbolic aero_move move
@@ -104,20 +105,22 @@ stdenvNoCC.mkDerivation {
     ln --symbolic aero_ew 028006030e0e7ebffc7f7070c0600140
 
     ln --symbolic aero_nwse nwse-resize
-    ln --symbolic aero_nwse size_bdiag
+    ln --symbolic aero_nwse size_fdiag
     ln --symbolic aero_nwse nw-resize
     ln --symbolic aero_nwse se-resize
     ln --symbolic aero_nwse top_left_corner
     ln --symbolic aero_nwse bottom_right_corner
     ln --symbolic aero_nwse c708870ac22e0812490b02f3041822dd
+    ln --symbolic aero_nwse c7088f0f3e6c8088236ef8e1e3e70000
 
     ln --symbolic aero_nesw nesw-resize
-    ln --symbolic aero_nesw size_fdiag
+    ln --symbolic aero_nesw size_bdiag
     ln --symbolic aero_nesw ne-resize
     ln --symbolic aero_nesw sw-resize
     ln --symbolic aero_nesw top_right_corner
     ln --symbolic aero_nesw bottom_left_corner
     ln --symbolic aero_nesw fcf1c3c702032982941e1e044501cb82
+    ln --symbolic aero_nesw fcf1c3c7cd4491d801f1e1c78f100000
 
     # not-allowed
     ln --symbolic aero_unavail not-allowed

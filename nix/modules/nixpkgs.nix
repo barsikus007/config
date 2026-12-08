@@ -75,6 +75,19 @@ in
 
   nixpkgs.overlays = [
     autoFlakePackagesOverlay
+    (_final: prev: {
+      systemctl-tui = prev.systemctl-tui.overrideAttrs {
+        #? colors patch
+        #! https://github.com/rgwood/systemctl-tui/pull/136
+        src = prev.fetchFromGitHub {
+          owner = "rgwood";
+          repo = "systemctl-tui";
+          rev = "e03d1f0790d5fd7f4396f9d3ed13b4b230d6bb2e";
+          hash = "sha256-IcnCL9v4JQUn+5YhqlqBNUBidA1bd1Uu7nAtgqeLp9k=";
+        };
+        cargoHash = "sha256-SJl0AMK2hMdiWaPC4oEbHf4v/Yse1FSlfYFfiqbmxBs=";
+      };
+    })
     (
       #? map "nixpkgs-*" flake inputs as attrs of pkgs
       _final: prev:

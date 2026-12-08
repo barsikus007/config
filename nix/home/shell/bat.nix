@@ -10,7 +10,7 @@
     ccat = ''\command cat'';
   };
   #? https://github.com/sharkdp/bat#highlighting---help-messages
-  programs.zsh.envExtra = ''
+  programs.zsh.initContent = ''
     alias -g -- --help='--help 2>&1 | bat --language=help --style=plain'
   '';
   programs.lesspipe.enable = true;

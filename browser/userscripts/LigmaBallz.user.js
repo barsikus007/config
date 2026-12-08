@@ -7,6 +7,7 @@
 // @icon         https://static.figma.com/app/icon/1/favicon.ico
 // @downloadURL  https://raw.githubusercontent.com/barsikus007/config/master/browser/userscripts/LigmaBallz.user.js
 // @match        https://www.figma.com/file/*
+// @match        https://www.figma.com/design/*
 // @run-at       document-start
 // ==/UserScript==
 

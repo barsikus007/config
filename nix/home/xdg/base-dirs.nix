@@ -41,8 +41,6 @@ in
   #?   steam (CEF) is just one of many, not the first one
   #!   steam alone can be silenced with extraBwrapArgs = [ "--tmpfs /home/$USER/.pki" ],
   #!   but the dir still gets created: bwrap mkdirs the mountpoint into the bind-mounted $HOME
-  #?   killed with extraBwrapArgs in modules/gui/games.nix, but the empty dir stays:
-  #?   bwrap has to mkdir the mountpoint, and $HOME is bind-mounted, so it lands on the host
 
   #? .android  ANDROID_USER_HOME does nothing, adb 36.0.1 builds the path from $HOME only
   #?   verified: `HOME=/nonexistent adb start-server` dies on mkdir '$HOME/.android'

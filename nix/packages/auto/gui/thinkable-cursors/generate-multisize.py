@@ -134,7 +134,7 @@ def alias_32_to_24(xcursor_path):
             return
 
         cfg_lines = []
-        for img in images:
+        for idx, img in enumerate(images):
             w, h = img["w"], img["h"]
             pix = img["pix"]
             rgba = bytearray(len(pix))
@@ -144,11 +144,11 @@ def alias_32_to_24(xcursor_path):
                 rgba[p + 2] = pix[p]
                 rgba[p + 3] = pix[p + 3]
 
-            raw_path = os.path.join(tmpdir, f"frame_{w}.raw")
+            raw_path = os.path.join(tmpdir, f"frame_{idx}_{w}.raw")
             with open(raw_path, "wb") as rf:
                 rf.write(rgba)
 
-            png_path = os.path.join(tmpdir, f"frame_{w}.png")
+            png_path = os.path.join(tmpdir, f"frame_{idx}_{w}.png")
             subprocess.run(
                 [
                     "magick",

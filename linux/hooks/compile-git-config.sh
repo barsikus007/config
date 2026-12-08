@@ -1,5 +1,6 @@
 #!/bin/sh
 # shellcheck disable=SC2016
+set -e
 
 #? extracts git config from nixosConfigurations.ROG14 into cross-platform INI,
 #? filtering out store paths and empty sections

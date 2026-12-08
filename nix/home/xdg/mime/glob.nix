@@ -1,12 +1,11 @@
-{ lib, pkgs, ... }@args:
+{ lib, pkgs, ... }:
 let
-  imageApps = args.imageApps or [ "org.gnome.Loupe.desktop" ];
-  videoApps = args.videoApps or [ "mpv.desktop" ];
-  audioApps =
-    args.audioApps or [
-      "org.kde.elisa.desktop"
-      "mpv.desktop"
-    ];
+  imageApps = [ "org.gnome.Loupe.desktop" ];
+  videoApps = [ "mpv.desktop" ];
+  audioApps = [
+    "org.kde.elisa.desktop"
+    "mpv.desktop"
+  ];
 
   mimeXml = "${pkgs.shared-mime-info}/share/mime/packages/freedesktop.org.xml";
   mimeTypesUnder =

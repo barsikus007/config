@@ -27,7 +27,7 @@ prek install
 
 ~~too lazy to write this on nix~~
 
-`sudo $(nix build 'github:barsikus007/config?dir=nix#libs.goodix-patch-521d' --print-out-paths)/bin/run_521d`
+`sudo $(nix build 'github:barsikus007/config?dir=nix#goodix-patch-521d' --print-out-paths)/bin/run_521d`
 
 (`OSError: [Errno 30] Read-only file system: 'clear-0.pgm'` output is <ins>__normal__</ins>)
 
@@ -59,6 +59,7 @@ prek install
   - Top left steam logo > Settings
     - Downloads
       - Shader Pre-Caching > Enable Shader Pre-caching: off
+        - due to dual-GPU system
     - Compatibility > Steam Play
       - Enable steam play for all titles
       - Default compatibility tool: GE-Proton (Wrapped)
@@ -74,6 +75,9 @@ prek install
   - Advanced
     - Automatic media download > * > !Files
     - Window title bar > Use * window frame
+    - System integration
+      - Launch Telegram when system starts
+      - Launch minimized
     - Spell checker >
     - Experimental settings
       - Profile

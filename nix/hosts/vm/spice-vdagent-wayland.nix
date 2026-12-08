@@ -30,7 +30,7 @@ let
       (pkgs.writeText "niri-resize.patch" ''
         --- a/src/vdagent/wayland/display.c
         +++ b/src/vdagent/wayland/display.c
-        @@ -150,6 +150,19 @@ void vdagent_wayland_set_monitor_config(VDAgentWayland *w,
+        @@ -150,7 +150,20 @@ void vdagent_wayland_set_monitor_config(VDAgentWayland *w,
                  g_free(mode);
                  if (ok)
                      return;

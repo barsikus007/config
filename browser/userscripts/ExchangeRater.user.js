@@ -5,7 +5,7 @@
 // @author       barsikus007
 // @description  Exchange rate converter on selection
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=exchangerate-api.com
-// @downloadURL  https://raw.githubusercontent.com/barsikus007/config/master/browser/userscripts/ExchangeRate.user.js
+// @downloadURL  https://raw.githubusercontent.com/barsikus007/config/master/browser/userscripts/ExchangeRater.user.js
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
@@ -43,7 +43,8 @@ const refreshRate = 1000 * 60 * 60 * 24; // 24 hours
 const apiEndpoint = 'https://open.er-api.com/v6/latest/';
 
 GM_registerMenuCommand('Choose Currency', () => {
-  GM_setValue('targetCurrency', prompt('Type your Currency (RUB,USD,EUR)', 'RUB'));
+  const currency = prompt('Type your Currency (RUB,USD,EUR)', 'RUB');
+  if (currency) GM_setValue('targetCurrency', currency);
 });
 
 GM_registerMenuCommand('Update Rates', async () => {
@@ -57,6 +58,7 @@ const updateCurrency = async () => {
   const response = await fetch(apiEndpoint + targetCurrency);
   const data = await response.json();
   // console.log('data.rates: ', data.rates);
+  if (!data.rates) return;
   GM_setValue('rates', data.rates);
   GM_setValue('lastUpdateTime', Date.now());
 };
@@ -82,10 +84,7 @@ const convertCurrency = async (amount, currencyId) => {
 const renderContext = (e, popupText, textToCopy) => {
   // https://stackoverflow.com/a/73196291
   // find out how much (if any) user has scrolled
-  const scrollTop =
-    window.scrollY !== undefined
-      ? window.scrollY
-      : (document.documentElement || document.body.parentNode || document.body).scrollTop;
+  const scrollTop = window.scrollY !== undefined ? window.scrollY : (document.documentElement || document.body.parentNode || document.body).scrollTop;
 
   // get cursor position
   const posX = e.clientX;
@@ -97,25 +96,25 @@ const renderContext = (e, popupText, textToCopy) => {
   const contextDivText = document.createElement('div');
   contextDiv.id = contextDivId;
   // TODO: refactor: use stylesheet with !important instead ?
-  contextDiv.style.position = 'absolute !important';
-  contextDiv.style.top = posY + 'px !important';
-  contextDiv.style.left = Math.abs(posX) + 'px !important';
+  contextDiv.style.setProperty('position', 'absolute', 'important');
+  contextDiv.style.setProperty('top', posY + 'px', 'important');
+  contextDiv.style.setProperty('left', Math.abs(posX) + 'px', 'important');
 
-  contextDiv.style.color = 'white !important';
-  contextDiv.style.backgroundColor = '#363636 !important';
-  contextDiv.style.border = '1px solid #636363 !important';
-  contextDiv.style.borderRadius = '8px !important';
-  contextDiv.style.padding = '4px !important';
+  contextDiv.style.setProperty('color', 'white', 'important');
+  contextDiv.style.setProperty('background-color', '#363636', 'important');
+  contextDiv.style.setProperty('border', '1px solid #636363', 'important');
+  contextDiv.style.setProperty('border-radius', '8px', 'important');
+  contextDiv.style.setProperty('padding', '4px', 'important');
 
   contextDivText.innerHTML = popupText;
-  contextDivText.style.borderRadius = '4px !important';
-  contextDivText.style.padding = '4px !important';
-  contextDivText.style.lineHeight = '20px !important';
-  contextDivText.style.fontFamily = 'Segoe UI, sans-serif !important';
-  contextDivText.style.cursor = 'default !important';
+  contextDivText.style.setProperty('border-radius', '4px', 'important');
+  contextDivText.style.setProperty('padding', '4px', 'important');
+  contextDivText.style.setProperty('line-height', '20px', 'important');
+  contextDivText.style.setProperty('font-family', 'Segoe UI, sans-serif', 'important');
+  contextDivText.style.setProperty('cursor', 'default', 'important');
 
   contextDivText.onmouseover = () => {
-    contextDivText.style.backgroundColor = '#444 !important';
+    contextDivText.style.setProperty('background-color', '#444', 'important');
   };
   contextDivText.onmouseout = () => {
     contextDivText.style.backgroundColor = null;
@@ -143,8 +142,9 @@ window.addEventListener('mouseup', async (e) => {
       }
       const processedSelection = selection
         .replace(currency, ' ')
-        .replace(/[^\d. ]/g, '')
-        .trim();
+        .replace(/\s/g, '')
+        .replace(/[^\d.,]/g, '')
+        .replace(',', '.');
       const amount = parseFloat(processedSelection);
       if (isNaN(amount)) {
         continue;

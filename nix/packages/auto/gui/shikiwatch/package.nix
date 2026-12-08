@@ -38,7 +38,7 @@ appimageTools.wrapAppImage (finalAttrs: {
       comment = finalAttrs.meta.description;
       desktopName = finalAttrs.pname;
       exec = finalAttrs.pname;
-      icon = finalAttrs.pname;
+      icon = "ShikiWatch";
       type = "Application";
     })
   ];

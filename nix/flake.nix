@@ -169,7 +169,7 @@
       };
 
       mkCoolVm =
-        _name: username: modules:
+        username: modules:
         nixpkgs.lib.nixosSystem {
           specialArgs = mkSpecialArgs username;
           modules = modules ++ [
@@ -245,7 +245,6 @@
           ./modules/diagnostic.nix
           ./modules/printer.nix
 
-          # ./modules/desktop/manager/plasma.nix
           ./modules/desktop/manager/noctalia-niri.nix
           ./modules/desktop/sound
           ./modules/desktop/sound/popping-fix.nix
@@ -305,7 +304,7 @@
       };
 
       #? subsets of my desktop systems for testing purposes
-      nixosConfigurations."coolvm-niri" = mkCoolVm "niri" "ogurez" [
+      nixosConfigurations."coolvm-niri" = mkCoolVm "ogurez" [
         ./hosts/vm/niri-paravirt.nix
 
         ./modules/desktop/manager/noctalia-niri.nix
@@ -318,18 +317,18 @@
           };
         })
       ];
-      nixosConfigurations."coolvm-niri-vfio" = mkCoolVm "niri-vfio" "ogurez" [
+      nixosConfigurations."coolvm-niri-vfio" = mkCoolVm "ogurez" [
         ./hosts/vm/niri-sunshined-vfio.nix
 
         ./modules/desktop/manager/noctalia-niri.nix
       ];
-      nixosConfigurations."coolvm-plasma" = mkCoolVm "plasma" "ogurez" [
+      nixosConfigurations."coolvm-plasma" = mkCoolVm "ogurez" [
         ./hosts/vm/kde-paravirt.nix
         # ./hosts/vm/kde-sunshined.nix
 
         ./modules/desktop/manager/plasma.nix
       ];
-      nixosConfigurations."coolvm-plasma-vfio" = mkCoolVm "plasma" "ogurez" [
+      nixosConfigurations."coolvm-plasma-vfio" = mkCoolVm "ogurez" [
         ./hosts/vm/kde-sunshined-vfio.nix
 
         ./modules/desktop/manager/plasma.nix
@@ -389,7 +388,7 @@
       devShells.${system} = {
         python =
           let
-            pythonPkg = pkgs.python313;
+            pythonPkg = pkgs.python315;
           in
           pkgs.mkShell {
             #? nix develop ~/config/nix#python

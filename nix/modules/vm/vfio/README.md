@@ -22,7 +22,7 @@ codename `Windows-Resurrect`
 
 ## disks
 
-- system disk declared in [disko](../../hosts/ROG14/disk-config.nix)
+- system disk declared in [disko](../../../hosts/ROG14/disk-config.nix)
   - size recommendations in G
     - 15G minimalest (sic!)
     - 20G minimal

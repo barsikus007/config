@@ -85,7 +85,6 @@
 
         "mcp__mcp-nixos"
         "Read(//nix/store/**)"
-        "Bash(nix eval *)"
         "Bash(nix path-info *)"
         "Bash(nix search *)"
         "Bash(nixos-rebuild dry-build *)"
@@ -93,15 +92,11 @@
         "Read(//tmp/**)"
         "Edit(//tmp/**)"
 
-        "Bash(curl:*)"
-        "Bash(* --version)"
-        "Bash(* --help *)"
         "Bash(fd *)"
         "Bash(rg *)"
         "Bash(gh search *)"
         "Bash(git status *)"
 
-        "Bash(niri msg *)"
 
         "Bash(systemctl show *)"
         "Bash(systemctl status *)"

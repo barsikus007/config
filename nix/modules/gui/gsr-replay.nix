@@ -5,6 +5,7 @@
   ...
 }:
 let
+  inherit (import ../../hosts/ROG14/ids.nix) gpu;
   systemctl = lib.getExe' config.systemd.package "systemctl";
   userctl = "${systemctl} --no-block --machine=${username}@ --user";
 in
@@ -21,6 +22,6 @@ in
   };
 
   services.udev.extraRules = ''
-    ACTION=="change", SUBSYSTEM=="drm", KERNEL=="card1*", ENV{HOTPLUG}=="1", RUN+="${userctl} start gsr-ui-monitor-hotplug.service"
+    ACTION=="change", SUBSYSTEM=="drm", KERNEL=="card[0-9]*", KERNELS=="0000:${gpu.internal.pci}.0", ENV{HOTPLUG}=="1", RUN+="${userctl} start gsr-ui-monitor-hotplug.service"
   '';
 }

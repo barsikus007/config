@@ -17,9 +17,9 @@ let
 in
 {
   options.custom = {
-    isAsus = mkEnableOption "Whether the machine is an ASUS laptop";
-    isDev = mkEnableOption "Whether the machine is for nix development";
-    blur.enable = mkEnableOption "Enable blur";
+    isAsus = mkEnableOption "ASUS laptop";
+    isDev = mkEnableOption "nix development machine";
+    blur.enable = mkEnableOption "blur";
 
     #? feature modules declare needed ports here and network module collects them into host firewall
     #? declared on every host and home so modules open ports without importing host firewall

@@ -33,6 +33,8 @@ stdenvNoCC.mkDerivation {
       --replace-fail "url.searchParams.get('token')" "(url.searchParams.get('token') ?? url.searchParams.get('tkn'))" \
       --replace-fail "throw new RpcError(-32602, 'Windowed subscriptions are not implemented');" "// fall through to an ordinary subscription"
 
+    ${lib.getExe nodejs_24} ${./patch.mjs} "$out/lib/node_modules/ahp-acp-gateway/dist/src"
+
     makeWrapper ${lib.getExe nodejs_24} "$out/bin/ahp-acp-gateway" \
       --add-flags "$out/lib/node_modules/ahp-acp-gateway/dist/src/cli.js"
 

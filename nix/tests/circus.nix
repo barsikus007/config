@@ -40,8 +40,8 @@ pkgs.testers.runNixOSTest {
   #! vlans
   #? vlan1 - infranet_client
   #? vlan2 - infranet to internet
-  #? vlan3 - infranet_wan
-  #? vlan4 - internet_wan
+  #? vlan3 - internet_wan
+  #? vlan4 - infranet_wan
   name = "KBH-multihop";
 
   nodes = {

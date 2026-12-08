@@ -1,6 +1,9 @@
 { pkgs, ... }:
 {
   home.packages = with pkgs; [
+    #? custom CLI renders
+    rich-cli
+
     #? CLI renders for yazi
     exiftool
     ueberzugpp
@@ -59,7 +62,7 @@
           #? https://github.com/sxyazi/yazi/issues/1758#issuecomment-2407103834
           {
             on = "<Enter>";
-            run = "plugin --sync smart-enter";
+            run = "plugin smart-enter";
             desc = "Enter the child directory, or open the file";
           }
           {

@@ -121,7 +121,7 @@ window-rule {
     match app-id="^steam$" title=r"^notificationtoasts_\d+_desktop$"
     open-floating true
     open-focused false
-    //? focus-ring width x3
+    //? focus-ring width x6
     default-floating-position x=24 y=24 relative-to="top-right"
 }
 //? tray items

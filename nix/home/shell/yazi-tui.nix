@@ -31,13 +31,15 @@ in
   programs.yazi.settings = {
     opener =
       lib.optionalAttrs mpvEnabled {
-        "play_mpv" = [
+        "play_mpv_tui" = [
           {
             run = "${lib.getExe config.programs.mpv.finalPackage} --vo=tct %s";
             desc = "Play video TUI";
             block = true;
             for = "unix";
           }
+        ];
+        "play_mpv" = [
           {
             run = "${lib.getExe config.programs.mpv.finalPackage} %s";
             desc = "Play video";
