@@ -12,7 +12,7 @@ let
   niri = lib.getExe pkgs.niri;
   jq = lib.getExe pkgs.jq;
   gnused = lib.getExe pkgs.gnused;
-  inherit (pkgs) coreutils gnugrep;
+  inherit (pkgs) coreutils;
   systemctl = lib.getExe' pkgs.systemd "systemctl";
   flock = lib.getExe' pkgs.util-linux "flock";
   pgrep = lib.getExe' pkgs.procps "pgrep";
@@ -49,77 +49,116 @@ let
   record.videoFps = 144;
   replay.videoFps = 60;
 
-  #? audio tracks definition shared between gsr-ui ini config and cli invocations
-  rawTracks = [
-    [
-      "name:both"
-      "device:default_output"
-      "device:default_input"
-    ]
-    [
-      "name:output"
-      "device:default_output"
-    ]
-    [
-      "name:input"
-      "device:default_input"
-    ]
-    [
-      "name:browser"
-      "app:Firefox"
-    ]
-    [
-      "name:discord"
-      "app:WEBRTC VoiceEngine"
-    ]
+  #? audio tracks definition shared between gsr-ui json config and cli invocations
+  tracks = [
+    {
+      name = "both";
+      audio_inputs = [
+        "device:default_output"
+        "device:default_input"
+      ];
+    }
+    {
+      name = "output";
+      audio_inputs = [ "device:default_output" ];
+    }
+    {
+      name = "input";
+      audio_inputs = [ "device:default_input" ];
+    }
+    {
+      name = "browser";
+      audio_inputs = [ "app:Firefox" ];
+    }
+    {
+      name = "discord";
+      audio_inputs = [ "app:WEBRTC VoiceEngine" ];
+    }
   ];
 
-  #? gsr-ui config format: one [add_audio_track] per track, items prefixed with false
-  audioTracks = lib.concatMap (
-    items: [ "false [add_audio_track]" ] ++ map (i: "false ${i}") items
-  ) rawTracks;
+  #? gsr-ui v3 json config format for audio_track_item
+  audioTracks = map (t: {
+    application_audio_invert = false;
+    inherit (t) audio_inputs name;
+  }) tracks;
 
   #? cli flags for gpu-screen-recorder
   audioCliFlags = lib.concatMapStringsSep " " (
-    items: "-a \"${lib.concatStringsSep "|" items}\""
-  ) rawTracks;
+    t: "-a \"${lib.concatStringsSep "|" ([ "name:${t.name}" ] ++ t.audio_inputs)}\""
+  ) tracks;
 
-  #? the live non-default settings (diffed against Config.hpp defaults): activation drops
-  #? these keys from the file and appends them back, every other key survives UI edits
-  managedSettings = {
-    "main.hotkeys_enable_option" = [ "enable_hotkeys_no_grab" ];
-    "main.tint_color" = [ "intel" ];
-    "main.show_hide_hotkey" = [ "0 0" ];
-    "screenshot.take_screenshot_hotkey" = [ "0 0" ];
-    "screenshot.take_screenshot_region_hotkey" = [ "0 0" ];
-    "screenshot.take_screenshot_window_hotkey" = [ "0 0" ];
-    "record.record_options.advanced_view" = [ "true" ];
-    "record.record_options.audio_codec" = [ audioCodec ];
-    "record.record_options.audio_track_item" = audioTracks;
-    "record.record_options.codec" = [ videoCodec ];
-    "record.record_options.fps" = [ (toString record.videoFps) ];
-    "replay.record_options.advanced_view" = [ "true" ];
-    "replay.record_options.audio_codec" = [ audioCodec ];
-    "replay.record_options.audio_track_item" = audioTracks;
-    "replay.record_options.codec" = [ videoCodec ];
-    "replay.record_options.fps" = [ (toString replay.videoFps) ];
-    "replay.record_options.video_bitrate" = [ "20000" ];
-    "replay.time" = [ "600" ];
-    "replay.save_directory" = [ "${config.home.homeDirectory}/Videos/Replays" ];
-    "replay.only_start_replay_if_power_supply_connected" = [ "true" ];
+  disabledHotkey = {
+    key = 0;
+    modifiers = 0;
   };
 
-  managedBlock = pkgs.writeText "gsr-ui-managed-config" (
-    lib.concatStrings (
-      lib.mapAttrsToList (
-        key: values: lib.concatMapStringsSep "\n" (value: "${key} ${value}") values + "\n"
-      ) managedSettings
-    )
-  );
+  #? managed subset of config_ui (json v3): activation deep-merges these keys into the file,
+  #? preserving all other keys edited via the UI
+  managedSettings = {
+    main = {
+      config_file_version = 3;
+      hotkeys_enable_option = "enable_hotkeys_no_grab";
+      tint_color = "intel";
+      show_hide_hotkey = disabledHotkey;
+    };
+    screenshot = {
+      take_screenshot_hotkey = disabledHotkey;
+      take_screenshot_region_hotkey = disabledHotkey;
+      take_screenshot_window_hotkey = disabledHotkey;
+    };
+    record = {
+      record_options = {
+        advanced_view = true;
+        audio_codec = audioCodec;
+        audio_track_item = audioTracks;
+        codec = videoCodec;
+        fps = record.videoFps;
+      };
+    };
+    replay = {
+      record_options = {
+        advanced_view = true;
+        audio_codec = audioCodec;
+        audio_track_item = audioTracks;
+        codec = videoCodec;
+        fps = replay.videoFps;
+        video_bitrate = 20000;
+      };
+      time = 600;
+      save_directory = "${config.home.homeDirectory}/Videos/Replays";
+      only_start_replay_if_power_supply_connected = true;
+    };
+  };
 
-  keyPattern = "^(${
-    lib.concatMapStringsSep "|" (key: lib.escape [ "." ] key) (lib.attrNames managedSettings)
-  }) ";
+  managedJson = pkgs.writeText "gsr-ui-managed-config.json" (builtins.toJSON managedSettings);
+
+  set-replay-config = pkgs.writeShellScript "gsr-ui-set-replay-config" ''
+    config_file="$1"
+    mode="$2"
+    target="''${3:-}"
+    config_dir="$(${coreutils}/bin/dirname "$config_file")"
+    ${coreutils}/bin/mkdir --parents "$config_dir"
+    tmp="$(${coreutils}/bin/mktemp "$config_dir/.config_ui.XXXXXX")"
+    trap '${coreutils}/bin/rm --force "$tmp"' EXIT
+
+    if [ ! -f "$config_file" ] || ! ${jq} -e 'type == "object"' "$config_file" >/dev/null 2>&1; then
+      printf '{}\n' > "$tmp"
+      ${coreutils}/bin/mv --force "$tmp" "$config_file"
+      tmp="$(${coreutils}/bin/mktemp "$config_dir/.config_ui.XXXXXX")"
+    fi
+
+    if [ -n "$target" ]; then
+      ${jq} --arg mode "$mode" --arg target "$target" '
+        .replay.turn_on_replay_automatically_mode = $mode
+        | .replay.record_options.record_area_option = $target
+      ' "$config_file" > "$tmp"
+    else
+      ${jq} --arg mode "$mode" '
+        .replay.turn_on_replay_automatically_mode = $mode
+      ' "$config_file" > "$tmp"
+    fi
+    ${coreutils}/bin/mv --force "$tmp" "$config_file"
+  '';
 
   #? interactive screen recording (portal or slurp region) with multi-track audio, toggle control, and clipboard copy
   record-runner = pkgs.writeShellScript "gpu-screen-recorder-record" ''
@@ -338,18 +377,6 @@ in
             config_dir="${config.xdg.configHome}/gpu-screen-recorder"
             config_file="$config_dir/config_ui"
 
-            set_config_key() {
-              local key="$1"
-              local val="$2"
-              ${coreutils}/bin/mkdir --parents "$config_dir"
-              ${coreutils}/bin/touch "$config_file"
-              if ${gnugrep}/bin/grep --quiet "^$key " "$config_file" 2>/dev/null; then
-                ${gnused} --in-place "s|^$key .*|$key $val|" "$config_file"
-              else
-                printf '%s %s\n' "$key" "$val" >> "$config_file"
-              fi
-            }
-
             eval "$(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output '
               to_entries as $all |
               ($all | map(select(.value.model == "C27JG5x")) | .[0].key) as $samsung |
@@ -407,10 +434,9 @@ in
             fi
 
             if [ -n "$target" ]; then
-              set_config_key "replay.turn_on_replay_automatically_mode" "turn_on_at_system_startup"
-              set_config_key "replay.record_options.record_area_option" "$target"
+              ${set-replay-config} "$config_file" "turn_on_at_system_startup" "$target"
             else
-              set_config_key "replay.turn_on_replay_automatically_mode" "dont_turn_on_automatically"
+              ${set-replay-config} "$config_file" "dont_turn_on_automatically"
             fi
           '';
         in
@@ -512,19 +538,7 @@ in
             config_file="$config_dir/config_ui"
             [ -f "$config_file" ] || exit 0
 
-            set_config_key() {
-              local key="$1"
-              local val="$2"
-              ${coreutils}/bin/mkdir --parents "$config_dir"
-              ${coreutils}/bin/touch "$config_file"
-              if ${gnugrep}/bin/grep --quiet "^$key " "$config_file" 2>/dev/null; then
-                ${gnused} --in-place "s|^$key .*|$key $val|" "$config_file"
-              else
-                printf '%s %s\n' "$key" "$val" >> "$config_file"
-              fi
-            }
-
-            current_target="$(${gnugrep}/bin/grep '^replay.record_options.record_area_option ' "$config_file" 2>/dev/null | ${gnused} 's|^replay.record_options.record_area_option ||' || true)"
+            current_target="$(${jq} --raw-output '.replay.record_options.record_area_option // ""' "$config_file" 2>/dev/null || true)"
 
             eval "$(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output '
               to_entries as $all |
@@ -554,8 +568,7 @@ in
 
                 case "$action" in
                   (default|switch)
-                    set_config_key "replay.record_options.record_area_option" "$edp_name"
-                    set_config_key "replay.turn_on_replay_automatically_mode" "turn_on_at_system_startup"
+                    ${set-replay-config} "$config_file" "turn_on_at_system_startup" "$edp_name"
                     printf '%s\n' 'monitor switch confirmed; restarting gsr-ui' >&2
                     ${systemctl} --user restart gsr-ui.service
                     ;;
@@ -578,8 +591,7 @@ in
 
               case "$action" in
                 (default|switch)
-                  set_config_key "replay.record_options.record_area_option" "$samsung"
-                  set_config_key "replay.turn_on_replay_automatically_mode" "turn_on_at_system_startup"
+                  ${set-replay-config} "$config_file" "turn_on_at_system_startup" "$samsung"
                   printf '%s\n' 'monitor switch confirmed; restarting gsr-ui' >&2
                   ${systemctl} --user restart gsr-ui.service
                   ;;
@@ -595,21 +607,21 @@ in
   };
 
   #? gsr-ui rewrites the whole config on any settings save, so a store symlink would
-  #? make UI edits unsaveable; merge the managed keys in place instead (without restarting
-  #? the unit to preserve the active replay buffer across activations)
+  #? make UI edits unsaveable; deep-merge the managed keys in place instead (without
+  #? restarting the unit to preserve the active replay buffer across activations)
   home.activation.gsrUiConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] /* shell */ ''
     config_dir="${config.xdg.configHome}/gpu-screen-recorder"
     config_file="$config_dir/config_ui"
-    filtered="$(${pkgs.coreutils}/bin/mktemp)"
-    final="$(${pkgs.coreutils}/bin/mktemp)"
-    if [ -f "$config_file" ]; then
-      ${pkgs.gnugrep}/bin/grep --invert-match --extended-regexp '${keyPattern}' "$config_file" > "$filtered" || true
+    final="$(${coreutils}/bin/mktemp)"
+    if [ -f "$config_file" ] && ${jq} -e 'type == "object"' "$config_file" >/dev/null 2>&1; then
+      ${jq} --slurpfile managed ${managedJson} '. * $managed[0]' "$config_file" > "$final"
+    else
+      ${jq} '.' ${managedJson} > "$final"
     fi
-    ${pkgs.coreutils}/bin/cat "$filtered" ${managedBlock} > "$final"
-    $DRY_RUN_CMD ${pkgs.coreutils}/bin/mkdir --parents "$config_dir"
+    $DRY_RUN_CMD ${coreutils}/bin/mkdir --parents "$config_dir"
     if ! ${pkgs.coreutils}/bin/cmp --silent "$final" "$config_file" 2>/dev/null; then
       $DRY_RUN_CMD ${pkgs.coreutils}/bin/cp "$final" "$config_file"
     fi
-    ${pkgs.coreutils}/bin/rm --force "$filtered" "$final"
+    ${pkgs.coreutils}/bin/rm --force "$final"
   '';
 }
