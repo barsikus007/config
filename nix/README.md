@@ -16,9 +16,9 @@ cd ~/config/nix/
 sed --in-place 's/ogurez/YOUR_USERNAME/' flake.nix
 sudo nixos-rebuild switch --flake .
 
-#? enable pre-commit
+#? enable git hooks (devenv.nix)
 cd ..
-prek install
+direnv allow
 ```
 
 ### Asus ROG G14 2020-2021 [fingerprint scanner](https://github.com/knauth/goodix-521d-explanation)
