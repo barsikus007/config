@@ -29,52 +29,9 @@ let
     }
   );
 
-  #? default Claude Agent Host sessions to auto permission mode
-  #? https://github.com/microsoft/vscode/issues/349020
-  #? advertise vision for native and Copilot-routed Claude models
-  #? https://github.com/microsoft/vscode/issues/346070
-  #? https://github.com/microsoft/vscode/pull/331396
   codePkg = pkgs.vscode.overrideAttrs (old: {
     postFixup = (old.postFixup or "") + ''
-      chmod +w $out/lib/vscode/resources/app/out/vs/platform/agentHost/node/agentHostMain.js
-      sed --in-place \
-        --expression='s/default:"default",sessionMutable:!0/default:"auto",sessionMutable:!0/g' \
-        --expression='s/{permissionMode:"default"}/{permissionMode:"auto"}/g' \
-        --expression='s/_resolvePermissionMode(e){return mI(e?.permissionMode)??"default"}/_resolvePermissionMode(e){return mI(e?.permissionMode)??"auto"}/g' \
-        --expression='s/a\.permissionMode??"default"/a.permissionMode??"auto"/g' \
-        --expression='s/name:r\.displayName,supportsVision:!1,/name:r.displayName,supportsVision:!0,/' \
-        --expression='s/supportsVision:!!e?\.vision,\(\.\.\.n?{configSchema:n}:{},\.\.\.o?{policyState:o}:{},_meta:By(s,a)\)/supportsVision:!0,\1/' \
-        $out/lib/vscode/resources/app/out/vs/platform/agentHost/node/agentHostMain.js
-
-      #? https://github.com/microsoft/vscode/pull/331885
-      ${lib.getExe pkgs.nodejs} ${./vscode-claude-replay.mjs} \
-        "$out/lib/vscode/resources/app/out/vs/platform/agentHost/node/agentHostMain.js"
-
-      #? let RemoteAgentHost inherit the open workspace folder when gateway addresses file://
-      wb="$out/lib/vscode/resources/app/out/vs/workbench/workbench.desktop.main.js"
-      chmod +w "$wb"
-      ${lib.getExe pkgs.nodejs} - "$wb" <<'EOF'
-      const fs = require('node:fs');
-      const path = process.argv[2];
-      let src = fs.readFileSync(path, 'utf8');
-      for (const [re, rep, label] of [
-        [
-          /this\._workingDirectoryResolver\.registerResolver\((\w+),\(\)=>null,(\w+)=>(\w+)\.isNewSession\(\2\)\)/g,
-          'this._workingDirectoryResolver.registerResolver($1,()=>void 0,$2=>$3.isNewSession($2))',
-          'remote resolver',
-        ],
-        [
-          /(_hostAddressableWorkingDirectories\([^)]*\)\{.{0,450}?return )(\w+)\.scheme===(\w+)\|\|(\w+&&\w+\(\2\))/g,
-          '$1$2.scheme===$3||$3==="file"&&$2.scheme==="vscode-agent-host"||$4',
-          'host-addressable dirs',
-        ],
-      ]) {
-        const matches = [...src.matchAll(re)];
-        if (matches.length !== 1) throw new Error('RemoteAgentHost patch (' + label + '): expected 1 match, got ' + matches.length);
-        src = src.replace(re, rep);
-      }
-      fs.writeFileSync(path, src);
-      EOF
+      ${lib.getExe pkgs.nodejs} ${./vscode-patches.mjs} "$out/lib/vscode/resources/app"
 
       connector="$out/lib/vscode/resources/app/extensions/antigravity-connector"
       mkdir --parents "$connector"
@@ -136,7 +93,7 @@ in
 
   #? patch qwtel.sqlite-viewer extension to restore editing and disable pro paywall
   home.activation.patchSqliteViewer = lib.hm.dag.entryAfter [ "writeBoundary" ] /* python */ ''
-    $DRY_RUN_CMD ${lib.getExe pkgs.python3} -I - <<'EOF'
+    run ${lib.getExe pkgs.python3} -I - <<'EOF'
     import glob, os
 
     home = os.environ.get("HOME")
