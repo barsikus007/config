@@ -271,7 +271,8 @@ binds {
     Mod+Shift+Ctrl+S  hotkey-overlay-title="Quick Region ScreenCapture" { spawn "gpu-screen-recorder-record" "region"; }
 
     //? voice dictation, kept here (not in nix) for quick iteration - see modules/services/hyprwhspr.nix
-    Mod+Alt+D         hotkey-overlay-title="Toggle Voice Dictation" { spawn "hyprwhspr-rs" "record" "toggle"; }
+    // Mod+Alt+D         hotkey-overlay-title="Toggle Voice Dictation" { spawn "hyprwhspr-rs" "record" "toggle"; }
+    Mod+Alt+D         hotkey-overlay-title="Toggle Voice Dictation" { spawn "whisrs" "toggle"; }
     //? marks the following text as dictated so Claude tolerates ASR quirks
     //? sleep lets Mod+Alt go up first, else the real ctrl+v lands as Super+Alt+Ctrl+V
     Mod+Alt+V         hotkey-overlay-title="Paste Claude Voice Preamble" { spawn-sh "printf '%s\\n\\n\\n' 'The following is voice input transcribed by Whisper (mostly Russian). Expect recognition errors, misspoken words, missing or wrong punctuation, run-on sentences, and garbled technical terms or names. Interpret by meaning and intent, not literal wording; if something is critically ambiguous, ask before acting.' | wl-copy && sleep 0.3 && ydotool key 29:1 47:1 47:0 29:0"; }
