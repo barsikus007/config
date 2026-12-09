@@ -95,6 +95,103 @@ let
       '';
     }
   );
+
+  #? Ctrl+V, except a copied video first offers to become a GIF
+  smart-paste = lib.getExe (
+    pkgs.writeShellApplication {
+      name = "smart-paste";
+      runtimeInputs = with pkgs; [
+        config.programs.niri.package
+        config.programs.vicinae.package
+        file
+        flakePackages.video-to-gif
+        jq
+        libnotify
+        wl-clipboard
+        ydotool
+      ];
+      text = ''
+        export YDOTOOL_SOCKET=''${YDOTOOL_SOCKET:-/run/ydotoold/socket}
+
+        paste() {
+          #? let focus come back from the menu
+          sleep 0.2
+          #? niri fires the bind on press, so the held Mod and Shift would turn Ctrl+V into Ctrl+Shift+Mod+V
+          ydotool key 125:0 126:0 42:0 54:0 29:1 47:1 47:0 29:0
+        }
+
+        file_uri() {
+          local LC_ALL=C s=$1 out="" c i
+          for ((i = 0; i < ''${#s}; i++)); do
+            c=''${s:i:1}
+            case $c in
+              ([[:alnum:]/._~-]) out+=$c ;;
+              (*) printf -v c '%%%02X' "'$c"; out+=$c ;;
+            esac
+          done
+          printf 'file://%s\n' "$out"
+        }
+
+        focused_window() { niri msg --json focused-window | jq '.id'; }
+
+        types=$(wl-paste --list-types 2>/dev/null || true)
+        src="" form=""
+        if grep --quiet --line-regexp text/uri-list <<<"$types"; then
+          mapfile -t uris < <(wl-paste --type text/uri-list | tr --delete '\r' | grep --invert-match --extended-regexp '^(#|$)')
+          if [[ ''${#uris[@]} -eq 1 && ''${uris[0]} == file://* ]]; then
+            path=''${uris[0]#file://}
+            src=$(printf '%b' "''${path//%/\\x}")
+            form=uri
+          fi
+        elif video_type=$(grep --max-count=1 '^video/' <<<"$types"); then
+          form=bytes
+        elif text=$(wl-paste --type text --no-newline 2>/dev/null) && [[ $text == /* && $text != *$'\n'* ]]; then
+          src=$text form=text
+        fi
+        if [[ $form == uri || $form == text ]] \
+          && [[ ! -f $src || $(file --brief --mime-type -- "$src") != video/* ]]; then
+          form=""
+        fi
+        if [[ -z $form ]]; then
+          paste
+          exit
+        fi
+
+        window=$(focused_window)
+        label=''${src:+$(basename "$src")}
+        choice=$(printf '%s\n' "Paste as GIF" "Paste as is" \
+          | vicinae dmenu --navigation-title "Smart Paste" --placeholder "''${label:-$video_type}" \
+            --no-section --no-quick-look --no-footer || true)
+        case $choice in
+          ("Paste as GIF") ;;
+          ("Paste as is")
+            paste
+            exit
+            ;;
+          (*) exit 0 ;;
+        esac
+
+        if [[ $form == bytes ]]; then
+          src=$(mktemp --tmpdir --suffix=.video smart-paste.XXXXXX)
+          trap 'rm --force "$src" "''${gif:-}"' EXIT
+          wl-paste --type "$video_type" >"$src"
+        fi
+        gif=$(video-to-gif "$src")
+        case $form in
+          (uri) file_uri "$gif" | wl-copy --type text/uri-list ;;
+          (text) wl-copy -- "$gif" ;;
+          (bytes) wl-copy --type image/gif <"$gif" ;;
+        esac
+
+        if [[ $(focused_window) == "$window" ]]; then
+          paste
+        else
+          notify-send --app-name="Smart Paste" --icon=image-x-generic \
+            "GIF copied to clipboard" "Focus changed during conversion, paste it manually" || true
+        fi
+      '';
+    }
+  );
 in
 {
   # imports = [ ../sound/theme.nix ];
@@ -185,6 +282,10 @@ in
         "Mod+V" = {
           hotkey-overlay.title = "Toggle Clipboard Manager";
           action = noctalia-ipc "panel-toggle" "clipboard";
+        };
+        "Mod+Ctrl+Shift+V" = {
+          hotkey-overlay.title = "Paste, Offering GIF for Videos";
+          action = spawn smart-paste;
         };
         #? "Mod+Period"
         "Mod+Semicolon" = {
