@@ -39,7 +39,7 @@ in
         "laptop-button-f6" = {
           name = "Quick ScreenCapture";
           key = "Meta+Shift+S";
-          command = "gpu-screen-recorder-record-portal";
+          command = "gpu-screen-recorder-record portal";
         };
       })
     ];

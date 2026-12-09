@@ -9,6 +9,7 @@ let
   gsr-ui-cli = lib.getExe' pkgs.gpu-screen-recorder-ui "gsr-ui-cli";
   powerprofilesctl = lib.getExe' pkgs.power-profiles-daemon "powerprofilesctl";
   notify-send = lib.getExe pkgs.libnotify;
+  notify = "${notify-send} --app-name=\"GPU Screen Recorder\" --icon=video-x-generic --hint=boolean:suppress-sound:true";
   niri = lib.getExe pkgs.niri;
   jq = lib.getExe pkgs.jq;
   gnused = lib.getExe pkgs.gnused;
@@ -18,36 +19,58 @@ let
   pgrep = lib.getExe' pkgs.procps "pgrep";
   pkill = lib.getExe' pkgs.procps "pkill";
   gpu-screen-recorder = lib.getExe pkgs.gpu-screen-recorder;
+  inherit (import ../../hosts/ROG14/ids.nix) gpu;
 
-  #? force gsr-ui to bind to the primary display GPU (AMD card1) even when NVIDIA dGPU is awake
+  #? sets $external and $external_name (the only enabled non-laptop output, empty when none or several) and $preferred
+  #? (the display replay should record: the external one, else the only output, else empty) from $outputs;
+  #? disabled outputs (no logical size), like niri's Virtual-1, don't count
+  parseOutputs = ''
+    eval "$(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output '
+      to_entries | map(select(.value.logical != null)) as $all |
+      ($all | map(select(.key | startswith("eDP") | not))) as $ext |
+      (if ($ext | length) == 1 then $ext[0] else null end) as $e |
+      (if ($all | length) == 1 then $all[0].key else null end) as $only |
+      (
+        "external=" + ($e.key // "" | @sh),
+        "external_name=" + (if $e then $e.value.make + " " + $e.value.model else "" end | @sh),
+        "preferred=" + ($e.key // $only // "" | @sh)
+      )
+    ')"
+  '';
+  #? fails in power-saver, or when there are DPMS-capable displays and none of them is on
+  can-record = pkgs.writeShellScript "gsr-ui-can-record" ''
+    [ "$(${powerprofilesctl} get)" != "power-saver" ] || exit 1
+    for d in /sys/class/drm/card*-*/dpms; do
+      [ -f "$d" ] || continue
+      [ "$(${coreutils}/bin/cat "$d" 2>/dev/null)" = "On" ] && exit 0
+      asleep=1
+    done
+    [ -z "''${asleep:-}" ]
+  '';
+  configDir = "${config.xdg.configHome}/gpu-screen-recorder";
+  configFile = "${configDir}/config_ui";
+
+  #? force gsr-ui to bind to the primary display GPU (AMD) even when NVIDIA dGPU is awake;
+  #? cardN follows probe order (vkms may take card0), so resolve the stable by-path node
+  #? gsr-ui passes card_path and vendor from --info on to --list-capture-options, so rewriting --info covers both
   gpu-screen-recorder-wrapped = pkgs.writeShellScriptBin "gpu-screen-recorder" ''
-    if [ "''${1:-}" = "--info" ]; then
-      output="$(${gpu-screen-recorder} "$@")"
-      if [ -e /dev/dri/card1 ]; then
-        output="$(printf '%s\n' "$output" | ${gnused} \
-          --expression='s@^vendor|.*@vendor|amd@' \
-          --expression='s@^card_path|.*@card_path|/dev/dri/card1@')"
-      fi
-      printf '%s\n' "$output"
-    elif [ "''${1:-}" = "--list-capture-options" ]; then
-      if [ -e /dev/dri/card1 ] && [ -n "''${2:-}" ]; then
-        exec ${gpu-screen-recorder} --list-capture-options /dev/dri/card1 amd
-      else
-        exec ${gpu-screen-recorder} "$@"
-      fi
-    else
+    card=$(${coreutils}/bin/readlink --canonicalize-existing /dev/dri/by-path/pci-0000:${gpu.internal.pci}.0-card)
+    if [ "''${1:-}" != "--info" ] || [ -z "$card" ]; then
       exec ${gpu-screen-recorder} "$@"
     fi
+    ${gpu-screen-recorder} "$@" | ${gnused} \
+      --expression='s@^vendor|.*@vendor|amd@' \
+      --expression="s@^card_path|.*@card_path|$card@"
   '';
   slurp = lib.getExe pkgs.slurp;
   wl-copy = lib.getExe' pkgs.wl-clipboard "wl-copy";
   xdg-open = lib.getExe' pkgs.xdg-utils "xdg-open";
+  video-to-gif = lib.getExe pkgs.flakePackages.video-to-gif;
 
   videoCodec = "hevc";
   audioCodec = "opus";
 
   record.videoFps = 144;
-  replay.videoFps = 60;
 
   #? audio tracks definition shared between gsr-ui json config and cli invocations
   tracks = [
@@ -87,6 +110,13 @@ let
     t: "-a \"${lib.concatStringsSep "|" ([ "name:${t.name}" ] ++ t.audio_inputs)}\""
   ) tracks;
 
+  recordOptions = {
+    advanced_view = true;
+    audio_codec = audioCodec;
+    audio_track_item = audioTracks;
+    codec = videoCodec;
+  };
+
   disabledHotkey = {
     key = 0;
     modifiers = 0;
@@ -107,21 +137,13 @@ let
       take_screenshot_window_hotkey = disabledHotkey;
     };
     record = {
-      record_options = {
-        advanced_view = true;
-        audio_codec = audioCodec;
-        audio_track_item = audioTracks;
-        codec = videoCodec;
+      record_options = recordOptions // {
         fps = record.videoFps;
       };
     };
     replay = {
-      record_options = {
-        advanced_view = true;
-        audio_codec = audioCodec;
-        audio_track_item = audioTracks;
-        codec = videoCodec;
-        fps = replay.videoFps;
+      record_options = recordOptions // {
+        fps = 60;
         video_bitrate = 20000;
       };
       time = 600;
@@ -132,98 +154,64 @@ let
 
   managedJson = pkgs.writeText "gsr-ui-managed-config.json" (builtins.toJSON managedSettings);
 
-  set-replay-config = pkgs.writeShellScript "gsr-ui-set-replay-config" ''
-    config_file="$1"
-    mode="$2"
-    target="''${3:-}"
-    config_dir="$(${coreutils}/bin/dirname "$config_file")"
-    ${coreutils}/bin/mkdir --parents "$config_dir"
-    tmp="$(${coreutils}/bin/mktemp "$config_dir/.config_ui.XXXXXX")"
-    trap '${coreutils}/bin/rm --force "$tmp"' EXIT
-
-    if [ ! -f "$config_file" ] || ! ${jq} -e 'type == "object"' "$config_file" >/dev/null 2>&1; then
-      printf '{}\n' > "$tmp"
-      ${coreutils}/bin/mv --force "$tmp" "$config_file"
-      tmp="$(${coreutils}/bin/mktemp "$config_dir/.config_ui.XXXXXX")"
-    fi
-
-    if [ -n "$target" ]; then
-      ${jq} --arg mode "$mode" --arg target "$target" '
-        .replay.turn_on_replay_automatically_mode = $mode
-        | .replay.record_options.record_area_option = $target
-      ' "$config_file" > "$tmp"
-    else
-      ${jq} --arg mode "$mode" '
-        .replay.turn_on_replay_automatically_mode = $mode
-      ' "$config_file" > "$tmp"
-    fi
-    ${coreutils}/bin/mv --force "$tmp" "$config_file"
-  '';
-
   #? interactive screen recording (portal or slurp region) with multi-track audio, toggle control, and clipboard copy
-  record-runner = pkgs.writeShellScript "gpu-screen-recorder-record" ''
+  record-runner = pkgs.writeShellScriptBin "gpu-screen-recorder-record" ''
     mode="''${1:-portal}"
-    uid="$(${coreutils}/bin/id --user)"
-    lock_file="''${XDG_RUNTIME_DIR:-/run/user/$uid}/gsr-recording.lock"
+    run_dir="''${XDG_RUNTIME_DIR:-/run/user/$(${coreutils}/bin/id --user)}"
+    lock_file="$run_dir/gsr-recording.lock"
     exec 9>"$lock_file"
     ${flock} --timeout 2 9 || exit 0
 
-    pid_file="''${XDG_RUNTIME_DIR:-/run/user/$uid}/gsr-recording.pid"
-    info_file="''${XDG_RUNTIME_DIR:-/run/user/$uid}/gsr-recording.info"
+    pid_file="$run_dir/gsr-recording.pid"
+    info_file="$run_dir/gsr-recording.info"
 
     if [ -f "$pid_file" ]; then
       pid="$(${coreutils}/bin/cat "$pid_file" 2>/dev/null || true)"
       if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
-        target_file=""
-        if [ -f "$info_file" ]; then
-          target_file="$(${coreutils}/bin/cat "$info_file" 2>/dev/null || true)"
-        fi
+        target_file="$(${coreutils}/bin/cat "$info_file" 2>/dev/null || true)"
 
         #? finalize recording container
         kill -SIGINT "$pid" 2>/dev/null || true
 
-        for _ in $(seq 1 50); do
+        for _ in $(${coreutils}/bin/seq 1 50); do
           kill -0 "$pid" 2>/dev/null || break
           ${coreutils}/bin/sleep 0.1
         done
 
-        if kill -0 "$pid" 2>/dev/null; then
-          kill -9 "$pid" 2>/dev/null || true
-        fi
+        kill -9 "$pid" 2>/dev/null || true
 
         ${coreutils}/bin/rm --force "$pid_file" "$info_file"
         exec 9>&-
 
-        if [ -n "$target_file" ] && [ -s "$target_file" ]; then
+        if [ -s "$target_file" ]; then
           ${coreutils}/bin/printf 'file://%s\n' "$target_file" | ${wl-copy} --type text/uri-list
 
           filename="$(${coreutils}/bin/basename "$target_file")"
           target_dir="$(${coreutils}/bin/dirname "$target_file")"
 
-          action="$(${notify-send} \
-            --app-name="GPU Screen Recorder" \
-            --icon=video-x-generic \
+          action="$(${notify} \
             --expire-time=5000 \
-            --hint=boolean:suppress-sound:true \
             --action=open="Open" \
             --action=folder="Show in folder" \
+            --action=gif="Copy as GIF" \
             "Recording saved" \
             "$filename (copied to clipboard)" 2>/dev/null || true)"
 
           case "$action" in
             (open)
-              ${xdg-open} "$target_file" 9>&- &
+              ${xdg-open} "$target_file" &
               ;;
             (folder)
-              ${xdg-open} "$target_dir" 9>&- &
+              ${xdg-open} "$target_dir" &
+              ;;
+            (gif)
+              gif="$(${video-to-gif} "$target_file")" \
+                && ${coreutils}/bin/printf 'file://%s\n' "$gif" | ${wl-copy} --type text/uri-list
               ;;
           esac
         else
-          ${notify-send} \
-            --app-name="GPU Screen Recorder" \
-            --icon=video-x-generic \
+          ${notify} \
             --expire-time=3000 \
-            --hint=boolean:suppress-sound:true \
             "Recording stopped" \
             "No video file was created" 2>/dev/null || true
         fi
@@ -235,10 +223,7 @@ let
 
     if [ "$mode" = "region" ]; then
       region="$(${slurp} -f "%wx%h+%x+%y" 2>/dev/null || true)"
-      if [ -z "$region" ]; then
-        exec 9>&-
-        exit 0
-      fi
+      [ -n "$region" ] || exit 0
       target_val="$region"
       start_msg="Region recording started"
     else
@@ -275,11 +260,8 @@ let
     (
       while kill -0 "$gsr_pid" 2>/dev/null; do
         if [ -f "$output_file" ]; then
-          ${notify-send} \
-            --app-name="GPU Screen Recorder" \
-            --icon=video-x-generic \
+          ${notify} \
             --expire-time=2000 \
-            --hint=boolean:suppress-sound:true \
             "Recording" \
             "$start_msg" 2>/dev/null || true
           break
@@ -291,31 +273,18 @@ let
         ${coreutils}/bin/sleep 0.5
       done
 
-      if [ -f "$pid_file" ]; then
-        recorded_pid="$(${coreutils}/bin/cat "$pid_file" 2>/dev/null || true)"
-        if [ "$recorded_pid" = "$gsr_pid" ]; then
-          ${coreutils}/bin/rm --force "$pid_file" "$info_file"
-          if [ ! -s "$output_file" ]; then
-            ${coreutils}/bin/rm --force "$output_file"
-          fi
+      recorded_pid="$(${coreutils}/bin/cat "$pid_file" 2>/dev/null || true)"
+      if [ "$recorded_pid" = "$gsr_pid" ]; then
+        ${coreutils}/bin/rm --force "$pid_file" "$info_file"
+        if [ ! -s "$output_file" ]; then
+          ${coreutils}/bin/rm --force "$output_file"
         fi
       fi
-    ) 9>&- &
-  '';
-
-  record-portal = pkgs.writeShellScriptBin "gpu-screen-recorder-record-portal" ''
-    exec ${record-runner} portal "$@"
-  '';
-
-  record-region = pkgs.writeShellScriptBin "gpu-screen-recorder-record-region" ''
-    exec ${record-runner} region "$@"
+    ) &
   '';
 in
 {
-  home.packages = [
-    record-portal
-    record-region
-  ];
+  home.packages = [ record-runner ];
   systemd.user.services.gsr-ui = {
     Unit = {
       Description = "GPU Screen Recorder overlay (instant replay)";
@@ -328,6 +297,7 @@ in
     };
     Service = {
       #? prioritize the gpu-screen-recorder wrapper and keep service commands available
+      #? PATH includes /run/wrappers/bin for gsr-kms-server and gsr-global-hotkeys
       Environment = [
         "PATH=${
           lib.makeBinPath [
@@ -340,28 +310,7 @@ in
       ];
       #? login-time gate only; after that power-profiles.nix actions start/stop on profile changes
       #? also gates on DPMS: display planes must be active so KMS capture can initialize
-      ExecCondition = lib.getExe (
-        pkgs.writeShellScriptBin "gsr-ui-profile-check" ''
-          [ "$(${powerprofilesctl} get)" != "power-saver" ] || exit 1
-
-          dpms_on=0
-          has_dpms=0
-          for d in /sys/class/drm/card*-*/dpms; do
-            [ -f "$d" ] || continue
-            has_dpms=1
-            if [ "$(${coreutils}/bin/cat "$d" 2>/dev/null)" = "On" ]; then
-              dpms_on=1
-              break
-            fi
-          done
-
-          if [ "$has_dpms" = "1" ] && [ "$dpms_on" = "0" ]; then
-            exit 1
-          fi
-        ''
-      );
-      #? PATH includes /run/wrappers/bin for gsr-kms-server and gsr-global-hotkeys
-      #? the gpu-screen-recorder wrapper takes precedence over the system profile
+      ExecCondition = "${can-record}";
       #? detect monitors via niri and configure target before daemon start
       ExecStartPre =
         let
@@ -374,51 +323,28 @@ in
             outputs="$(${niri} msg --json outputs 2>/dev/null || true)"
             [ -n "$outputs" ] || exit 0
 
-            config_dir="${config.xdg.configHome}/gpu-screen-recorder"
-            config_file="$config_dir/config_ui"
+            ${parseOutputs}
 
-            eval "$(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output '
-              to_entries as $all |
-              ($all | map(select(.value.model == "C27JG5x")) | .[0].key) as $samsung |
-              (
-                "total=" + (($all | length) | tostring),
-                "samsung=" + ($samsung // "" | @sh)
-              )
-            ')"
-
-            if [ -n "$samsung" ]; then
-              target="$samsung"
-              ${notify-send} \
-                --app-name="GPU Screen Recorder" \
-                --icon=video-x-generic \
+            if [ -n "$preferred" ]; then
+              target="$preferred"
+              label="$target"
+              [ -z "$external" ] || label="$external_name ($external)"
+              ${notify} \
                 --expire-time=2000 \
-                --hint=boolean:suppress-sound:true \
                 "Replay" \
-                "Recording display: Samsung C27JG5x ($samsung)" 2>/dev/null || true
-            elif [ "$total" -eq 1 ]; then
-              target="$(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output 'keys[0]')"
-              ${notify-send} \
-                --app-name="GPU Screen Recorder" \
-                --icon=video-x-generic \
-                --expire-time=2000 \
-                --hint=boolean:suppress-sound:true \
-                "Replay" \
-                "Recording display: $target" 2>/dev/null || true
+                "Recording display: $label" 2>/dev/null || true
             else
               actions=()
               summary="Replay"
-              body="Main display not connected. Select display to record:"
+              body="Select display to record:"
               while IFS= read -r m; do
                 [ -n "$m" ] || continue
                 actions+=("--action=$m=Record on $m")
-              done < <(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output 'keys[]')
+              done < <(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output 'to_entries[] | select(.value.logical != null) | .key')
               actions+=("--action=disable=Do not record")
 
-              chosen="$(${notify-send} \
-                --app-name="GPU Screen Recorder" \
-                --icon=video-x-generic \
+              chosen="$(${notify} \
                 --expire-time=5000 \
-                --hint=boolean:suppress-sound:true \
                 "''${actions[@]}" \
                 "$summary" \
                 "$body" 2>/dev/null || true)"
@@ -428,16 +354,25 @@ in
                   target=""
                   ;;
                 (*)
-                  target="$chosen"
+                  #? no answer: record the focused display
+                  target="''${chosen:-$(${niri} msg --json focused-output 2>/dev/null | ${jq} --raw-output '.name // empty' || true)}"
                   ;;
               esac
             fi
 
-            if [ -n "$target" ]; then
-              ${set-replay-config} "$config_file" "turn_on_at_system_startup" "$target"
-            else
-              ${set-replay-config} "$config_file" "dont_turn_on_automatically"
-            fi
+            ${coreutils}/bin/mkdir --parents "${configDir}"
+            tmp="$(${coreutils}/bin/mktemp "${configDir}/.config_ui.XXXXXX")"
+            trap '${coreutils}/bin/rm --force "$tmp"' EXIT
+            ${jq} -e 'type == "object"' "${configFile}" >/dev/null 2>&1 || printf '{}\n' > "${configFile}"
+            ${jq} --arg target "$target" '
+              if $target == "" then
+                .replay.turn_on_replay_automatically_mode = "dont_turn_on_automatically"
+              else
+                .replay.turn_on_replay_automatically_mode = "turn_on_at_system_startup"
+                | .replay.record_options.record_area_option = $target
+              end
+            ' "${configFile}" > "$tmp"
+            ${coreutils}/bin/mv --force "$tmp" "${configFile}"
           '';
         in
         "${select-monitor}";
@@ -447,11 +382,8 @@ in
       ExecStop =
         let
           save-on-stop = pkgs.writeShellScript "gsr-ui-save-on-stop" ''
-            action="$(${notify-send} \
-              --app-name="GPU Screen Recorder" \
-              --icon=video-x-generic \
+            action="$(${notify} \
               --expire-time=5000 \
-              --hint=boolean:suppress-sound:true \
               --action=default="Save replay" \
               --action=save="Save replay" \
               --action=discard="Discard" \
@@ -461,7 +393,7 @@ in
             case "$action" in
               (default|save)
                 ${gsr-ui-cli} replay-save || true
-                sleep 3
+                ${coreutils}/bin/sleep 3
                 ;;
             esac
           '';
@@ -503,23 +435,8 @@ in
               ${systemctl} --user restart gsr-ui.service
             }
 
-            #? only proceed if power profile allows recording
-            [ "$(${powerprofilesctl} get 2>/dev/null || true)" != "power-saver" ] || exit 0
-
-            #? ignore events while all displays are in DPMS standby/sleep
-            dpms_on=0
-            has_dpms=0
-            for d in /sys/class/drm/card*-*/dpms; do
-              [ -f "$d" ] || continue
-              has_dpms=1
-              if [ "$(${coreutils}/bin/cat "$d" 2>/dev/null)" = "On" ]; then
-                dpms_on=1
-                break
-              fi
-            done
-            if [ "$has_dpms" = "1" ] && [ "$dpms_on" = "0" ]; then
-              exit 0
-            fi
+            #? only proceed if power profile allows recording; ignore events while all displays are in DPMS standby/sleep
+            ${can-record} || exit 0
 
             #? start unit if inactive now that displays are awake
             if ! ${systemctl} --user is-active --quiet gsr-ui.service; then
@@ -534,72 +451,44 @@ in
             outputs="$(${niri} msg --json outputs 2>/dev/null || true)"
             [ -n "$outputs" ] || exit 0
 
-            config_dir="${config.xdg.configHome}/gpu-screen-recorder"
-            config_file="$config_dir/config_ui"
-            [ -f "$config_file" ] || exit 0
+            [ -f "${configFile}" ] || exit 0
 
-            current_target="$(${jq} --raw-output '.replay.record_options.record_area_option // ""' "$config_file" 2>/dev/null || true)"
+            current_target="$(${jq} --raw-output '.replay.record_options.record_area_option // ""' "${configFile}" 2>/dev/null || true)"
 
-            eval "$(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output '
-              to_entries as $all |
-              ($all | map(select(.value.model == "C27JG5x")) | .[0].key) as $samsung |
-              (
-                "total=" + (($all | length) | tostring),
-                "samsung=" + ($samsung // "" | @sh)
-              )
-            ')"
+            ${parseOutputs}
 
-            printf 'monitor state: current_target=%s samsung=%s total=%s\n' "$current_target" "$samsung" "$total" >&2
+            printf 'monitor state: current_target=%s external=%s preferred=%s\n' "$current_target" "$external" "$preferred" >&2
 
-            #? case 1: was recording Samsung, but Samsung disconnected
-            if [ -z "$samsung" ] && [ "$total" -eq 1 ]; then
-              edp_name="$(${coreutils}/bin/printf '%s' "$outputs" | ${jq} --raw-output 'keys[0]')"
-              if [ "$current_target" != "$edp_name" ]; then
-                action="$(${notify-send} \
-                  --app-name="GPU Screen Recorder" \
-                  --icon=video-x-generic \
-                  --expire-time=5000 \
-                  --hint=boolean:suppress-sound:true \
-                  --action=default="Switch to $edp_name" \
-                  --action=switch="Switch to $edp_name" \
-                  --action=keep="Keep current" \
-                  "Replay" \
-                  "Samsung C27JG5x disconnected. Switch recording to $edp_name?" 2>/dev/null || true)"
-
-                case "$action" in
-                  (default|switch)
-                    ${set-replay-config} "$config_file" "turn_on_at_system_startup" "$edp_name"
-                    printf '%s\n' 'monitor switch confirmed; restarting gsr-ui' >&2
-                    ${systemctl} --user restart gsr-ui.service
-                    ;;
-                esac
-              else
-                restart_if_recorder_missing
-              fi
-            #? case 2: was recording eDP-1, but Samsung reconnected
-            elif [ -n "$samsung" ] && [ "$current_target" != "$samsung" ]; then
-              action="$(${notify-send} \
-                --app-name="GPU Screen Recorder" \
-                --icon=video-x-generic \
-                --expire-time=5000 \
-                --hint=boolean:suppress-sound:true \
-                --action=default="Switch to Samsung" \
-                --action=switch="Switch to Samsung" \
-                --action=keep="Keep current" \
-                "Replay" \
-                "Samsung C27JG5x connected. Switch recording to Samsung ($samsung)?" 2>/dev/null || true)"
-
-              case "$action" in
-                (default|switch)
-                  ${set-replay-config} "$config_file" "turn_on_at_system_startup" "$samsung"
-                  printf '%s\n' 'monitor switch confirmed; restarting gsr-ui' >&2
-                  ${systemctl} --user restart gsr-ui.service
-                  ;;
-              esac
-            else
-              #? case 3: target display unchanged, check whether the recorder is running
+            if [ -z "$preferred" ] || [ "$current_target" = "$preferred" ]; then
+              #? target display unchanged, check whether the recorder is running
               restart_if_recorder_missing
+              exit 0
             fi
+
+            if [ -n "$external" ]; then
+              #? was recording eDP-1, but an external display connected
+              label="$external"
+              body="$external_name connected. Switch recording to it ($external)?"
+            else
+              #? was recording the external display, but it disconnected
+              label="$preferred"
+              body="External display disconnected. Switch recording to $preferred?"
+            fi
+            action="$(${notify} \
+              --expire-time=5000 \
+              --action=default="Switch to $label" \
+              --action=switch="Switch to $label" \
+              --action=keep="Keep current" \
+              "Replay" \
+              "$body" 2>/dev/null || true)"
+
+            case "$action" in
+              (default|switch)
+                #? the restart's ExecStartPre writes the new target to the config
+                printf '%s\n' 'monitor switch confirmed; restarting gsr-ui' >&2
+                ${systemctl} --user restart gsr-ui.service
+                ;;
+            esac
           '';
         in
         "${hotplug-script}";
@@ -610,17 +499,15 @@ in
   #? make UI edits unsaveable; deep-merge the managed keys in place instead (without
   #? restarting the unit to preserve the active replay buffer across activations)
   home.activation.gsrUiConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] /* shell */ ''
-    config_dir="${config.xdg.configHome}/gpu-screen-recorder"
-    config_file="$config_dir/config_ui"
     final="$(${coreutils}/bin/mktemp)"
-    if [ -f "$config_file" ] && ${jq} -e 'type == "object"' "$config_file" >/dev/null 2>&1; then
-      ${jq} --slurpfile managed ${managedJson} '. * $managed[0]' "$config_file" > "$final"
+    if ${jq} -e 'type == "object"' "${configFile}" >/dev/null 2>&1; then
+      ${jq} --slurpfile managed ${managedJson} '. * $managed[0]' "${configFile}" > "$final"
     else
       ${jq} '.' ${managedJson} > "$final"
     fi
-    $DRY_RUN_CMD ${coreutils}/bin/mkdir --parents "$config_dir"
-    if ! ${pkgs.coreutils}/bin/cmp --silent "$final" "$config_file" 2>/dev/null; then
-      $DRY_RUN_CMD ${pkgs.coreutils}/bin/cp "$final" "$config_file"
+    run ${coreutils}/bin/mkdir --parents "${configDir}"
+    if ! ${pkgs.coreutils}/bin/cmp --silent "$final" "${configFile}" 2>/dev/null; then
+      run ${pkgs.coreutils}/bin/cp "$final" "${configFile}"
     fi
     ${pkgs.coreutils}/bin/rm --force "$final"
   '';
