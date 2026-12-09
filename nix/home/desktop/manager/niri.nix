@@ -326,84 +326,55 @@ in
 
   services.kanshi = {
     enable = true;
-    settings =
-      let
-        #! niri 25.02 named workspaces are sticky, need to move them manually
-        #! kanshi fires exec right after sending the output config, before niri finished
-        #! bringing the head up, so a separate script waits for the output then moves them
-        repinWorkspaces =
-          output:
-          let
-            niri = lib.getExe config.programs.niri.package;
-            jq = lib.getExe pkgs.jq;
-            move = workspace: "${niri} msg action move-workspace-to-monitor --reference ${workspace} ${output}";
-          in
-          [
-            (lib.getExe (
-              pkgs.writeShellScriptBin "niri-repin-workspaces" ''
-                #! wait until niri has the docked output configured (logical set), not just the connector
-                for _ in $(seq 1 50); do
-                    ${niri} msg --json outputs | ${jq} --exit-status '."${output}".logical != null' >/dev/null 2>&1 && break
-                    sleep 0.1
-                done
-                #!  move social first to leave games on top
-                ${move "social"}
-                ${move "games"}
-              ''
-            ))
-          ];
-      in
-      [
-        {
-          profile.name = "standalone";
-          profile.outputs = [
-            {
-              criteria = "eDP-1";
-              mode = "1920x1080@120.003";
-              scale = 1.0;
-            }
-          ];
-        }
-        {
-          profile.name = "home-samsung";
-          profile.exec = repinWorkspaces "HDMI-A-1";
-          profile.outputs = [
-            {
-              criteria = "Samsung Electric Company C27JG5x HTOM700073";
-              mode = "2560x1440@144.000";
-            }
-            {
-              criteria = "eDP-1";
-              mode = "1920x1080@120.003";
-              position = "0,360";
-              scale = 1.0;
+    settings = [
+      {
+        profile.name = "standalone";
+        profile.outputs = [
+          {
+            criteria = "eDP-1";
+            mode = "1920x1080@120.003";
+            scale = 1.0;
+          }
+        ];
+      }
+      {
+        profile.name = "home-samsung";
+        profile.outputs = [
+          {
+            criteria = "Samsung Electric Company C27JG5x HTOM700073";
+            mode = "2560x1440@144.000";
+          }
+          {
+            criteria = "eDP-1";
+            mode = "1920x1080@120.003";
+            position = "0,360";
+            scale = 1.0;
 
-              # position = "0,540";
-              # scale = 1.2;
+            # position = "0,540";
+            # scale = 1.2;
 
-              # position = "0,720";
-              # scale = 1.5;
-            }
-          ];
-        }
-        {
-          profile.name = "home-TV";
-          profile.exec = repinWorkspaces "HDMI-A-1";
-          profile.outputs = [
-            {
-              criteria = "eDP-1";
-              mode = "1920x1080@120.003";
-              position = "0,1080";
-              scale = 1.0;
-            }
-            {
-              criteria = "Samsung Electric Company SAMSUNG 0x01000000";
-              mode = "1920x1080@60";
-              position = "0,0";
-            }
-          ];
-        }
-      ];
+            # position = "0,720";
+            # scale = 1.5;
+          }
+        ];
+      }
+      {
+        profile.name = "home-TV";
+        profile.outputs = [
+          {
+            criteria = "eDP-1";
+            mode = "1920x1080@120.003";
+            position = "0,1080";
+            scale = 1.0;
+          }
+          {
+            criteria = "Samsung Electric Company SAMSUNG 0x01000000";
+            mode = "1920x1080@60";
+            position = "0,0";
+          }
+        ];
+      }
+    ];
   };
 
   services.polkit-gnome.enable = lib.mkDefault true; # ? polkit from wiki

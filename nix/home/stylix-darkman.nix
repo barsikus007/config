@@ -139,4 +139,8 @@ in
       # usegeoclue = true;
     };
   };
+
+  #? darkman switches at boot before noctalia is up, and noctalia keeps its own theme mode
+  programs.noctalia.settings.hooks.started =
+    lib.mkIf config.programs.noctalia.enable "${stylixSwitch}/bin/stylix-switch \"$(${lib.getExe pkgs.darkman} get)\"";
 }

@@ -4,9 +4,6 @@
   config,
   ...
 }:
-let
-  systemctl = lib.getExe' config.systemd.package "systemctl";
-in
 {
   security.pam.services.login.kwallet.enable = true;
   security.pam.services.greetd.kwallet = lib.mkIf config.services.greetd.enable {
@@ -19,24 +16,12 @@ in
         description = "Unlock kwallet from pam credentials";
         partOf = [ "graphical-session.target" ];
         wantedBy = [ "graphical-session.target" ];
+        #! pam_kwallet_init forks ksecretd (a Qt GUI app), which SIGABRTs without WAYLAND_DISPLAY
+        #! and leaves the wallet locked; niri exports it before reaching the target
+        after = [ "graphical-session.target" ];
         serviceConfig = {
           Type = "simple";
-          #! pam forks ksecretd (a Qt GUI app) when pam_kwallet_init runs; without WAYLAND_DISPLAY in
-          #! its env it cannot connect to a display and SIGABRTs, leaving the wallet locked. niri
-          #! creates the wayland socket BEFORE exporting WAYLAND_DISPLAY into the systemd user env, so
-          #! waiting on the socket is not enough -- wait for the env var itself, put it in our env, then
-          #! run pam_kwallet_init (which forwards the env onward to the forked ksecretd)
-          ExecStart = pkgs.writeShellScript "kwallet-pam-unlock" ''
-            for _ in $(seq 1 300); do
-              wd=$(${systemctl} --user show-environment | sed --quiet 's/^WAYLAND_DISPLAY=//p')
-              if [ -n "$wd" ]; then
-                export WAYLAND_DISPLAY="$wd"
-                break
-              fi
-              sleep 0.1
-            done
-            exec ${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init
-          '';
+          ExecStart = "${pkgs.kdePackages.kwallet-pam}/libexec/pam_kwallet_init";
           Slice = "background.slice";
           Restart = "no";
         };
