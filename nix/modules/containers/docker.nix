@@ -1,4 +1,4 @@
-{ username, ... }@args:
+{ lib, username, ... }@args:
 let
   rootless = args.rootless or false;
   #? for better security and non-root bind mounts
@@ -6,19 +6,19 @@ let
   usernsRemap = args.usernsRemap or false;
 in
 {
-  users.users.${username}.extraGroups = [ "docker" ];
-  virtualisation.oci-containers.backend = "docker";
-  virtualisation.docker = {
-    enable = true;
-    rootless = {
-      enable = rootless;
-      setSocketVariable = true;
-    };
-  };
-}
-// (
-  if usernsRemap then
+  config = lib.mkMerge [
     {
+      users.users.${username}.extraGroups = [ "docker" ];
+      virtualisation.oci-containers.backend = "docker";
+      virtualisation.docker = {
+        enable = true;
+        rootless = {
+          enable = rootless;
+          setSocketVariable = true;
+        };
+      };
+    }
+    (lib.mkIf usernsRemap {
       virtualisation.docker.daemon.settings.userns-remap = "default";
       users.users.dockremap = {
         isSystemUser = true;
@@ -37,7 +37,6 @@ in
         ];
       };
       users.groups.dockremap = { };
-    }
-  else
-    { }
-)
+    })
+  ];
+}

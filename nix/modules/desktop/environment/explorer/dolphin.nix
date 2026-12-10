@@ -21,6 +21,7 @@
     kdePackages.kio
     kdePackages.kio-fuse
     kdePackages.kio-extras
+    kdePackages.kde-cli-tools # for file-opener picker
 
     kdePackages.qtimageformats # webp, tiff, mng image previews
     kdePackages.kimageformats # avif, heif, jxl, raw, psd image previews

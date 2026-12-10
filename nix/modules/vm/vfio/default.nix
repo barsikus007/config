@@ -1,7 +1,7 @@
 {
-  config,
   lib,
   pkgs,
+  config,
   inputs,
   username,
   ...
@@ -59,6 +59,42 @@
     blacklistNvidia = true;
   };
 
+  #? on vfio there is nothing to hide, and cardwired started then finds no offload GPU and saves Hybrid
+  #? over the chosen mode; so it only runs while nvidia is loaded: dgpu-hybrid starts it, the vfio switch stops it
+  systemd.services.cardwired.wantedBy = lib.mkIf config.services.cardwired.enable (lib.mkForce [ ]);
+
+  #? polite counterpart of dgpu_switch_to_integrated/vfio (g14.sh): kills nothing, keeps nvidia while anything uses it
+  systemd.services.dgpu-vfio =
+    let
+      #? both keep /dev/nvidia0 open themselves; cardwired stays off while on vfio (see wantedBy above)
+      pinning = lib.concatStringsSep " " (
+        lib.optional config.services.cardwired.enable "cardwired.service"
+        ++ lib.optional config.services.lact.enable "lactd.service"
+      );
+    in
+    {
+      description = "Hand the dGPU from NVIDIA back to vfio-pci when nothing uses it";
+      path = [
+        pkgs.kmod
+        pkgs.psmisc
+        config.systemd.package
+      ];
+      serviceConfig.Type = "oneshot";
+      script = ''
+        shopt -s nullglob
+        ${lib.optionalString (pinning != "") "systemctl stop ${pinning}"}
+        nodes=(/dev/nvidia*)
+        for drm in /sys/bus/pci/drivers/nvidia/*/drm/*; do nodes+=("/dev/dri/''${drm##*/}"); done
+        if fuser --silent "''${nodes[@]}" || ! modprobe --remove --all nvidia_drm nvidia_uvm nvidia_modeset nvidia; then
+          ${lib.optionalString (pinning != "") "systemctl start ${pinning}"}
+          echo "the dGPU is still in use, leaving it on nvidia" >&2
+          exit 1
+        fi
+        modprobe vfio-pci
+        ${lib.optionalString config.services.lact.enable "systemctl start lactd.service"}
+      '';
+    };
+
   systemd.services.dgpu-hybrid = {
     description = "Hand the dGPU from vfio-pci to NVIDIA";
     path = [
@@ -77,15 +113,11 @@
     '';
   };
 
-  #? on vfio there is nothing to hide, and cardwired started then finds no offload GPU and saves Hybrid
-  #? over the chosen mode; so it only runs while nvidia is loaded: dgpu-hybrid starts it, the vfio switch stops it
-  systemd.services.cardwired.wantedBy = lib.mkIf config.services.cardwired.enable (lib.mkForce [ ]);
-
-  #? games enable the dGPU without a password
+  #? games switch the dGPU without a password
   security.polkit.extraConfig = /* javascript */ ''
     polkit.addRule(function(action, subject) {
         if (action.id == "org.freedesktop.systemd1.manage-units" &&
-            action.lookup("unit") == "dgpu-hybrid.service" &&
+            ["dgpu-vfio.service", "dgpu-hybrid.service"].indexOf(action.lookup("unit")) >= 0 &&
             action.lookup("verb") == "start" &&
             subject.isInGroup("wheel"))
         {

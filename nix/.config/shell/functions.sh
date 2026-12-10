@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-mkcd() { mkdir --parents "$@" && cd "$@" || exit; }
+mkcd() { mkdir --parents -- "$@" && cd -- "$1" || return; }
 
 _zellij_remote_cmd() {
   #? remote command attaching zellij session $1 in the local darkman theme

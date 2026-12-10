@@ -79,8 +79,10 @@ in
     /* shell */ ''
       PID=$(get-focused-window-pid)
       if [ -z "$PID" ]; then
-        ${libnotify} "Error" "No valid PID obtained. Did you focus a window?" --urgency=critical
-        exit 1
+        ${if isNiri then "exec noctalia msg panel-toggle session" else ''
+          ${libnotify} "Error" "No valid PID obtained. Did you focus a window?" --urgency=critical
+          exit 1
+        ''}
       fi
     ''
     + lib.optionalString isNiri /* shell */ ''

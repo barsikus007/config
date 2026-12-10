@@ -7,6 +7,7 @@
 let
   cfg = config.services.wireguard-ui;
   configFile = "${cfg.configDir}/${cfg.interface}.conf";
+  watchConfig = (config.networking.wg-quick.interfaces.${cfg.interface}.configFile or null) != null;
   reloadTool = lib.getExe cfg.tools;
 in
 {
@@ -91,16 +92,14 @@ in
     };
 
     # https://github.com/ngoduykhanh/wireguard-ui#using-systemd
-    systemd.paths.wireguard-ui-watcher.enable =
-      config.networking.wg-quick.interfaces.${cfg.interface} ? configFile;
     systemd.paths.wireguard-ui-watcher = {
+      enable = watchConfig;
       description = "Watch ${configFile} for changes";
       wantedBy = [ "multi-user.target" ];
       pathConfig.PathModified = configFile;
     };
-    systemd.services.wireguard-ui-watcher.enable =
-      config.networking.wg-quick.interfaces.${cfg.interface} ? configFile;
     systemd.services.wireguard-ui-watcher = {
+      enable = watchConfig;
       description = "Reload WireGuard interface ${cfg.interface}";
       after = [
         "network.target"

@@ -121,19 +121,15 @@ dgpu_check_processes() {
 }
 dgpu_switch_to_integrated/vfio() {
   dgpu_check_processes
-  #? both keep /dev/nvidia0 open (cardwired via its EGL/Vulkan probe), so nvidia cannot be unloaded;
-  #? with cardwired stopped nothing is hidden from lsof below either; dgpu-hybrid starts it again
-  sudo systemctl stop cardwired.service lactd.service
-  sudo chmod 000 /dev/nvidia* 2>/dev/null || true
+  #? only own processes: cardwired and lactd are stopped by dgpu-vfio, which refuses if anything else still holds the dGPU;
+  #? cardwire (Smart) keeps new processes off it meanwhile, CARDWIRE_ALLOW lets lsof see it
   #? util-linux/bin/kill
-  lsof -t /dev/nvidia* 2>/dev/null | sort --unique | sudo xargs --no-run-if-empty \
+  CARDWIRE_ALLOW=1 lsof -t /dev/nvidia* 2>/dev/null | sort --unique | xargs --no-run-if-empty \
     /run/current-system/sw/bin/kill --verbose --signal QUIT \
     --timeout 1000 TERM \
     --timeout 1000 KILL \
     --timeout 1000 0
-  sudo modprobe --remove --all nvidia{_drm,_uvm,_modeset,} && sudo modprobe vfio-pci
-  sudo chmod 666 /dev/nvidia* 2>/dev/null || true
-  sudo systemctl start lactd.service
+  systemctl start dgpu-vfio.service
   dgpu_check_processes
 }
 dgpu_switch_to_hybrid() {

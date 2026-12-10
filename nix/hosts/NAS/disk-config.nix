@@ -145,6 +145,10 @@
             type = "zfs_fs";
             mountpoint = "/var/lib/docker";
           };
+          "podman" = {
+            type = "zfs_fs";
+            mountpoint = "/var/lib/containers";
+          };
 
           #? README MORE: https://wiki.archlinux.org/title/ZFS#Swap_volume
           "swap" = {

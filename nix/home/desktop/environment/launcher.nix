@@ -1,13 +1,9 @@
-{
-  lib,
-  config,
-  flakePath,
-  ...
-}:
+{ config, flakePath, ... }:
 {
   programs.vicinae = {
     enable = true;
     systemd.enable = true;
+    enableLibrewolfIntegration = false;
     # extensions = [];
     settings = {
       close_on_focus_loss = true;
@@ -17,8 +13,6 @@
       launcher_window.client_side_decorations.enabled = true;
     };
   };
-  #! vicinae module unconditionally makes that!
-  mozilla.librewolfNativeMessagingHosts = lib.mkForce [ ];
   xdg.configFile."vicinae/settings.json".target = "vicinae/settings-static.json";
   xdg.configFile."vicinae/settings.json-real" = {
     target = "vicinae/settings.json";

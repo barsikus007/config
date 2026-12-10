@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   config,
   username,
@@ -31,6 +32,8 @@
       output.scale = 1.0;
     };
   };
+
+  systemd.services.greetd.serviceConfig.Type = lib.mkForce "simple";
 
   environment.systemPackages = with pkgs; [ wdisplays ];
 }

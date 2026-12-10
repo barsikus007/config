@@ -141,6 +141,7 @@ in
   };
 
   #? darkman switches at boot before noctalia is up, and noctalia keeps its own theme mode
+  #? profile paths: a store path here changes config.toml on almost every switch, and that restarts noctalia
   programs.noctalia.settings.hooks.started =
-    lib.mkIf config.programs.noctalia.enable "${stylixSwitch}/bin/stylix-switch \"$(${lib.getExe pkgs.darkman} get)\"";
+    "${config.home.profileDirectory}/bin/stylix-switch \"$(${config.home.profileDirectory}/bin/darkman get)\"";
 }

@@ -319,8 +319,7 @@ in
         "powerProfile" = [
           "Battery"
           "Launch (4)"
-          "Meta+B,Battery"
-          "Meta+B,Switch Power Profile"
+          "Meta+B"
         ];
       };
     };

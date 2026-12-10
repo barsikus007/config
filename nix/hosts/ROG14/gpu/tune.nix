@@ -1,4 +1,13 @@
-{ lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
+let
+  rm = lib.getExe' pkgs.coreutils "rm";
+  install = lib.getExe' pkgs.coreutils "install";
+in
 {
   services.lact =
     let
@@ -46,9 +55,13 @@
       exec "$@"
     '')
   ];
+  #? keep activation from replacing lactd's writable config with a symlink
+  environment.etc."lact/config.yaml".enable = false;
   systemd.services.lactd.serviceConfig.ExecStartPre = [
-    "-${pkgs.coreutils}/bin/rm --force /run/lactd.sock"
-    "${pkgs.coreutils}/bin/cp --remove-destination /etc/static/lact/config.yaml /etc/lact/config.yaml"
-    "${pkgs.coreutils}/bin/chmod 644 /etc/lact/config.yaml"
+    "-${rm} --force /run/lactd.sock"
+    "${install} --directory /etc/lact"
+    "${install} --mode=0644 --no-target-directory ${
+      config.environment.etc."lact/config.yaml".source
+    } /etc/lact/config.yaml"
   ];
 }

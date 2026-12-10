@@ -356,7 +356,7 @@
           ./hosts/iso/plasma-combined.nix
           ({ username, ... }: {
             home-manager.users.${username}.imports = [
-              ./home/shell/404.nix
+              ./home/shell
 
               ./home/desktop/manager/plasma.nix
 

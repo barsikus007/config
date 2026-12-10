@@ -180,7 +180,8 @@
     "custom-format.formatters": [
         {
             "language": "nix",
-            "command": "treefmt --quiet --tree-root \"$(git -C \"$(dirname \"$FILE\")\" rev-parse --show-toplevel 2>/dev/null || dirname \"$FILE\")\" --stdin \"$FILE\"",
+            //? pedantix matches packages/ against the temporary path treefmt --stdin creates in TMPDIR
+            "command": "export TMPDIR=\"${XDG_RUNTIME_DIR:-$HOME/.cache}/treefmt${FILE%/*}\"; mkdir --parents \"$TMPDIR\" && treefmt --quiet --tree-root / --stdin \"$FILE\"",
         },
     ],
     "[nix]": {

@@ -300,6 +300,9 @@ in
         };
       };
   };
+  #? niri uses the KDE theme files but has no Plasma session to reload
+  home.activation.stylixLookAndFeel = lib.mkForce "";
+
   programs.noctalia = {
     enable = true;
     systemd.enable = true;

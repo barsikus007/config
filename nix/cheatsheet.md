@@ -77,7 +77,7 @@ introspected.<tab>
 ### recover NixOS-on-ZFS system with liveUSB
 
 ```shell
-sudo -i
+sudo --login
 
 zpool import -fR /mnt zroot
 zfs load-key -a

@@ -36,6 +36,13 @@
           systemd-run = lib.getExe' pkgs.systemd "systemd-run";
           gamemoded = lib.getExe' pkgs.gamemode "gamemoded";
           vulkaninfo = lib.getExe' pkgs.vulkan-tools "vulkaninfo";
+          #? $1 pid, $2 its start time: another process reusing the pid must not release the dGPU
+          dgpuRelease = pkgs.writeShellScript "dgpu-release" ''
+            started() { local s; s=$(< "/proc/$1/stat") || return; s=''${s##*) }; set -- $s; echo "''${20}"; }
+            [ "$(started "$1")" = "$2" ] || exit 0
+            ${pkgs.coreutils}/bin/tail --pid="$1" --follow /dev/null
+            exec ${systemctl} start dgpu-vfio.service
+          '';
           gameDispatcher = /* python */ ''
             #!/usr/bin/env python3
             import configparser
@@ -115,6 +122,17 @@
                 nvidia_active = os.path.isdir("/proc/driver/nvidia/gpus")
                 if not nvidia_active:
                     abort("NVIDIA not enabled", f"could not enable NVIDIA, the game was not started: {detail}")
+                #? hand the dGPU back once this process (proton, the whole game) is gone; exec keeps the pid
+                with open("/proc/self/stat") as stat:
+                    started = stat.read().rsplit(") ", 1)[1].split()[19]
+                #? a plain systemd-run fails in the container ("user scope bus via local transport"), so start it from the host
+                released = run_on_host(
+                    ["${systemd-run}", "--user", "--collect", "--quiet", "--",
+                     "${dgpuRelease}", str(os.getpid()), started],
+                    timeout=10,
+                )
+                if released.returncode != 0:
+                    print(f"steam dispatcher: dGPU release not scheduled: {released.stderr.strip()}", file=sys.stderr)
 
             use_nvidia = nvidia_active and gpu_pref != "integrated"
             #? in Smart mode cardwire hides the dGPU from everything else; "0" also keeps it from adding the game to its own policy db

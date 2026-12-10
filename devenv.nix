@@ -1,4 +1,3 @@
-{ ... }:
 let
   script = entry: {
     enable = true;

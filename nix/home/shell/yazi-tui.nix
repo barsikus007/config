@@ -113,7 +113,7 @@ in
         ];
         "nix_copy_edit" = [
           {
-            run = "zsh -c 'nix_copy_edit %s'";
+            run = ''zsh -c 'nix_copy_edit "$1"' -- %s1'';
             desc = "Nix copy and edit";
             block = true;
             for = "unix";

@@ -38,6 +38,9 @@
       # "kdeglobals"."KFileDialog Settings"."Show Preview" = false;
       # "kdeglobals"."KFileDialog Settings"."Show Speedbar" = true;
       "kdeglobals"."KFileDialog Settings"."Show hidden files" = true;
+      #? to forbid ColorScheme to change by itself
+      #? stylix pins its dark scheme in the system kdeglobals; KColorSchemeManager apps then ignore darkman
+      "kdeglobals"."UiSettings"."ColorScheme" = "";
       # "kdeglobals"."KFileDialog Settings"."Sort by" = "Name";
       # "kdeglobals"."KFileDialog Settings"."Sort directories first" = true;
       # "kdeglobals"."KFileDialog Settings"."Sort hidden files last" = false;
@@ -46,8 +49,6 @@
 
       "dolphinrc"."General"."ShowFullPath" = true;
       "dolphinrc"."General"."BrowseThroughArchives" = true;
-      #? to forbid ColorScheme to change by itself
-      "dolphinrc"."UiSettings"."ColorScheme" = "";
       "dolphinrc"."DetailsMode"."PreviewSize" = 16;
 
       # "kiorc"."Confirmations"."ConfirmDelete" = true;

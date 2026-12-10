@@ -11,6 +11,7 @@
   ];
 
   home.packages = with pkgs; [
+    openspec
     mcp-nixos
   ];
   programs.mcp = {

@@ -46,9 +46,9 @@ let
     };
   };
   icon = fetchurl {
-    name = "${pname}.png";
-    url = "https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/62fddf0fde45a8baedcc7ee5_847541504914fd33810e70a0ea73177e%20(2)-1.png";
-    hash = "sha256-EYSLXxyKfylMYhHC8NDcg6iii/4e8IKajaz99HXF5aI=";
+    name = "${pname}.svg";
+    url = "https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/66e3d80db9971f10a9757c99_Symbol.svg";
+    hash = "sha256-KWKGqhEsRACvjpYZGriI+Bq9S9HV3HKUESpiLvQ1gbE=";
   };
   desktopItem = makeDesktopItem {
     name = pname;
@@ -76,6 +76,11 @@ buildFHSEnv {
       vulkan-loader
       libGL
       pipewire
+      gst_all_1.gstreamer
+      gst_all_1.gst-plugins-base
+      gst_all_1.gst-plugins-good
+      gst_all_1.gst-plugins-bad
+      gst_all_1.gst-libav
       libva
       nspr
       nss
@@ -121,9 +126,9 @@ buildFHSEnv {
   '';
 
   extraInstallCommands = ''
-    mkdir --parents "$out/share/icons/hicolor/32x32/apps"
+    mkdir --parents "$out/share/icons/hicolor/scalable/apps"
     ln --symbolic "${desktopItem}/share/applications" "$out/share/applications"
-    install --mode=444 "${icon}" "$out/share/icons/hicolor/32x32/apps/com.discord.libdiscord.png"
+    install --mode=444 "${icon}" "$out/share/icons/hicolor/scalable/apps/com.discord.libdiscord.svg"
   '';
 
   passthru = { inherit unwrapped; };
