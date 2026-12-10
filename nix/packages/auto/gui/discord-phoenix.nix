@@ -11,14 +11,14 @@
 }:
 let
   pname = "discord-phoenix";
-  version = "2.0.1";
+  version = "2.0.100825";
   unwrapped = stdenvNoCC.mkDerivation {
     pname = "${pname}-unwrapped";
     inherit version;
 
     src = fetchurl {
       url = "https://development.dl2.discordapp.net/distro/phoenix/development/linux/x64/${version}/full.distro";
-      hash = "sha256-HBLOjhvHxbapC8wt4s+F9R3gOUfHZTjxF+Q3zo+lI9c=";
+      hash = "sha256-DXwvix5nLvluDtKT46Urf/IEvJfuE2pXh/3+V73aVAI=";
     };
 
     nativeBuildInputs = [ brotli ];
@@ -44,6 +44,11 @@ let
       platforms = [ "x86_64-linux" ];
       sourceProvenance = [ lib.sourceTypes.binaryNativeCode ];
     };
+  };
+  icon = fetchurl {
+    name = "${pname}.png";
+    url = "https://cdn.prod.website-files.com/6257adef93867e50d84d30e2/62fddf0fde45a8baedcc7ee5_847541504914fd33810e70a0ea73177e%20(2)-1.png";
+    hash = "sha256-EYSLXxyKfylMYhHC8NDcg6iii/4e8IKajaz99HXF5aI=";
   };
   desktopItem = makeDesktopItem {
     name = pname;
@@ -116,9 +121,9 @@ buildFHSEnv {
   '';
 
   extraInstallCommands = ''
-    mkdir "$out/share"
+    mkdir --parents "$out/share/icons/hicolor/32x32/apps"
     ln --symbolic "${desktopItem}/share/applications" "$out/share/applications"
-    ln --symbolic "${unwrapped}/share/icons" "$out/share/icons"
+    install --mode=444 "${icon}" "$out/share/icons/hicolor/32x32/apps/com.discord.libdiscord.png"
   '';
 
   passthru = { inherit unwrapped; };

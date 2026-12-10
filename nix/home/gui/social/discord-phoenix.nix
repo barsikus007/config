@@ -34,6 +34,9 @@ let
     favorite-anything = true;
     clear-urls = true;
     no-telemetry = true;
+    bigger-stream-preview = true;
+    no-ads = true;
+    gif-paste = true;
   };
   externalPins = "${sunbird}/web/external.json";
   releases = lib.optionals (builtins.pathExists externalPins) (lib.importJSON externalPins);

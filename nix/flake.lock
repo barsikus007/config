@@ -132,6 +132,21 @@
         "type": "github"
       }
     },
+    "crane_2": {
+      "locked": {
+        "lastModified": 1796168165,
+        "narHash": "sha256-YWX0RjFUUEPLpV0YAtHc9YNWkcR8Y7RDJ97E5Dmo5gE=",
+        "owner": "ipetkov",
+        "repo": "crane",
+        "rev": "5b11710bb76ad7a97764dc630775a89d34d8c019",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ipetkov",
+        "repo": "crane",
+        "type": "github"
+      }
+    },
     "dewclaw": {
       "inputs": {
         "flake-parts": [
@@ -1143,17 +1158,18 @@
     },
     "sunbird": {
       "inputs": {
+        "crane": "crane_2",
         "fenix": "fenix",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1796616222,
-        "narHash": "sha256-b6ggIEEQ4yw9WC0NMZyxBc2W1AmCckNT7D7s95gdS9A=",
+        "lastModified": 1796861854,
+        "narHash": "sha256-oeF30tVlNOEZRnHAAPyoo5ZE9/y1ASfkl78aW8kZJ24=",
         "owner": "sunbird-tools",
         "repo": "sunbird",
-        "rev": "8b87c3dce6b7c57f7f504a31cbf58454f3fa4474",
+        "rev": "0223a64ab87930451346205ae57459848641120c",
         "type": "github"
       },
       "original": {
