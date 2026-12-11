@@ -11,9 +11,9 @@ in
   imports = [ inputs.nixcord.homeModules.default ];
 
   programs.nixcord = {
-    enable = false;
+    enable = true;
     discord = {
-      # enable = false;
+      enable = false;
       # branch = "canary";
       vencord.enable = true;
       commandLineArgs = [ "--enable-blink-features=MiddleClickAutoscroll" ];

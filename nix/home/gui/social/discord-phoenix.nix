@@ -2,18 +2,16 @@
   lib,
   pkgs,
   config,
-  inputs,
+  options,
   osConfig,
   ...
 }:
 let
-  inherit (inputs) sunbird;
-  inherit (pkgs.stdenv.hostPlatform) system;
   inherit (import ../../../lib { inherit pkgs; }) replaceDesktopItem;
   sunbirdDir = "discord-phoenix/sunbird-nix";
   sunbirdHome = "${config.xdg.dataHome}/${sunbirdDir}";
-  sunbirdLoader = pkgs.callPackage ../../../packages/sunbird.nix { inherit sunbird; };
-  phoenix = pkgs.flakePackages.discord-phoenix.override { inherit sunbirdLoader sunbirdHome; };
+  phoenix = config.programs.nixcord.finalPackage.phoenix;
+  desktopFile = "com.discord.libdiscord.desktop";
   openDiscordLink = pkgs.writeShellScript "discord-phoenix-open-link" ''
     url=$1
     exec ${lib.getExe phoenix} "discord://''${url#https://}"
@@ -38,61 +36,18 @@ let
     no-ads = true;
     gif-paste = true;
   };
-  externalPins = "${sunbird}/web/external.json";
-  releases = lib.optionals (builtins.pathExists externalPins) (lib.importJSON externalPins);
-  readRelease =
-    {
-      repo,
-      sha256,
-      tag,
-    }:
-    let
-      baseUrl = "https://github.com/${repo}/releases/download/${tag}/";
-      manifest = builtins.fetchurl {
-        url = "${baseUrl}external.json";
-        inherit sha256;
-      };
-    in
-    lib.filter (plugin: lib.hasPrefix baseUrl plugin.url && lib.hasSuffix ".wasm" plugin.url) (
-      lib.importJSON manifest
-    );
-  releasedPlugins = lib.listToAttrs (
-    map (
-      plugin:
-      lib.nameValuePair plugin.name (
-        pkgs.fetchurl {
-          inherit (plugin) url sha256;
-        }
-      )
-    ) (lib.concatMap readRelease releases)
-  );
-  # plugin-pack only accepts crates present in the pinned workspace
-  localPlugins = lib.filterAttrs (
-    name: _: !(releasedPlugins ? ${name}) && builtins.pathExists "${sunbird}/plugins/${name}/Cargo.toml"
-  ) plugins;
-  availablePlugins = localPlugins // builtins.intersectAttrs releasedPlugins plugins;
-  enabled = lib.attrNames (lib.filterAttrs (_: lib.id) availablePlugins);
-  disabled = lib.attrNames (lib.filterAttrs (_: enabled: !enabled) availablePlugins);
-  enabledLocal = lib.attrNames (lib.filterAttrs (_: lib.id) localPlugins);
-  # sunbird follows our nixpkgs, so its upstream vendoring hash does not apply
-  #? importCargoLock needs no hash to bump with every fenix update, at the cost of IFD on rust-src
-  rustSrc = sunbird.inputs.fenix.packages.${system}.latest.rust-src;
-  pluginBundles = sunbird.packages.${system}.plugins.overrideAttrs (_: {
-    cargoDeps = pkgs.symlinkJoin {
-      name = "cargo-vendor-dir";
-      paths = [
-        (pkgs.rustPlatform.importCargoLock { lockFile = "${sunbird}/plugins/Cargo.lock"; })
-        (pkgs.rustPlatform.importCargoLock {
-          lockFile = "${rustSrc}/lib/rustlib/src/rust/library/Cargo.lock";
-        })
-      ];
-    };
-    buildPhase = ''
-      runHook preBuild
-      "$PLUGIN_PACK" ${lib.escapeShellArgs (map (name: "plugins/${name}") enabledLocal)} --out web/plugins
-      runHook postBuild
-    '';
-  });
+  enabled = lib.attrNames (lib.filterAttrs (_: lib.id) plugins);
+  disabled = lib.attrNames (lib.filterAttrs (_: on: !on) plugins);
+  site = pkgs.fetchurl {
+    url = "https://github.com/sunbird-tools/sunbird/releases/download/v${config.programs.nixcord.discord.phoenix.sunbird.package.version}/site.tar.gz";
+    hash = "sha256-hMXleDyEt+MxCTBxgA4hxZxthSksbRlMliIX9bECMQI=";
+  };
+  pluginBundles = pkgs.runCommand "sunbird-plugins" { } ''
+    mkdir "$out"
+    tar --extract --gzip --file ${site} --directory "$out" ${
+      lib.escapeShellArgs (map (name: "plugins/${name}.wasm") enabled)
+    }
+  '';
   choices = pkgs.writeText "sunbird-settings.json" (
     builtins.toJSON {
       inherit enabled disabled;
@@ -132,12 +87,31 @@ let
   '';
 in
 {
-  home.packages = [ phoenix ];
+  programs.nixcord.discord.phoenix = {
+    enable = true;
+    package = options.programs.nixcord.discord.phoenix.package.default.override {
+      useFHSEnv = true;
+      buildFHSEnv =
+        attrs:
+        pkgs.buildFHSEnv (
+          final:
+          (attrs final)
+          // {
+            profile = "export PHOENIX_HOME=${lib.escapeShellArg sunbirdHome}";
+          }
+        );
+    };
+    sunbird = {
+      enable = true;
+      pluginsDir = "${sunbirdHome}/plugins";
+    };
+  };
+
   xdg.autostart.entries = [
-    (replaceDesktopItem phoenix "discord-phoenix.desktop" "discord-phoenix --start-minimized")
+    (replaceDesktopItem phoenix desktopFile "${lib.getExe phoenix} --start-minimized")
   ];
 
-  xdg.mimeApps.defaultApplications."x-scheme-handler/discord" = "discord-phoenix.desktop";
+  xdg.mimeApps.defaultApplications."x-scheme-handler/discord" = desktopFile;
   xdg.configFile."handlr/handlr.toml".text = /* toml */ ''
     [[handlers]]
     exec = "${openDiscordLink} %u"
@@ -148,7 +122,7 @@ in
     lib.genAttrs' enabled (
       name:
       lib.nameValuePair "${sunbirdDir}/plugins/${name}.wasm" {
-        source = releasedPlugins.${name} or "${pluginBundles}/plugins/${name}.wasm";
+        source = "${pluginBundles}/plugins/${name}.wasm";
       }
     )
     // lib.optionalAttrs themed {

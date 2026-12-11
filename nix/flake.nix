@@ -98,14 +98,10 @@
       inputs.flake-compat.follows = "flake-compat";
     };
     nixcord = {
-      url = "github:FlameFlag/nixcord";
+      url = "github:4evy/nixcord";
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.home-manager.follows = "home-manager";
       inputs.nixpkgs-packages.follows = "nixpkgs";
-    };
-    sunbird = {
-      url = "github:sunbird-tools/sunbird";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
     niri.url = "github:epireyn/niri-flake";
     hermes-agent = {

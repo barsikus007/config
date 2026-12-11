@@ -8,10 +8,7 @@
     "code"
     "com.ayugram.desktop"
 
-    # "discord"
-    "discord-phoenix"
-    # "vesktop"
-    # "dorion"
+    "com.discord.libdiscord"
 
     "md.obsidian.Obsidian"
     "bcompare"
