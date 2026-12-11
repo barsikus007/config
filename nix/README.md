@@ -65,6 +65,7 @@ direnv allow
       - Default compatibility tool: GE-Proton (Wrapped)
   - [NTFS library fix](https://github.com/ValveSoftware/Proton/wiki/Using-a-NTFS-disk-with-Linux-and-Windows#preventing-ntfs-read-errors)
   - `nvidia-offload gamemoderun mangohud %command%`
+  - `numactl --preferred=1 %command%`
 - Telegram > Settings
   - Notifications and Sound
     - Calls > Accept calls on this device

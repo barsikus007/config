@@ -38,6 +38,7 @@
     ./disk-config.nix
     ./impermanence.nix
     ./sops.nix
+    ./ram-flex-channel.nix
 
     ../../modules/systemd-boot.nix
     ../../modules/cachyos-kernel.nix
