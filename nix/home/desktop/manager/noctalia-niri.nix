@@ -615,7 +615,7 @@ in
           while true; do
             ${sleep} 300
             if [ "$(${busctl} --system get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery)" = "b true" ]; then
-              ${systemctl} suspend
+              ${systemctl} suspend-then-hibernate || ${systemctl} suspend
             fi
           done
         ''

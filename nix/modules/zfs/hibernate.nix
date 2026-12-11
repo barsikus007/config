@@ -10,6 +10,30 @@ let
   zfs = "${config.boot.zfs.package}/sbin/zfs";
 in
 {
+  systemd.sleep.settings.Sleep = {
+    #? ACPI S4 entry hangs after the image is written: screen off, fans on until the power button
+    HibernateMode = "shutdown"; # platform shutdown
+    #? suspend drains ~1.5%/h; on AC the countdown starts only after unplugging
+    HibernateDelaySec = "1h"; # battery 5%
+    HibernateOnACPower = false; # true
+  };
+  services.logind.settings.Login = {
+    #? docked (an enabled external output) still ignores the lid; niri-disabled outputs don't count
+    HandleLidSwitch = "suspend-then-hibernate"; # suspend
+    #? niri's XF86PowerOff bind locks and blanks the screens instead
+    HandlePowerKey = "ignore"; # poweroff
+  };
+  #? the kernel leaves the fixed-feature power button event disabled after a hibernation resume
+  environment.etc."systemd/system-sleep/enable-power-button".source =
+    pkgs.writeShellScript "enable-power-button" ''
+      [ "$1" = post ] && echo enable > /sys/firmware/acpi/interrupts/ff_pwr_btn
+      exit 0
+    '';
+
+  #? the default 2/5 of RAM makes the kernel squeeze memory into zram for tens of seconds
+  #? before the snapshot; the kernel clamps a larger value to what still fits
+  systemd.tmpfiles.rules = [ "w /sys/power/image_size - - - - 1000000000000" ];
+
   boot.zfs.unsafeAllowHibernation = true;
 
   #? ARC eviction can continue after the shrinker reports reclaimed pages
