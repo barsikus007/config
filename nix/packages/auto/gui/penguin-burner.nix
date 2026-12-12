@@ -1,8 +1,8 @@
 {
   lib,
+  fetchFromGitHub,
   cmake,
   coreutils,
-  fetchFromGitHub,
   glibc,
   makeWrapper,
   python3Packages,
@@ -34,13 +34,13 @@ let
   penguin-burnerd = rustPlatform.buildRustPackage {
     inherit version src;
     pname = "penguin-burnerd";
-    nativeBuildInputs = [ makeWrapper ];
-    cargoLock.lockFile = "${src}/burnerd/Cargo.lock";
-    doCheck = false;
     postPatch = ''
       substituteInPlace src/scan.rs \
         --replace-fail '"LD_LIBRARY_PATH",' ""
     '';
+    nativeBuildInputs = [ makeWrapper ];
+    cargoLock.lockFile = "${src}/burnerd/Cargo.lock";
+    doCheck = false;
     postInstall = ''
       wrapProgram $out/bin/penguin-burnerd \
         --prefix LD_LIBRARY_PATH : ${lib.makeLibraryPath [ vulkan-loader ]}:/run/opengl-driver/lib \
@@ -74,23 +74,13 @@ python3Packages.buildPythonApplication {
       --replace-fail 'ctypes.util.find_library("cuda") or "libcuda.so.1"' \
         'ctypes.util.find_library("cuda") or "/run/opengl-driver/lib/libcuda.so.1"'
   '';
+  nativeBuildInputs = [ makeWrapper ];
   env = {
     CMAKE_INCLUDE_PATH = "${vulkan-headers}/include";
     PENGUIN_BURNER_BUILD_DAEMON = "0";
     PENGUIN_BURNER_BUILD_NVAPI_SHIM = "0";
     dontUseCmakeConfigure = "1";
   };
-  nativeBuildInputs = [ makeWrapper ];
-  build-system =
-    (with python3Packages; [
-      setuptools
-      wheel
-    ])
-    ++ [
-      cmake
-      vulkan-headers
-    ];
-  dependencies = deps;
   postInstall = ''
     mkdir --parents "$out/${python.sitePackages}/runtime/daemon_bin"
     makeWrapper ${penguin-burnerd}/bin/penguin-burnerd \
@@ -102,6 +92,16 @@ python3Packages.buildPythonApplication {
       --set-default PENGUIN_BURNER_DAEMON_PROGRAM_FILE "$out/bin/.penguin-burner-cli-wrapped" \
       --set-default PENGUIN_BURNER_DAEMON_PYTHON "${python.interpreter}"
   '';
+  build-system =
+    (with python3Packages; [
+      setuptools
+      wheel
+    ])
+    ++ [
+      cmake
+      vulkan-headers
+    ];
+  dependencies = deps;
   makeWrapperArgs = [
     "--prefix"
     "LD_LIBRARY_PATH"

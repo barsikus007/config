@@ -1,7 +1,8 @@
 {
   lib,
-  coreutils,
+  stdenv,
   fetchFromGitHub,
+  coreutils,
   gawk,
   gnugrep,
   gnused,
@@ -11,7 +12,6 @@
   makeWrapper,
   nmap,
   sipcalc,
-  stdenv,
 }:
 
 stdenv.mkDerivation {

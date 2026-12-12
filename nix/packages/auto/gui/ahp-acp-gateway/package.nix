@@ -1,26 +1,23 @@
 {
   lib,
-  stdenvNoCC,
-  nodejs_24,
   importNpmLock,
   makeBinaryWrapper,
+  nodejs_24,
+  stdenvNoCC,
 }:
 let
   packageLock = lib.importJSON ./package-lock.json;
   nodeModules = importNpmLock.buildNodeModules {
     inherit packageLock;
-    package = packageLock.packages."";
-    nodejs = nodejs_24;
     derivationArgs.npmFlags = [ "--ignore-scripts" ];
+    nodejs = nodejs_24;
+    package = packageLock.packages."";
   };
 in
 stdenvNoCC.mkDerivation {
-  pname = "ahp-acp-gateway";
   inherit (packageLock.packages."node_modules/ahp-acp-gateway") version;
-
+  pname = "ahp-acp-gateway";
   nativeBuildInputs = [ makeBinaryWrapper ];
-  dontUnpack = true;
-
   installPhase = ''
     runHook preInstall
 
@@ -40,7 +37,7 @@ stdenvNoCC.mkDerivation {
 
     runHook postInstall
   '';
-
+  dontUnpack = true;
   meta = {
     description = "Agent Host Protocol gateway for ACP agents";
     homepage = "https://github.com/formulahendry/ahp-acp-gateway";

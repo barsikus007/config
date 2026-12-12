@@ -1,4 +1,4 @@
-{ kernel, stdenv }:
+{ stdenv, kernel }:
 stdenv.mkDerivation {
   inherit (kernel)
     src

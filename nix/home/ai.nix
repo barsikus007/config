@@ -98,7 +98,6 @@
         "Bash(gh search *)"
         "Bash(git status *)"
 
-
         "Bash(systemctl show *)"
         "Bash(systemctl status *)"
         "Bash(systemctl list-timers *)"

@@ -404,7 +404,9 @@ in
       description = "Free TURN Proxy client";
       c = cfg.client;
       binary = "free-turn-proxy-client";
-      credentials = lib.optional (cfg.client.vkCookiesFile != null) "vk-session:${cfg.client.vkCookiesFile}";
+      credentials = lib.optional (
+        cfg.client.vkCookiesFile != null
+      ) "vk-session:${cfg.client.vkCookiesFile}";
       preStart = lib.optionalString (cfg.client.vkCookiesFile != null) ''
         source="$CREDENTIALS_DIRECTORY/vk-session"
         session=${lib.escapeShellArg vkSessionFile}

@@ -1,8 +1,8 @@
 {
-  writeShellApplication,
   coreutils,
   ffmpeg-headless,
   libnotify,
+  writeShellApplication,
 }:
 #? usage: video-to-gif VIDEO; writes VIDEO's name with .gif next to it (to $TMPDIR if that dir is read-only) and prints the path
 writeShellApplication {

@@ -1,4 +1,9 @@
-{ config, lib, pkgs, ... }:
+{
+  lib,
+  pkgs,
+  config,
+  ...
+}:
 #! whisrs dictation, tried alongside hyprwhspr.nix; driven by niri keybind -> `whisrs toggle`
 #? https://github.com/y0sif/whisrs
 #? local parakeet: native backend is still a stub, no upstream issue tracks it - watch the file;
