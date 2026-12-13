@@ -32,6 +32,8 @@
         #! https://github.com/ValveSoftware/steam-for-linux/issues/3453
         let
           hasDgpuUnit = if config.systemd.services ? dgpu-hybrid then "True" else "False";
+          hasFastRam = if config.networking.hostName == "ROG14" then "True" else "False";
+          numactlBin = lib.getExe' pkgs.numactl "numactl";
           systemctl = lib.getExe' pkgs.systemd "systemctl";
           systemd-run = lib.getExe' pkgs.systemd "systemd-run";
           gamemoded = lib.getExe' pkgs.gamemode "gamemoded";
@@ -160,22 +162,24 @@
                 if not vulkan_nvidia:
                     abort("NVIDIA unavailable", "NVIDIA is enabled but unavailable in this game container. Restart Steam and launch the game again.")
 
+            cmd = [REAL_PROTON] + sys.argv[1:]
+            if not is_game_run:
+                os.execv(REAL_PROTON, cmd)
+
             # 2. GameMode
             #? no libgamemodeauto in the container, so register proton itself: it lives as long as the game
-            if is_game_run and cfg.getboolean("gamemode", fallback=False):
+            if cfg.getboolean("gamemode", fallback=False):
                 try:
                     run_on_host(["${gamemoded}", f"--request={os.getpid()}"], timeout=10)
                 except (OSError, subprocess.TimeoutExpired) as error:
                     print(f"steam dispatcher: gamemode unavailable: {error}", file=sys.stderr)
 
-            # 3. binary wrapper (e.g. gamescope) - only during actual game execution
-            wrapper = cfg.get("wrapper", "").strip()
+            if ${hasFastRam} and cfg.getboolean("fast_ram", fallback=False) and os.path.isdir("/sys/devices/system/node/node1"):
+                cmd = ["${numactlBin}", "--preferred=1"] + cmd
 
-            if wrapper and is_game_run:
-                cmd = shlex.split(wrapper) + [REAL_PROTON] + sys.argv[1:]
-                os.execvp(cmd[0], cmd)
-            else:
-                os.execvp(REAL_PROTON, [REAL_PROTON] + sys.argv[1:])
+            # 3. binary wrapper (e.g. gamescope) - only during actual game execution
+            cmd = shlex.split(cfg.get("wrapper", "")) + cmd
+            os.execvp(cmd[0], cmd)
           '';
         in
         proton-ge-bin.overrideAttrs (old: {
