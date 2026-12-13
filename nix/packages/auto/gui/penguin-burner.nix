@@ -13,13 +13,13 @@
 #? pkexec $(nix build ~/config/nix#penguin-burner --no-link --print-out-paths)/bin/penguin-burnerd
 #? $(nix build ~/config/nix#penguin-burner --no-link --print-out-paths)/bin/penguin-burner-cli --auto-uv-voltage-scan --auto-uv-mode efficiency --auto-uv-min-voltage-mv 625
 let
-  version = "0.8.5";
+  version = "0.8.6";
 
   src = fetchFromGitHub {
     owner = "jpietek";
     repo = "PenguinBurner";
     rev = "v${version}";
-    hash = "sha256-CBXD7Kajut+FQFb4yPdMwyq2oujmTwWBM7VNEwKLtzs=";
+    hash = "sha256-MvYycJRiiMRlAspLjYgJyR2qnNrFpf/u9hJLeqq/adY=";
   };
 
   inherit (python3Packages) python;

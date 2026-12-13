@@ -35,7 +35,7 @@ let
   };
 in
 {
-  inherit patchDesktopItem;
+  inherit igpuOnly patchDesktopItem;
   replaceDesktopItem =
     package: name: newExec:
     patchDesktopItem package name { Exec = newExec; };

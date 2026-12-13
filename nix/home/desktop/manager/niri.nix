@@ -160,7 +160,7 @@ in
           #? noctalia sets no LockedHint, its lock hooks keep suspend-after-lock running instead
           "XF86PowerOff" = lib.mkDefault {
             allow-when-locked = true;
-            action.spawn-sh = "systemctl --user -q is-active suspend-after-lock || { loginctl lock-session; niri msg action power-off-monitors; }";
+            action.spawn-sh = "systemctl --user --quiet is-active suspend-after-lock || { loginctl lock-session; niri msg action power-off-monitors; }";
           };
 
           "XF86AudioRaiseVolume" = lib.mkDefault {

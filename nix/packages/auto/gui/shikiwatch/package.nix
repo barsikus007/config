@@ -8,11 +8,11 @@
 }:
 let
   pname = "shikiwatch";
-  version = "0.16.0";
+  version = "0.17.0";
 
   src = fetchurl {
     url = "https://github.com/wheremyfiji/ShikiWatch/releases/download/v${version}/ShikiWatch-${version}-linux-x64.AppImage";
-    hash = "sha256-yQwpPKyZvni6M5LF1TNtTb6RcDcKBeDmlFyN+jImzRQ=";
+    hash = "sha256-VF/JG/+8nu3Wn5Q32lqcA+RLYysPrsrHkWbrB+uh0D4=";
   };
   appimageContents = appimageTools.extract {
     inherit pname version src;

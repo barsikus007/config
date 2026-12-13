@@ -233,6 +233,7 @@ deploy_remote() {
   (
     cd "$INFRA_FLAKE" || exit 1
     nix flake update public || exit 1
+    set -o pipefail
     deploy --skip-checks "$@" -- --max-jobs 16 --log-format internal-json 2>&1 | rom
   )
 }

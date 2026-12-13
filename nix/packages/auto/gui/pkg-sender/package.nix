@@ -24,14 +24,17 @@
 # print('hex (BE):', raw[::-1].hex())
 # print('base64:  ', base64.b64encode(raw[::-1]).decode())
 # "
+let
+  version = "1.2.9";
+in
 buildDotnetModule {
   pname = "pkg-sender";
-  version = "1.2.8-unstable-2026-09-27";
+  inherit version;
   src = fetchFromGitHub {
     owner = "Loopayeh";
     repo = "pkg-sender";
-    rev = "04b5b2183bad9d248053a378d56094537272c44b";
-    hash = "sha256-ytvj+JFtxCXCibFtz0j/lqP6uvrpRRLeXvbEHSDrCCU=";
+    tag = "v${version}";
+    hash = "sha256-xteQS6glAD8zNPd1yTkTpyOTMU63aTms8ZzTGYMx91c=";
   };
   postPatch = ''
     substituteInPlace LoopDPI.Core/Ps4Installer.cs \

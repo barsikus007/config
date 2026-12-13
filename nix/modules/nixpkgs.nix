@@ -35,6 +35,8 @@ let
     "antigravity-cli"
     "discord"
     "discord-phoenix"
+    "discord-phoenix-icons"
+    "discord-phoenix-payload"
     "discord-phoenix-unwrapped"
     "bcompare"
     "obsidian"
@@ -76,6 +78,30 @@ in
   nixpkgs.overlays = [
     autoFlakePackagesOverlay
     (_final: prev: {
+      #? https://github.com/gnif/LookingGlass/commits/master/
+      #? KVMFR_VERSION 34: https://github.com/gnif/LGProtocol/blob/62b52724b63b6e179b8fb7e0c7c03e9a8b4e1636/include/LGProtocol/KVMFR.h#L41
+      looking-glass-client = prev.looking-glass-client.overrideAttrs (
+        finalAttrs: previousAttrs: {
+          version = "B8-rc1";
+          src = previousAttrs.src.override {
+            rev = finalAttrs.version;
+            hash = "sha256-ropEJC9+Gg85DS9XRuTb2IRGNNmUcA09Sy/cN6DTvZE=";
+          };
+          patches = [ ];
+          buildInputs =
+            previousAttrs.buildInputs
+            ++ (with prev; [
+              fuse3
+              libunwind
+              elfutils
+              zstd
+              libxcb
+              usbredir
+              libdecor
+            ]);
+        }
+      );
+
       systemctl-tui = prev.systemctl-tui.overrideAttrs {
         #? colors patch
         #! https://github.com/rgwood/systemctl-tui/pull/136

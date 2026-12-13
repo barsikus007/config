@@ -2,14 +2,15 @@
   lib,
   pkgs,
   config,
+  inputs,
   options,
   osConfig,
   ...
 }:
 let
   inherit (import ../../../lib { inherit pkgs; }) replaceDesktopItem;
-  sunbirdDir = "discord-phoenix/sunbird-nix";
-  sunbirdHome = "${config.xdg.dataHome}/${sunbirdDir}";
+  sunbirdHome = config.programs.nixcord.discord.phoenix.sunbird.configDir;
+  sunbirdDir = lib.removePrefix "${config.xdg.dataHome}/" sunbirdHome;
   phoenix = config.programs.nixcord.finalPackage.phoenix;
   desktopFile = "com.discord.libdiscord.desktop";
   openDiscordLink = pkgs.writeShellScript "discord-phoenix-open-link" ''
@@ -21,52 +22,9 @@ let
   themed = config.stylix.enable or false;
   #? https://github.com/sunbird-tools/plugins
   #? https://github.com/sunbird-tools/sunbird/tree/main/plugins
-  plugins = {
-    #! Ctrl+Up to reply
-    fakenitro = vencord.fakeNitro.enable;
-    no-f1 = vencord.noF1.enable;
-    platform-indicators = vencord.platformIndicators.enable;
-    reverse-image-search = vencord.reverseImageSearch.enable;
-    silent-typing = vencord.silentTyping.enable;
-    desktop-themes = themed;
-    favorite-anything = true;
-    clear-urls = true;
-    no-telemetry = true;
-    bigger-stream-preview = true;
-    no-ads = true;
-    gif-paste = true;
-  };
-  enabled = lib.attrNames (lib.filterAttrs (_: lib.id) plugins);
-  disabled = lib.attrNames (lib.filterAttrs (_: on: !on) plugins);
-  site = pkgs.fetchurl {
-    url = "https://github.com/sunbird-tools/sunbird/releases/download/v${config.programs.nixcord.discord.phoenix.sunbird.package.version}/site.tar.gz";
-    hash = "sha256-hMXleDyEt+MxCTBxgA4hxZxthSksbRlMliIX9bECMQI=";
-  };
-  pluginBundles = pkgs.runCommand "sunbird-plugins" { } ''
-    mkdir "$out"
-    tar --extract --gzip --file ${site} --directory "$out" ${
-      lib.escapeShellArgs (map (name: "plugins/${name}.wasm") enabled)
-    }
-  '';
-  choices = pkgs.writeText "sunbird-settings.json" (
-    builtins.toJSON {
-      inherit enabled disabled;
-      settings = {
-        platform-indicators = {
-          memberList = true;
-          messageHeaders = true;
-          profileBadges = true;
-        };
-        silent-typing = {
-          enabled = true;
-          show_button = false;
-        };
-      }
-      // lib.optionalAttrs themed {
-        desktop-themes.theme = "file:stylix.theme.css";
-      };
-    }
-  );
+  choices = (import "${inputs.nixcord}/modules/lib/config/common.nix" {
+    inherit lib pkgs config options;
+  }).files.sunbirdSettings;
   colors = config.lib.stylix.colors.withHashtag;
   switchesTheme = osConfig.stylix-activationless.enable or false;
   theme = pkgs.writeText "stylix.theme.css" /* css */ ''
@@ -89,21 +47,33 @@ in
 {
   programs.nixcord.discord.phoenix = {
     enable = true;
-    package = options.programs.nixcord.discord.phoenix.package.default.override {
-      useFHSEnv = true;
-      buildFHSEnv =
-        attrs:
-        pkgs.buildFHSEnv (
-          final:
-          (attrs final)
-          // {
-            profile = "export PHOENIX_HOME=${lib.escapeShellArg sunbirdHome}";
-          }
-        );
-    };
     sunbird = {
       enable = true;
-      pluginsDir = "${sunbirdHome}/plugins";
+      config.plugins = {
+        #! no Ctrl+Up to reply
+        fakenitro.enable = vencord.fakeNitro.enable;
+        no-f1.enable = vencord.noF1.enable;
+        platform-indicators = {
+          enable = vencord.platformIndicators.enable;
+          memberList = true;
+          messageHeaders = true;
+          profileBadges = true;
+        };
+        reverse-image-search.enable = vencord.reverseImageSearch.enable;
+        silent-typing = {
+          enable = vencord.silentTyping.enable;
+          enabled = true;
+          show_button = false;
+        };
+        desktop-themes = { enable = themed; } // lib.optionalAttrs themed { theme = "file:stylix.theme.css"; };
+        favorite-anything.enable = true;
+        clear-urls.enable = true;
+        no-telemetry.enable = true;
+        bigger-stream-preview.enable = true;
+        no-ads.enable = true;
+        gif-paste.enable = true;
+      };
+      config.themes = lib.optionalAttrs (themed && !switchesTheme) { stylix = theme; };
     };
   };
 
@@ -118,19 +88,11 @@ in
     regexes = ['^https://(www\.)?discord\.com/.*']
   '';
 
-  xdg.dataFile =
-    lib.genAttrs' enabled (
-      name:
-      lib.nameValuePair "${sunbirdDir}/plugins/${name}.wasm" {
-        source = "${pluginBundles}/plugins/${name}.wasm";
-      }
-    )
-    // lib.optionalAttrs themed {
-      "${sunbirdDir}/stylix.css".source = theme;
-    };
+  xdg.dataFile."${sunbirdDir}/stylix.css" = lib.mkIf themed { source = theme; };
 
   # sunbird rewrites plugins.json
-  home.activation.sunbirdSettings = lib.hm.dag.entryAfter [ "writeBoundary" ] /* bash */ ''
+  # merge nixcord's settings instead of replacing fields managed by sunbird
+  home.activation.sunbird-settings = lib.mkForce (lib.hm.dag.entryAfter [ "linkGeneration" ] /* bash */ ''
     sunbird_merge_settings() (
       home=${lib.escapeShellArg sunbirdHome}
       export PATH=${
@@ -161,11 +123,7 @@ in
         printf '%s\n' "$merged" > "$tmp"
         mv --force --no-target-directory "$tmp" "$home/plugins.json"
       fi
-      ${lib.optionalString (themed && !switchesTheme) ''
-        run mkdir --parents "$home/themes"
-        run install --compare --mode=644 ${theme} "$home/themes/stylix.theme.css"
-      ''}
     )
     sunbird_merge_settings
-  '';
+  '');
 }

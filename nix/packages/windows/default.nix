@@ -3,6 +3,7 @@
   fetchurl,
   _7zz,
   callPackage,
+  looking-glass-client,
   runCommand,
   virtio-win,
   writeText,
@@ -29,19 +30,19 @@ let
   };
 
   openSshServerPackage = fetchurl {
-    url = "https://github.com/PowerShell/Win32-OpenSSH/releases/download/10.0.0.0p2-Preview/OpenSSH-Win64.zip";
-    hash = "sha256-I/UPNFjExdCxIhfGpd394BNyEKMPqHDpiymCf3tDq6U=";
+    url = "https://github.com/PowerShell/Win32-OpenSSH/releases/download/10.4.0.0p1-Preview/OpenSSH-Win64.zip";
+    hash = "sha256-tn/4vs0gNQIZDsQqx3h8JMLNMyXtdwBIX+ehyD0qeVc=";
   };
   authorizedKeys = fetchurl {
     url = "https://github.com/barsikus007.keys";
     hash = "sha256-Tnf/WxeYOikI9i5l4e0ABDk33I5z04BJFApJpUplNi0=";
   };
 
-  #? Looking Glass IDD driver pinned to host client commit
+  #? pin the Looking Glass IDD to the client release
   lookingGlassIdd = fetchurl {
     name = "looking-glass-idd.zip";
-    url = "https://looking-glass.io/artifact/B7-826-236efcb1/idd";
-    hash = "sha256-NNqm3bQDwfUD+yrOlDYBWYGP2heV/Fwr5c7B9DkdXVc=";
+    url = "https://looking-glass.io/artifact/${looking-glass-client.version}/idd";
+    hash = "sha256-Zd0sPYc7KjzXrfEdDg+DreGPeWhxGrv7haQI1RTdtQ8=";
   };
 
   #? Nvidia Game Ready Driver

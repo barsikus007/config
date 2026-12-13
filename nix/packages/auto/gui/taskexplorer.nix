@@ -14,13 +14,13 @@
 
 stdenv.mkDerivation (finalAttrs: {
   pname = "taskexplorer";
-  version = "2.0.0";
+  version = "2.1.1";
 
   src = fetchFromGitHub {
     owner = "DavidXanatos";
     repo = "TaskExplorer";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-9cO8Nx7hy1NhrhIyoTBoX6nMtszEnpf2FSuVfYdOpmA=";
+    hash = "sha256-oIdGgNFujNIhqAzvJxxjRsSv2YcBEat8L+MKM9ij0gE=";
   };
 
   nativeBuildInputs = [
@@ -38,6 +38,11 @@ stdenv.mkDerivation (finalAttrs: {
     elfutils
     libx11
   ];
+
+  postPatch = ''
+    substituteInPlace TaskExplorer/CMakeLists.txt \
+      --replace-fail 'set(TE_GUI_RPATH "$ORIGIN")' 'set(TE_GUI_RPATH "''${CMAKE_INSTALL_RPATH}")'
+  '';
 
   cmakeFlags = [
     "-DTE_BUNDLE_QT=OFF"

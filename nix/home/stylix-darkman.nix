@@ -18,7 +18,7 @@ let
   lightWallpaper = cfg.light.image;
   darkPlasma = cfg.scripts.darkPlasma or null;
   lightPlasma = cfg.scripts.lightPlasma or null;
-  sunbirdDir = "${config.xdg.dataHome}/discord-phoenix/sunbird-nix";
+  sunbirdDir = config.programs.nixcord.discord.phoenix.sunbird.configDir or "${config.xdg.dataHome}/discord-phoenix/sunbird";
   sunbirdTheme = lib.removePrefix "${config.home.homeDirectory}/" "${sunbirdDir}/stylix.css";
 
   stylixSwitch = pkgs.writeShellScriptBin "stylix-switch" ''

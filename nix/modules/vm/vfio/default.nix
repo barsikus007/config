@@ -130,7 +130,7 @@
     enable = true;
     devices = [
       {
-        # https://looking-glass.io/docs/B7/install_libvirt/#libvirt-determining-memory
+        # https://looking-glass.io/docs/B8-rc1/install_libvirt/#libvirt-determining-memory
         size = 64;
         # TODO: PR: https://github.com/j-brn/nixos-vfio/issues/85
         # resolution = {

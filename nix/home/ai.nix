@@ -4,6 +4,12 @@
   config,
   ...
 }:
+let
+  openspecSkills = pkgs.runCommandLocal "openspec-skills" { } ''
+    mkdir "$out"
+    ln --symbolic ${pkgs.openspec.src}/skills/*/ "$out/"
+  '';
+in
 {
   custom.persist.home.directories = [
     ".gemini"
@@ -34,6 +40,7 @@
       };
     mutableSettings = true;
     enableMcpIntegration = true;
+    skills = openspecSkills;
     hooks = {
       "notify.sh" =
         let
@@ -147,5 +154,8 @@
       };
     };
   };
-  programs.codex.enable = true;
+  programs.codex = {
+    enable = true;
+    skills = openspecSkills;
+  };
 }
