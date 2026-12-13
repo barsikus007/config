@@ -100,8 +100,6 @@ in
           "x-systemd.mount-timeout=5s"
           #! helps with fails on boot
           "x-systemd.requires=network-online.target"
-          #? soft unmount for share after timeout (disabled by default)
-          "x-systemd.idle-timeout=120"
           #? hide from dolphin devices list to avoid unprivileged mount error
           "x-gvfs-hide"
 

@@ -96,17 +96,25 @@
     };
 
   #? asusd USB handle to AniMe (ITE 193b) dies after resume; hid-generic reclaims iface 0
-  #? keyboard backlight also comes back on and needs asusd up
+  #? the N-KEY backlight ignores brightness changes after S3 until hid-asus reinitializes interface 1.2
   powerManagement.resumeCommands =
     let
       systemctl = lib.getExe' config.systemd.package "systemctl";
       asusctl = lib.getExe' pkgs.asusctl "asusctl";
     in
     /* shell */ ''
-      ${systemctl} restart asusd.service
-      for _ in 1 2 3 4 5; do
-        ${asusctl} leds set off && sleep 0.5
+      driver=/sys/bus/hid/drivers/asus
+      for device in /sys/bus/usb/devices/*:1.2/0003:0B05:1866.*; do
+        id="''${device##*/}"
+        [ -L "$driver/$id" ] || continue
+        {
+          printf '%s\n' "$id" > "$driver/unbind" &&
+            printf '%s\n' "$id" > "$driver/bind"
+        } || printf 'Failed to rebind ASUS keyboard HID interface: %s\n' "$id" >&2
+        break
       done
+      ${systemctl} restart asusd.service
+      ${asusctl} leds set off
     '';
 
   #? default is "mem standby freeze", so a failed suspend falls through to s2idle,
