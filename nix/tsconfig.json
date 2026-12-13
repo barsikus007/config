@@ -4,6 +4,9 @@
         "lib": [
             "ESNext",
         ],
+        "typeRoots": [
+            "../.devenv/node_modules/@types/",
+        ],
         //? supplies types for Bun, process, console, TextEncoder, Response without DOM
         "types": [
             "bun",

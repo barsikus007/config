@@ -1,3 +1,4 @@
+{ pkgs, ... }:
 let
   script = entry: {
     enable = true;
@@ -6,6 +7,13 @@ let
   };
 in
 {
+  enterShell = /* shell */ ''
+    if [[ ! -f "$DEVENV_DOTFILE/node_modules/@types/bun/index.d.ts" ]]; then
+      ${pkgs.nodejs}/bin/npm install --prefix "$DEVENV_DOTFILE/" --no-save --ignore-scripts --no-audit @types/bun@1.4
+    fi
+  '';
+
+  git-hooks.configPath = ".devenv/.pre-commit-config.yaml";
   git-hooks.hooks = {
     compile-shell-aliases-from-nix = script "./linux/hooks/compile-aliases.sh";
     compile-soft-envs-from-nix = script "./linux/hooks/compile-soft-envs.sh";

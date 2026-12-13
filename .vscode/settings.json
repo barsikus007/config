@@ -5,6 +5,12 @@
     "search.exclude": {
         "аrchive/": true,
     },
+    "direnv.watchForChanges": true,
+    "direnv.extraEnv": {
+        "VSCODE_DIRENV": "1",
+        //? force reload when VS Code inherits the shell's early return from .envrc
+        "DIRENV_WATCHES": ""
+    },
     // #region nix
     //? check https://github.com/nix-community/nixd/blob/main/nixd/docs/configuration.md for all nixd config
     "nix.serverSettings": {

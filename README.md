@@ -2,7 +2,10 @@
 
 one repo to rule them all!
 
-## [docs for other things](./docs/README.md)
+```shell
+# don't forget to
+direnv allow
+```
 
 ## [NixOS](./nix/README.md)
 
@@ -13,3 +16,5 @@ one repo to rule them all!
 ## [Windows](./windows/README.md)
 
 ## [browser](./browser/README.md)
+
+## [docs for other things](./docs/README.md)

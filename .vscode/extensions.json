@@ -1,5 +1,6 @@
 {
     "recommendations": [
+        "mkhl.direnv",
         "sumneko.lua",
         "editorconfig.editorconfig",
         "jnoortheen.nix-ide",
