@@ -58,7 +58,8 @@ let
   #endregion tuning
 
   #region spice
-  #? https://looking-glass.io/docs/B7/install_libvirt/#keyboard-mouse-display-audio
+  #? https://looking-glass.io/docs/B8-rc1/install_libvirt/#spice-server
+  #? the windows template supplies the USB redirection channels for Looking Glass audio
   spiceTweaks = {
     graphics = [
       {
@@ -82,7 +83,7 @@ let
       }
     ];
     memballoon = [ { model = "none"; } ];
-    #? https://looking-glass.io/docs/B7/install_libvirt/#clipboard-synchronization
+    #? https://looking-glass.io/docs/B8-rc1/faq/#do-i-need-spice
     # TODO: possibly, added by default
     channel = [
       {
@@ -104,7 +105,7 @@ let
 
   #region ivshmem
   #? 64M is enough for 2560x1440
-  #? https://looking-glass.io/docs/B7/install_libvirt/#libvirt-determining-memory
+  #? https://looking-glass.io/docs/B8-rc1/install_libvirt/#libvirt-determining-memory
   kvmfrDevice = "/dev/kvmfr0";
   kvmfrSize = 64 * 1024 * 1024;
   lookingGlass = {

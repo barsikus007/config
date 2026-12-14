@@ -20,8 +20,7 @@ import ./11_powertoys.nix { inherit pkgs; }
   oxfmt
   oxlint
   nodejs
-  # TODO: unstable: https://github.com/NixOS/nixpkgs/issues/594855
-  # hadolint # Dockerfile
+  hadolint # Dockerfile
   qrencode
   shellcheck
   ffmpeg-full

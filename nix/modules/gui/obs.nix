@@ -25,7 +25,17 @@
       obs-vaapi # optional AMD hardware acceleration
       obs-gstreamer
       obs-vkcapture
-      looking-glass-obs
+      (looking-glass-obs.overrideAttrs (previousAttrs: {
+        postUnpack = ''
+          printf '%s\n' '${previousAttrs.version}' > source/VERSION
+        '';
+        cmakeFlags = [ "-DOPTIMIZE_FOR_NATIVE=OFF" ];
+        nativeBuildInputs = previousAttrs.nativeBuildInputs ++ [ pkgs.pkg-config ];
+        buildInputs = previousAttrs.buildInputs ++ [
+          pkgs.libunwind
+          pkgs.elfutils
+        ];
+      }))
     ];
   };
 }
