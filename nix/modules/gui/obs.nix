@@ -27,6 +27,7 @@
       obs-vkcapture
       (looking-glass-obs.overrideAttrs (previousAttrs: {
         postUnpack = ''
+          chmod u+w source/
           printf '%s\n' '${previousAttrs.version}' > source/VERSION
         '';
         cmakeFlags = [ "-DOPTIMIZE_FOR_NATIVE=OFF" ];

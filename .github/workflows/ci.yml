@@ -58,6 +58,7 @@ jobs:
           drv=$(nix path-info --derivation "$TOPLEVEL")
           out=$(nix-store --query --outputs "$drv")
           echo "toplevel: $out"
+          echo "drv=$drv" >> "$GITHUB_OUTPUT"
           echo "out=$out" >> "$GITHUB_OUTPUT"
           #? the toplevel never reaches cachix (see scripts/cachix-push.sh), so a marker named after it stands for "built and pushed"
           printf '%s' "$out" > "$RUNNER_TEMP/marker"
@@ -85,13 +86,14 @@ jobs:
           authToken: ${{ secrets.CACHIX_AUTH_TOKEN }}
           skipAddingSubstituter: true # prevent running `cachix use`, which rewrites nix.conf to limited set of 2 caches
           skipPush: true # the last step pushes a filtered set
-      - if: steps.probe.outputs.build == 'true'
+      - id: build
+        if: steps.probe.outputs.build == 'true'
         working-directory: nix
         #? keep-going: report every broken package in one run
         run: nix build --no-link --keep-going "$TOPLEVEL"
       - name: push to cachix without paths from third-party caches
-        if: steps.probe.outputs.build == 'true'
+        if: ${{ !cancelled() && (steps.build.outcome == 'success' || steps.build.outcome == 'failure') }}
         working-directory: nix
         env:
-          OUT: ${{ steps.probe.outputs.out }}
-        run: ./scripts/cachix-push.sh "$OUT" "$HOST"
+          TARGET: ${{ steps.build.outcome == 'success' && steps.probe.outputs.out || steps.probe.outputs.drv }}
+        run: ./scripts/cachix-push.sh "$TARGET" "$HOST"
