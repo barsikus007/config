@@ -5,6 +5,11 @@ Start-Process PowerShell.exe -Verb RunAs -Wait -ArgumentList '-NoProfile', '-Com
     reg.exe add \"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock\" /v AllowDevelopmentWithoutDevLicense /t REG_DWORD /d 1 /f
 '
 
+#? avoid ms-gamingoverlay prompts on LTSC without Xbox Game Bar
+[Microsoft.Win32.Registry]::SetValue('HKEY_CURRENT_USER\Software\Microsoft\GameBar', 'UseNexusForGameBarEnabled', 0)
+[Microsoft.Win32.Registry]::SetValue('HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\GameDVR', 'AppCaptureEnabled', 0)
+[Microsoft.Win32.Registry]::SetValue('HKEY_CURRENT_USER\System\GameConfigStore', 'GameDVR_Enabled', 0)
+
 $scriptDir = $PSScriptRoot
 if (-not $scriptDir) {
     foreach ($letter in 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.ToCharArray()) {

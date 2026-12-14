@@ -85,6 +85,8 @@
       # nixos-icons.enable = false;
       #? bottles -> gtksourceview5 chain causes cache misses
       # gtksourceview.enable = false;
+      #? I use kmscon btw
+      console.enable = false;
     };
   };
 }

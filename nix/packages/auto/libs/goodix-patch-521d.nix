@@ -29,18 +29,22 @@ stdenvNoCC.mkDerivation {
     fetchSubmodules = true;
   };
   installPhase = ''
+    runHook preInstall
     mkdir --parents "$out/bin"
     cp --recursive ./* "$out/"
     cat > "$out/bin/run_521d" << EOF
     #!/bin/sh
     cd "$out/"
-    export PATH="$PATH:${openssl}/bin"
+    export PATH="\$PATH:${openssl}/bin"
     ${lib.getExe python3Env} "run_521d.py"
     EOF
     chmod +x "$out/bin/run_521d"
+    runHook postInstall
   '';
   patchPhase = ''
+    runHook prePatch
     #? comment "if len(otp) < 64:" check
     sed --in-place '133,134s/^/#/' driver_52xd.py
+    runHook postPatch
   '';
 }

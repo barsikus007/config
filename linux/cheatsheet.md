@@ -176,6 +176,13 @@ in console to `sendkey ctrl-alt-f2`
 add `-monitor stdio` to open QEMU console in terminal, where script is launching
 add `-serial stdio` to open serial console in terminal, where script is launching
 
+## bun
+
+```shell
+# cleanup
+bun pm cache prune --max-age 7
+```
+
 ## other commands
 
 ### [drop ram caches](https://linuxconfig.org/clear-cache-on-linux)

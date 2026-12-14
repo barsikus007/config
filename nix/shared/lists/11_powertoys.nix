@@ -3,7 +3,7 @@
 with pkgs;
 [
   # systemd-inhibit cat # ? Awake
-  hyprpicker # --autocopy --notify # ? Color Picker
+  # `noctalia msg color-pick`/`hyprpicker --autocopy --notify` # ? Color Picker
   # ? File Locksmith
   lsof
   psmisc # (fuser)

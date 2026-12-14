@@ -34,7 +34,7 @@
     }
     {
       name = "Open Color Picker";
-      command = "hyprpicker --autocopy --notify";
+      command = "noctalia msg color-pick";
       keys = "Mod+Shift+C";
     }
   ];

@@ -7,6 +7,8 @@
 let
   rm = lib.getExe' pkgs.coreutils "rm";
   install = lib.getExe' pkgs.coreutils "install";
+  systemctl = lib.getExe' config.systemd.package "systemctl";
+  busctl = lib.getExe' config.systemd.package "busctl";
 in
 {
   services.lact =
@@ -41,6 +43,26 @@ in
       #? also hides /dev/nvidiactl and nvidia_icd.json: otherwise every Vulkan app on the iGPU opens nvidiactl and pins the nvidia module
       experimental_nvidia_block = true;
     };
+  };
+
+  #? cardwire cannot revoke nvidia fds opened in hybrid mode
+  systemd.user.services.xdg-desktop-portal-gnome = {
+    overrideStrategy = "asDropin";
+    environment = (import ../../../lib { inherit pkgs; }).igpuOnly;
+    serviceConfig.Restart = "on-failure";
+    #? the frontend can keep reporting zero sources after the backend comes back
+    postStart = ''
+      "${systemctl}" --user is-active --quiet xdg-desktop-portal.service || exit 0
+      sources() {
+        ${busctl} --user --auto-start=no --timeout=2s get-property \
+          "$1" /org/freedesktop/portal/desktop "$2" AvailableSourceTypes
+      }
+      backend=$(sources org.freedesktop.impl.portal.desktop.gnome org.freedesktop.impl.portal.ScreenCast) || exit 0
+      [ "$backend" != 'u 0' ] || exit 0
+      frontend=$(sources org.freedesktop.portal.Desktop org.freedesktop.portal.ScreenCast) || exit 0
+      [ "$frontend" = 'u 0' ] || exit 0
+      "${systemctl}" --user --no-block try-restart xdg-desktop-portal.service || true
+    '';
   };
 
   #? the stock nvidia-offload plus CARDWIRE_ALLOW, otherwise cardwire (Smart) hides the dGPU from what it launches

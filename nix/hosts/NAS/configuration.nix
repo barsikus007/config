@@ -46,6 +46,11 @@
     "docker*"
   ];
 
+  #? r8169 defaults to Wake-on: d; networking.interfaces.<name>.wakeOnLan conflicts with boot.initrd.network
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="net", DRIVERS=="r8169", RUN+="${lib.getExe pkgs.ethtool} --change $name wol g"
+  '';
+
   hardware.bluetooth.enable = true;
 
   #? https://wiki.nixos.org/wiki/AMD_GPU

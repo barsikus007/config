@@ -49,6 +49,10 @@
         }
       ];
     };
+    # TODO: unstable: time-travel: remount can break ZFS snapshot automount on Linux 7.3
+    #? https://github.com/openzfs/zfs/issues/20154
+    #? fix: https://github.com/openzfs/zfs/pull/20210
+    #! sudo mount.zfs -s -o remount zroot/persistent /persistent/
     plugins = { inherit (pkgs.yaziPlugins) smart-enter rich-preview time-travel; };
     #? https://github.com/sxyazi/yazi/tree/shipped/yazi-config/preset
     keymap = {

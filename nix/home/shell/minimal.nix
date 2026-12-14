@@ -69,8 +69,11 @@ in
     envExtra = ''
       #! XDG_CONFIG_HOME is unset this early in .zshenv
       for file in "''${XDG_CONFIG_HOME:-$HOME/.config}"/shell/*.sh; do
-        [[ "$file" == */script-aliases.sh ]] && continue
-        source "$file"
+        case "$file" in
+          (*/script-aliases.sh) continue ;;
+          (*/nix-utils.sh) emulate zsh -o ERR_RETURN -o NO_UNSET -o PIPE_FAIL -c 'source "$file"' ;;
+          (*) source "$file" ;;
+        esac
       done
       source "${scriptAliases}/script-aliases.sh"
       #? generated zsh completions for scripts/*.ts, compinit picks them up in .zshrc

@@ -41,6 +41,8 @@
           mangohud.fonts.enable = false;
           # TODO: unstable: https://github.com/nix-community/stylix/pull/2528
           nvf.enable = false;
+          # TODO: unstable: https://github.com/nix-community/stylix/issues/2582
+          river.enable = false;
 
           firefox.profileNames = [ "default" ];
           firefox.fonts.enable = false;

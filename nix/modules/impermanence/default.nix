@@ -51,6 +51,11 @@ in
 
             "/var/lib/nixos" # ? https://nixos.org/manual/nixos/unstable/#sec-state-users
             "/var/lib/systemd" # ? https://nixos.org/manual/nixos/unstable/#sec-var-systemd
+            {
+              #? systemd stores StateDirectory here for DynamicUser services; 0700 prevents access through recycled UIDs
+              directory = "/var/lib/private";
+              mode = "0700";
+            }
 
             "/var/log" # ? https://nixos.org/manual/nixos/unstable/#sec-var-journal
           ]

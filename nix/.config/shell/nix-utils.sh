@@ -8,11 +8,11 @@ nix_truncate() {
   (
     # nix_store_regex='\(\/nix\/store\/[a-z0-9]\{32\}-\([^[:space:]]*\)\)'
     nix_store_regex='\(\/nix\/store\/[a-z0-9]\{32\}-\([^\/]*\)\)'
-    underline=$(tput smul)
-    reset=$(tput sgr0)
+    underline=$(tput smul 2>/dev/null) || underline=''
+    reset=$(tput sgr0 2>/dev/null) || reset=''
     osc8_start=$'\e]8;;file://'
     osc8_mid=$'\e\\\\'
-    osc8_end=$'\e]8;;\e\\'
+    osc8_end=$'\e]8;;\e\\\\'
     # sed "s|${nix_store_regex}|${underline}\2${reset}|g"
     sed "s|${nix_store_regex}|${underline}${osc8_start}\1${osc8_mid}\2${osc8_end}${reset}|g"
   )
@@ -33,21 +33,25 @@ nix_pkgs_only() {
   #? the plan goes to stderr; anchoring on .drv keeps the build section, since fetched entries are out paths
   #? one package yields several drv (fhsenv/bwrap/init wrappers, same name under a different hash), so collapse by name
   local opts=()
-  [[ $1 == -f ]] && { opts=(--option eval-cache false); shift; }
+  [[ ${1:-} == -f ]] && { opts=(--option eval-cache false); shift; }
   /run/current-system/sw/bin/nix build --dry-run "${opts[@]}" "$@" 2>&1 \
-    | rg --only-matching --replace '$1' '/nix/store/[a-z0-9]+-(\S+)\.drv' \
-    | rg -- '-[0-9]' \
-    | rg --invert-match '\.(conf|json|png|css|xml|ini|sh|rules|pl|service|timer|pf2|theme|tar\.gz|tar\.xz|tar\.bz2|tar\.zst|zip)$' \
-    | rg --invert-match -- '-env$|initrd-linux|dbus-[0-9]|nixos-system-' \
-    | rg --invert-match -- '-(bwrap|init|extracted|vendor|fhsenv-rootfs|fhsenv-profile|modules-shrunk)$' \
-    | sort --unique
+    | awk '
+        BEGIN { RS = "[[:space:]]+" }
+        !match($0, /\/nix\/store\/[a-z0-9]+-([^[:space:]]+)\.drv/, drv) { next }
+        { $0 = drv[1] }
+        !/-[0-9]/ { next }
+        /\.(conf|json|png|css|xml|ini|sh|rules|pl|service|timer|pf2|theme|tar\.gz|tar\.xz|tar\.bz2|tar\.zst|zip)$/ { next }
+        /-env$|initrd-linux|dbus-[0-9]|nixos-system-/ { next }
+        /-(bwrap|init|extracted|vendor|fhsenv-rootfs|fhsenv-profile|modules-shrunk)$/ { next }
+        { print }
+      ' | sort --unique
 }
 
 nix_pkgs_only_host() {
   #? same, targeting the current host toplevel (or pass a hostname: nix_pkgs_only_host KBH)
   #? -f forwards the fresh-eval flag: nix_pkgs_only_host -f [hostname]
   local fresh=()
-  [[ $1 == -f ]] && { fresh=(-f); shift; }
+  [[ ${1:-} == -f ]] && { fresh=(-f); shift; }
   nix_pkgs_only "${fresh[@]}" "${NH_FLAKE:-.}#nixosConfigurations.${1:-$HOST}.config.system.build.toplevel"
 }
 
@@ -59,7 +63,12 @@ nix_copy_edit() {
 }
 
 nix_find_libs() {
-  ldd "$1" | grep 'not found' | awk '{print $1}' | sort --unique | xargs --replace={} sh -c 'echo "Lib: {}"; nix-locate "{}"; echo'
+  local lib
+  ldd "$1" | awk '/not found/ {print $1}' | sort --unique | while read -r lib; do
+    printf 'Lib: %s\n' "$lib"
+    nix-locate "$lib" || return
+    printf '\n'
+  done
 }
 
 nix_build_time_fmt() {
@@ -233,7 +242,6 @@ deploy_remote() {
   (
     cd "$INFRA_FLAKE" || exit 1
     nix flake update public || exit 1
-    set -o pipefail
     deploy --skip-checks "$@" -- --max-jobs 16 --log-format internal-json 2>&1 | rom
   )
 }
@@ -243,9 +251,10 @@ unlock_remote() {
 }
 
 nix_home_manager_build_and_activate() {
-  local NIX_EVAL="$NH_FLAKE#nixosConfigurations.$HOST.config.home-manager.users.$USER.home.activationPackage"
+  local NIX_EVAL="${NH_FLAKE:-$HOME/config/nix}#nixosConfigurations.$HOST.config.home-manager.users.$USER.home.activationPackage"
+  local OUT
   echo "building $NIX_EVAL..."
-  OUT=$(nix build --option substitute false --no-link --print-out-paths "$NIX_EVAL")
+  OUT=$(nix build --option substitute false --no-link --print-out-paths "$NIX_EVAL") || return
   echo "built $OUT"
   #? mirror _nn: pick specialisation from darkman theme
   local ACTIVATE="$OUT/activate"
@@ -261,88 +270,67 @@ nix_home_manager_build_and_activate() {
 }
 
 nix_build_and_link() {
-  NIX_REPL=$1
+  local NIX_REPL=$1
 
-  NIX_FILE=$2
-  NIX_EVAL=$3
-  CONFIG_LOCATION=$4
-  CALLBACK=$5
+  local NIX_FILE=$2
+  local NIX_EVAL=$3
+  local CONFIG_LOCATION=$4
+  local CALLBACK=${5:-}
 
   nix-instantiate --parse "$NIX_FILE" >/dev/null || return
   echo "$NIX_FILE syntax correct"
   echo "eval $NIX_EVAL and build..."
-  nix build --file "$NIX_REPL" "$NIX_EVAL" --out-link "$CONFIG_LOCATION" --option substitute false
+  nix build --file "$NIX_REPL" "$NIX_EVAL" --out-link "$CONFIG_LOCATION" --option substitute false || return
+  [[ -n $CALLBACK ]] || return 0
   echo "Done, exec callback..."
   bash -c "$CALLBACK"
 }
 
 nix_home_manager_build_and_link() {
   # TODO: use dix to determine is config changed/changed paths and link
-  NIX_REPL=$1
-
-  NIX_FILE=$2
-  CALLBACK=$3
+  local NIX_REPL=$1
+  local NIX_FILE=$2
+  local CALLBACK=$3
+  local NIX_EVAL=home.home.activationPackage OUT
 
   nix-instantiate --parse "$NIX_FILE" >/dev/null || return
   echo "$NIX_FILE syntax correct"
   echo "eval $NIX_EVAL and build..."
-  OUT=$(nix build --file "$NIX_REPL" "home.home.activationPackage" --option substitute false --print-out-paths)
+  OUT=$(nix build --file "$NIX_REPL" "$NIX_EVAL" --option substitute false --print-out-paths) || return
   echo "built $OUT"
-  sh "$OUT"/bin/home-manager-generation
+  sh "$OUT"/bin/home-manager-generation || return
   echo "Done, exec callback..."
   bash -c "$CALLBACK"
 }
 
 nix_hot_reload() {
-  NIX_REPL=$1
-
-  NIX_FILE=$2
-  NIX_EVAL=$3
-  CONFIG_LOCATION=$4
-  CALLBACK=$5
-
+  local NIX_FILE=$2
   echo "watching with inotifywait: $NIX_FILE"
 
   while inotifywait --quiet --event close_write,move,create,delete "$(dirname "$NIX_FILE")" >/dev/null 2>&1; do
     # простой дебаунс
     # если WATCH_PATH файл, то убедимся что он тронут
-    if [[ -f "$NIX_FILE" || -d "$WATCH_PATH" ]]; then
-      if ! nix_build_and_link $NIX_REPL $NIX_FILE $NIX_EVAL $CONFIG_LOCATION $CALLBACK; then
-        echo "build failed; waiting for next change..."
-      fi
+    [[ -e $NIX_FILE ]] || continue
+    if ! nix_build_and_link "$@"; then
+      echo "build failed; waiting for next change..."
     fi
   done
 }
 
 nix_home_manager_reload() {
-  NIX_REPL=/home/ogurez/config/nix/repl.nix
-
-  NIX_FILE="/home/ogurez/config/nix/home"
-  CALLBACK="systemctl --user restart noctalia"
-
-  nix_home_manager_build_and_link $NIX_REPL $NIX_FILE $CALLBACK
+  nix_home_manager_build_and_link "$HOME/config/nix/repl.nix" "$HOME/config/nix/home" \
+    'systemctl --user restart noctalia'
 }
 
 nix_hot_reload_noctalia() {
-  NIX_REPL=/home/ogurez/config/nix/repl.nix
-
-  NIX_FILE="/home/ogurez/config/nix/home/desktop/manager/noctalia-niri.nix"
-  NIX_EVAL='home.xdg.configFile."noctalia/settings.json"'
-  CONFIG_LOCATION=/home/ogurez/.config/noctalia/settings.json
-  CALLBACK="systemctl --user restart noctalia"
-
-  nix_hot_reload $NIX_REPL $NIX_FILE $NIX_EVAL $CONFIG_LOCATION $CALLBACK
+  nix_hot_reload "$HOME/config/nix/repl.nix" "$HOME/config/nix/home/desktop/manager/noctalia-niri.nix" \
+    'home.xdg.configFile."noctalia/settings.json"' "$HOME/.config/noctalia/settings.json" \
+    'systemctl --user restart noctalia'
 }
 
 nix_hot_reload_niri() {
-  NIX_REPL=/home/ogurez/config/nix/repl.nix
-
-  NIX_FILE="/home/ogurez/config/nix/home/desktop/manager/niri.nix"
-  NIX_EVAL='home.xdg.configFile."niri/config.kdl"'
-  CONFIG_LOCATION=/home/ogurez/.config/niri/config.kdl
-  CALLBACK=""
-
-  nix_hot_reload $NIX_REPL $NIX_FILE $NIX_EVAL $CONFIG_LOCATION $CALLBACK
+  nix_hot_reload "$HOME/config/nix/repl.nix" "$HOME/config/nix/home/desktop/manager/niri.nix" \
+    'home.xdg.configFile."niri/config.kdl"' "$HOME/.config/niri/config.kdl"
 }
 
 nix_open_package() {
@@ -356,12 +344,16 @@ nix_ssh_mount() {
   local rpath=${2:-/}
   local host=${target##*@}
   local mnt="/tmp/sshfs-$host"
-  mkdir --parents "$mnt"
-  sshfs -o auto_unmount,compression=yes,kernel_cache "$target:$rpath" "$mnt" && (
-    cd "$mnt" && $SHELL
-  )
-  fusermount3 -u "$mnt" 2>/dev/null || true
+  local rc=0
+  mkdir --parents "$mnt" || return
+  if sshfs -o auto_unmount,compression=yes,kernel_cache "$target:$rpath" "$mnt"; then
+    (cd "$mnt" && "$SHELL") || rc=$?
+    fusermount3 -u "$mnt" 2>/dev/null || true
+  else
+    rc=$?
+  fi
   rmdir "$mnt" 2>/dev/null || true
+  return "$rc"
 }
 
 nix_ssh_env() {

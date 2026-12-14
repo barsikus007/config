@@ -24,6 +24,7 @@
 
   uci.retain = [
     "luci"
+    "luci-wol"
     "rpcd"
     "ucitrack"
     "qemu_ga"

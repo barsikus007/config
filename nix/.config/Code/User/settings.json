@@ -327,6 +327,9 @@
         "editor.defaultFormatter": "redhat.vscode-yaml"
     },
     "shellformat.useEditorConfig": true,
+    //! ll "$HOME"/.vscode/extensions/foxundermoon.shell-format-*/bin
+    //? >=3.15.0
+    "shellformat.path": "/run/current-system/sw/bin/shfmt",
     "[ignore][properties][jvmoptions][hosts][bat][dockerfile][shellscript]": {
         "editor.formatOnSave": true,
         "editor.defaultFormatter": "foxundermoon.shell-format"
@@ -386,7 +389,9 @@
     // #endregion todo
     // #region sexperimental
     "debugpy.showPythonInlineValues": true,
-    // "workbench.experimental.modernUI": true, //! they broke selected tab coloring
+    "editor.textMateWebAssembly": true,
+    "chat.agentHost.openOnWebAndMobile.enabled": true,
+    "editor.experimentalGpuAcceleration": "on",
     // #endregion sexperimental
     // #region auto
     "diffEditor.ignoreTrimWhitespace": false, //! (true is default)
@@ -432,14 +437,6 @@
     "diffEditor.renderSideBySide": true,
     "diffEditor.maxComputationTime": 10000,
     "diffEditor.hideUnchangedRegions.enabled": true,
-    "yaml.disableSchemaDetection": [
-        "**/.github/workflows/*.yml",
-        "**/.github/workflows/*.yaml",
-        "**/.gitea/workflows/*.yml",
-        "**/.gitea/workflows/*.yaml",
-        "**/.forgejo/workflows/*.yml",
-        "**/.forgejo/workflows/*.yaml",
-    ],
     "security.workspace.trust.enabled": false,
     // #endregion auto
 }

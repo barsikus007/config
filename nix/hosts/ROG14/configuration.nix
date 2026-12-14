@@ -41,6 +41,7 @@
     ./ram-flex-channel.nix
 
     ../../modules/systemd-boot.nix
+    ../../modules/zfs/compatible-kernel.nix
     ../../modules/zfs
     ../../modules/zfs/backup-source.nix
     ../../modules/zfs/hibernate.nix

@@ -64,8 +64,9 @@ in
         wine-setup-wayland
         wine-setup-theme
 
-        #? for some old classic windows programs
-        ${lib.getExe winetricksWrapper} vb6run
+        #? vb6run: at least for some old classic windows programs
+        #? dotnetdesktop6: at least for pvz fusion
+        ${lib.getExe winetricksWrapper} vb6run dotnetdesktop6
       '';
     })
     (pkgs.writeShellApplication {

@@ -74,7 +74,7 @@ jobs:
         run: |
           settings=$(nix eval --json ".#nixosConfigurations.$HOST.config.nix.settings")
           {
-            printf 'extra-substituters = %s\n' "$(printf '%s' "$settings" | jq --raw-output '(.substituters + .["extra-substituters"]) | join(" ")')"
+            printf 'extra-substituters = %s\n' "$(printf '%s' "$settings" | jq --raw-output '.["extra-substituters"] | join(" ")')"
             printf 'extra-trusted-public-keys = %s\n' "$(printf '%s' "$settings" | jq --raw-output '(.["trusted-public-keys"] + .["extra-trusted-public-keys"]) | join(" ")')"
             echo 'fsync-metadata = false'
           } | sudo tee --append /etc/nix/nix.conf

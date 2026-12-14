@@ -2,14 +2,8 @@
   custom.firefox = {
     closeWelcomeTabs = true;
     userscripts = [
-      #? youtube
-      "https://greasyfork.org/en/scripts/390352-youtube-stay-active-and-play-forever"
-      "https://greasyfork.org/en/scripts/439993-youtube-shorts-redirect"
-      # TODO: replace?
-      "https://github.com/Xenorio/YTShareAntiTrack/raw/main/YTShareAntiTrack.user.js"
-
-      # "https://greasyfork.org/en/scripts/518509-vk-ads-fixes"
       "https://greasyfork.org/en/scripts/555555-shikimori-404-fix"
+      "https://github.com/xob0t/Google-Photos-Toolkit/releases/latest/download/google_photos_toolkit.user.js"
     ]
     ++ map (_: "https://raw.githubusercontent.com/barsikus007/config/master/browser/userscripts/${_}") [
       "ClaudeInline.user.js"

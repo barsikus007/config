@@ -33,6 +33,7 @@
     };
   };
 
+  #? removes 5s delay
   systemd.services.greetd.serviceConfig.Type = lib.mkForce "simple";
 
   environment.systemPackages = with pkgs; [ wdisplays ];
