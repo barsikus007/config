@@ -29,6 +29,7 @@
   #! modules here are bound to specific hardware features (including disks)
   imports = [
     ../laptop.nix
+    ../gpu.nix
     ./asusd.nix
     ./gpu/tune.nix
     # TODO: PR: file for whole 2020th ga401, not just iv; https://github.com/NixOS/nixos-hardware/issues/1450
@@ -65,7 +66,6 @@
   #? build aarch64 derivations locally, e.g. the phone guest in hosts/android
   boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
 
-  hardware.amdgpu.opencl.enable = true;
   hardware.nvidia = {
     #? if GPU apps fail after suspend
     # powerManagement.enable = true;

@@ -20,6 +20,7 @@
 
   imports = [
     ../extra.nix
+    ../gpu.nix
     ./hardware-configuration.nix
     ./disk-config.nix
     ./impermanence.nix
@@ -52,15 +53,6 @@
   '';
 
   hardware.bluetooth.enable = true;
-
-  #? https://wiki.nixos.org/wiki/AMD_GPU
-  hardware.graphics = {
-    enable = true;
-    enable32Bit = true;
-  };
-  hardware.amdgpu.opencl.enable = true;
-  #? https://wiki.nixos.org/wiki/AMD_GPU#Radeon_500_series_(aka_Polaris)
-  environment.variables.ROC_ENABLE_PRE_VEGA = "1";
 
   hardware.i2c.enable = true;
   boot.kernelModules = [ "i2c-piix4" ]; # ? from `services.hardware.openrgb.enable`
