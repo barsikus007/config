@@ -11,6 +11,8 @@
     ../../modules/services/networking/free-turn-proxy.nix
   ];
 
+  services.wireguard-server.clientInterfaces.wg0.type = "amneziawg";
+
   services.free-turn-proxy.server = {
     enable = true;
     connect = "127.0.0.1:51820";

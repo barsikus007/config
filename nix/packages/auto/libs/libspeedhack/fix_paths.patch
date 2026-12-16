@@ -1,46 +1,57 @@
 diff --git a/libspeedhack.cpp b/libspeedhack.cpp
-index 4663f61..657a0ba 100644
 --- a/libspeedhack.cpp
 +++ b/libspeedhack.cpp
 @@ -10,6 +10,8 @@
  #include <fcntl.h>
  #include <clocale>
  #include <cstring>
++#include <cstdlib>
 +#include <string>
-+#include <sstream>
  #include <mutex>
 
  using namespace std;
-@@ -330,8 +332,12 @@ static void init_libspeedhack()
+@@ -330,8 +332,20 @@ static void init_libspeedhack()
  	the_mutex = new mutex;
  	gettimeofday_orig = decltype(gettimeofday_orig)(dlsym(RTLD_NEXT,"gettimeofday"));
  	clock_gettime_orig = decltype(clock_gettime_orig)(dlsym(RTLD_NEXT,"clock_gettime"));
 -	efile = fopen("/tmp/speedhack_log", "a");
 -	fd = open("/tmp/speedhack_pipe", O_RDONLY | O_NONBLOCK);
-+    std::stringstream log_path;
-+	log_path << getenv("XDG_RUNTIME_DIR") << "/speedhack_log";
-+	efile = fopen(log_path.str().c_str(), "a");
-+    std::stringstream pipe_path;
-+	pipe_path << getenv("XDG_RUNTIME_DIR") << "/speedhack_pipe";
-+	fd = open(pipe_path.str().c_str(), O_RDONLY | O_NONBLOCK);
++	const char *runtime_dir = getenv("XDG_RUNTIME_DIR");
++	if (runtime_dir == nullptr || runtime_dir[0] != '/' ||
++	    strspn(runtime_dir, "/") == strlen(runtime_dir)) {
++		efile = stderr;
++		fd = -1;
++		return;
++	}
++	const string log_path = string(runtime_dir) + "/speedhack_log";
++	const string pipe_path = string(runtime_dir) + "/speedhack_pipe";
++	efile = fopen(log_path.c_str(), "a");
++	if (efile == nullptr) {
++		efile = stderr;
++	}
++	fd = open(pipe_path.c_str(), O_RDONLY | O_NONBLOCK);
  	fix_timescale();
  }
 
 diff --git a/speedhack b/speedhack
-index 172c7c3..596a1cc 100755
 --- a/speedhack
 +++ b/speedhack
-@@ -1,13 +1,14 @@
+@@ -1,13 +1,19 @@
  #!/bin/bash
 
++case ${XDG_RUNTIME_DIR:-} in
++	(/*[!/]*) ;;
++	(*) printf '%s\n' 'speedhack: XDG_RUNTIME_DIR must be an absolute non-root path' >&2; exit 1 ;;
++esac
++
  # Remove old pipe and log
 -rm -f /tmp/speedhack_{pipe,log}
-+rm -f $XDG_RUNTIME_DIR/speedhack_{pipe,log}
++rm --force -- "$XDG_RUNTIME_DIR"/speedhack_{pipe,log} || exit 1
  # Create pipe for speed control commands
 -mkfifo /tmp/speedhack_pipe
-+mkfifo $XDG_RUNTIME_DIR/speedhack_pipe
++mkfifo -- "$XDG_RUNTIME_DIR/speedhack_pipe" || exit 1
 +
-+echo control pipe and log available at $XDG_RUNTIME_DIR/speedhack_pipe and $XDG_RUNTIME_DIR/speedhack_log
++printf 'control pipe and log available at %s and %s\n' "$XDG_RUNTIME_DIR/speedhack_pipe" "$XDG_RUNTIME_DIR/speedhack_log"
 
 -_libdir=$(cd $(dirname "$0"); echo $PWD)  # Directory where this script resides
  # Fix line below if you put libs in different location
@@ -48,4 +59,4 @@ index 172c7c3..596a1cc 100755
 +LD_LIBRARY_PATH="%OUT%/lib/64:%OUT%/lib/32${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
  LD_PRELOAD="libspeedhack.so${LD_PRELOAD:+:$LD_PRELOAD}" \
  exec "$@"
- 
+

@@ -100,9 +100,6 @@ New-ItemProperty -Path "HKLM:\SOFTWARE\OpenSSH" -Name DefaultShell -Value "C:\Wi
 #endregion WindowsUpdate
 
 #region winfsp
-Invoke-WebRequest `
-    -Uri https://github.com/winfsp/winfsp/releases/download/v2.1/winfsp-2.1.25156.msi `
-    -OutFile "C:\Windows\Temp\winfsp.msi"
 Start-Process msiexec -ArgumentList "/i C:\Windows\Temp\winfsp.msi /passive" -Wait
 
 # register VirtIO-FS automount services for System (S:)

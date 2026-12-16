@@ -70,10 +70,6 @@ let
       "essential"
       "generic language"
     ];
-    "tomoki1207.pdf" = [
-      "essential"
-      "generic language"
-    ];
 
     "sourcery.sourcery" = [ "ai" ];
     "anthropic.claude-code" = [ "ai" ];

@@ -4,6 +4,9 @@
   config,
   ...
 }:
+let
+  clientInterfaces = builtins.attrNames config.services.wireguard-server.clientInterfaces;
+in
 {
   custom.persist.directories = [
     {
@@ -63,7 +66,7 @@
       misc.dnsmasq_lines = [
         "bind-dynamic"
       ]
-      ++ map (iface: "interface=${iface}") (builtins.attrNames config.networking.wg-quick.interfaces)
+      ++ map (iface: "interface=${iface}") clientInterfaces
       ++ [
         "interface=lo"
         "except-interface=podman*"
@@ -75,9 +78,10 @@
     };
   };
 
+  #! ssh -N -L 8053:127.0.0.1:8053 <server>
   #? localhost bind is required: the setup service and `pihole` CLI hit the API
-  #? over 127.0.0.1; wg0 bind ('o' = optional, in case wg0 is not up yet) serves
-  #? clients. neither listens on WAN => panel reachable over wg0 only
+  #? over 127.0.0.1; a VPN bind would need 'o' if the interface is not up yet
+  #? only DNS listens on client interfaces, not the admin panel
   services.pihole-web = {
     enable = true;
     ports = [
@@ -96,13 +100,8 @@
     serviceConfig.SuccessExitStatus = "1";
   };
 
-  networking.firewall.interfaces =
-    lib.genAttrs (builtins.attrNames config.networking.wg-quick.interfaces)
-      (_: {
-        allowedUDPPorts = [ 53 ];
-        allowedTCPPorts = [
-          53
-          80
-        ];
-      });
+  networking.firewall.interfaces = lib.genAttrs clientInterfaces (_: {
+    allowedUDPPorts = [ 53 ];
+    allowedTCPPorts = [ 53 ];
+  });
 }

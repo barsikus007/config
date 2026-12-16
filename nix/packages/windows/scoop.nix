@@ -197,7 +197,7 @@ runCommand "scoop-dir"
         ''
           echo "Caching ${pkg.app}..."
           cp --archive ${src} "$out/cache/${modernName}"
-          underscored=$(echo "${pkg.url}" | sed 's/[^a-zA-Z0-9.-]/_/g')
+          underscored=$(echo "${pkg.url}" | sed --regexp-extended 's/[^[:alnum:]_.-]+/_/g')
           cp --archive ${src} "$out/cache/${pkg.app}#${pkg.version}#$underscored"
         ''
       )

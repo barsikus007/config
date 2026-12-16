@@ -6,8 +6,13 @@
 }:
 let
   cfg = config.services.wireguard-ui;
-  configFile = "${cfg.configDir}/${cfg.interface}.conf";
-  watchConfig = (config.networking.wg-quick.interfaces.${cfg.interface}.configFile or null) != null;
+  iface = config.networking.wg-quick.interfaces.${cfg.interface} or { };
+  watchConfig = (iface.configFile or null) != null;
+  configFile =
+    if watchConfig then
+      iface.configFile
+    else
+      "${lib.removeSuffix "/" cfg.configDir}/${cfg.interface}.conf";
   reloadTool = lib.getExe cfg.tools;
 in
 {
@@ -23,8 +28,9 @@ in
 
     tools = lib.mkOption {
       type = lib.types.package;
-      default = pkgs.wireguard-tools;
-      defaultText = lib.literalExpression "pkgs.wireguard-tools";
+      default =
+        if (iface.type or "wireguard") == "amneziawg" then pkgs.amneziawg-tools else pkgs.wireguard-tools;
+      defaultText = lib.literalExpression "pkgs.amneziawg-tools for AmneziaWG, pkgs.wireguard-tools otherwise";
       description = "Package providing wg/wg-quick used by the in-place reloader";
     };
 
@@ -48,8 +54,8 @@ in
 
     configDir = lib.mkOption {
       type = lib.types.path;
-      default = "/etc/wireguard";
-      description = "Directory holding the interface config and peers";
+      default = "/etc/wireguard/";
+      description = "Directory for UI configs when wg-quick has no configFile";
     };
 
     environment = lib.mkOption {
@@ -80,6 +86,7 @@ in
       environment = {
         # https://github.com/ngoduykhanh/wireguard-ui/pull/660
         WGUI_MTU = "1420";
+        #? existing databases keep the path from global settings
         WGUI_CONFIG_FILE_PATH = configFile;
       }
       // cfg.environment;
@@ -96,7 +103,9 @@ in
       enable = watchConfig;
       description = "Watch ${configFile} for changes";
       wantedBy = [ "multi-user.target" ];
-      pathConfig.PathModified = configFile;
+      before = [ "wireguard-ui.service" ];
+      #? wait for close instead of syncing a partially written peer list
+      pathConfig.PathChanged = configFile;
     };
     systemd.services.wireguard-ui-watcher = {
       enable = watchConfig;
@@ -105,18 +114,22 @@ in
         "network.target"
         "wg-quick-${cfg.interface}.service"
       ];
-      requiredBy = [ "wireguard-ui-watcher.path" ];
       path = [ cfg.tools ];
       script = ''
-        if ${reloadTool} show ${cfg.interface} >/dev/null 2>&1; then
-          ${reloadTool} syncconf ${cfg.interface} <(${reloadTool}-quick strip ${cfg.interface})
+        if ! ${reloadTool} show ${lib.escapeShellArg cfg.interface} >/dev/null 2>&1; then
+          exit 0
         fi
+
+        #? never pass an empty peer list to syncconf if strip fails
+        stripped=$(${reloadTool}-quick strip ${lib.escapeShellArg configFile}) || exit 1
+        [ -n "$stripped" ] || exit 1
+        ${reloadTool} syncconf ${lib.escapeShellArg cfg.interface} /dev/stdin <<< "$stripped"
       '';
       serviceConfig.Type = "oneshot";
     };
 
     systemd.tmpfiles.rules = [
-      "d ${cfg.configDir} 0700 root root -"
+      "d ${dirOf configFile} :0700 :root :root -"
     ];
 
     networking.firewall.allowedTCPPorts = lib.mkIf cfg.openFirewall [ cfg.port ];

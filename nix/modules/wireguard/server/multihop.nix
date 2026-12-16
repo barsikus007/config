@@ -1,6 +1,14 @@
 { pkgs, ... }@args:
 let
-  inInterface = args.inInterface or "wg0";
+  clients = builtins.attrNames (args.config.services.wireguard-server.clientInterfaces or { });
+  inInterface =
+    args.inInterface or (
+      if builtins.length clients == 1 then
+        builtins.head clients
+      else
+        throw "multihop: specify inInterface"
+    );
+  outInterfaceTable = toString (args.outInterfaceTable or 120);
   ruListUrl =
     args.ruListUrl
       or "https://stat.ripe.net/data/country-resource-list/data.json?v4_format=prefix&resource=ru";
@@ -44,12 +52,12 @@ in
 
           #? DNS routes have more priority
           ip daddr @force_direct return
-          ip daddr @force_exit meta mark set 120 return
+          ip daddr @force_exit meta mark set ${outInterfaceTable} return
 
           ip daddr @ru_ips return
 
           #? other traffic is marked for multihop
-          meta mark set 120
+          meta mark set ${outInterfaceTable}
         }
       '';
     };

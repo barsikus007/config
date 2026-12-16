@@ -46,12 +46,7 @@ pkgs.testers.runNixOSTest {
 
   nodes = {
     infranet_node =
-      {
-        lib,
-        pkgs,
-        nodes,
-        ...
-      }:
+      { pkgs, nodes, ... }:
       {
         virtualisation.vlans = [
           1
@@ -69,6 +64,7 @@ pkgs.testers.runNixOSTest {
           ../modules/wireguard/server/ui.nix
           (import ../modules/wireguard/server/multihop.nix {
             inherit pkgs;
+            inInterface = "wg0";
             ruListUrl = "http://${nodes.infranet_list_serve.networking.primaryIPAddress}/infranet.json";
           })
           (import ../modules/wireguard/server/multihop-egress.nix {
@@ -87,9 +83,12 @@ pkgs.testers.runNixOSTest {
           })
         ];
 
-        networking.wg-quick.interfaces.wg0 = lib.mkForce {
+        services.wireguard-server.clientInterfaces.wg0 = {
+          type = "wireguard";
+          configFile = null;
+        };
+        networking.wg-quick.interfaces.wg0 = {
           address = [ "${clientWg}.1/24" ];
-          listenPort = 51820;
           privateKeyFile = keyFile "infranet-wg0.key" infranetWg0Priv;
           peers = [
             {

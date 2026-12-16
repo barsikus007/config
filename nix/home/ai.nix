@@ -100,8 +100,11 @@ in
         "Read(//tmp/**)"
         "Edit(//tmp/**)"
 
-        "Bash(fd *)"
-        "Bash(rg *)"
+        "Bash(fd -- *)"
+        "Bash(fd --hidden -- *)"
+        "Bash(rg --no-config -- *)"
+        "Bash(rg --no-config --line-number -- *)"
+        "Bash(rg --no-config --files -- *)"
         "Bash(gh search *)"
         "Bash(git status *)"
 

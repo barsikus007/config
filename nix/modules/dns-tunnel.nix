@@ -2,15 +2,18 @@
   lib,
   pkgs,
   config,
+  keyFile,
   ...
 }@args:
 let
   domain = args.domain or "a.example.com";
-  key = args.key or "0123456789abcdef0123456789abcdef";
   containerIp = args.containerIp or "10.88.0.53";
 
-  dataDir = "/var/lib/masterdnsvpn";
-  encryptKey = pkgs.writeText "encrypt_key.txt" key;
+  dataDir = "/var/lib/masterdnsvpn/";
+  keyPath =
+    assert lib.assertMsg (lib.types.externalPath.check keyFile)
+      "dns-tunnel: keyFile must be outside the Nix store";
+    lib.escapeShellArg keyFile;
 in
 {
   networking.nftables = {
@@ -35,13 +38,13 @@ in
     extraOptions = [
       "--ip=${containerIp}"
     ];
-    volumes = [ "${dataDir}:/data:rw" ];
+    volumes = [ "${dataDir}:/data/:rw" ];
   };
 
-  systemd.services."${config.virtualisation.oci-containers.backend}-masterdnsvpn" = {
+  systemd.services.${config.virtualisation.oci-containers.containers.masterdnsvpn.serviceName} = {
     #! masterdnsvpn rewrites encrypt_key.txt during startup
     preStart = lib.mkBefore ''
-      ${lib.getExe' pkgs.coreutils "install"} --mode=0600 ${encryptKey} ${dataDir}/encrypt_key.txt
+      ${lib.getExe' pkgs.coreutils "install"} --mode=0600 ${keyPath} ${dataDir}encrypt_key.txt
     '';
     serviceConfig = {
       StateDirectory = "masterdnsvpn";

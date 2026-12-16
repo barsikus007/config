@@ -34,10 +34,9 @@ def make_multisize(xcursor_path, mode, output_path, sizes=(32, 48, 64, 96, 128))
         if not frames:
             raise ValueError(f"No frames in {xcursor_path}")
 
-        orig_w = frames[0]["w"]
-        orig_h = frames[0]["h"]
-
         for i, frame in enumerate(frames):
+            orig_w = frame["w"]
+            orig_h = frame["h"]
             pix = frame["pix"]
             rgba = bytearray(len(pix))
             for p in range(0, len(pix), 4):
@@ -67,6 +66,8 @@ def make_multisize(xcursor_path, mode, output_path, sizes=(32, 48, 64, 96, 128))
         config_lines = []
         for s in sizes:
             for i, frame in enumerate(frames):
+                orig_w = frame["w"]
+                orig_h = frame["h"]
                 png_path = os.path.join(tmpdir, f"frame_{i}_{s}.png")
                 if s != orig_w:
                     subprocess.run(

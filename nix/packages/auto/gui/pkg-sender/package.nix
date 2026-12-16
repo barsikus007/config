@@ -5,6 +5,7 @@
   copyDesktopItems,
   dotnetCorePackages,
   fontconfig,
+  imagemagick,
   libGL,
   libice,
   libsm,
@@ -44,9 +45,14 @@ buildDotnetModule {
       --replace-fail 'listener.Bind(new IPEndPoint(IPAddress.Any, 0));' \
                      'try { listener.Bind(new IPEndPoint(IPAddress.Any, 9897)); } catch { listener.Bind(new IPEndPoint(IPAddress.Any, 0)); }'
   '';
-  nativeBuildInputs = [ copyDesktopItems ];
+  nativeBuildInputs = [
+    copyDesktopItems
+    imagemagick
+  ];
   postInstall = ''
-    install -D -m 644 $src/library/Assets/logo.ico $out/share/icons/hicolor/256x256/apps/pkgsender.ico || true
+    icons="$out/share/icons/hicolor/512x512/apps/"
+    mkdir --parents "$icons"
+    magick "$src/library/Assets/logo.png" -resize 512x512 "''${icons}pkgsender.png"
   '';
   desktopItems = [
     (makeDesktopItem {
@@ -57,6 +63,7 @@ buildDotnetModule {
       ];
       desktopName = "PKG Sender";
       exec = "PkgSender";
+      icon = "pkgsender";
       genericName = "PS4 / PS5 Package Sender";
     })
   ];

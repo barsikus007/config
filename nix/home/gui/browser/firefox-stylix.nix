@@ -1,9 +1,4 @@
-{
-  pkgs,
-  config,
-  inputs,
-  ...
-}:
+{ config, ... }:
 let
   colors = config.lib.stylix.colors;
   mkColor = color: {
@@ -58,9 +53,4 @@ let
 in
 {
   custom.firefox.extensionStorageSettings."FirefoxColor@mozilla.com" = settings;
-
-  programs.firefox.profiles.default.extensions.packages =
-    with inputs.stylix.inputs.nur.legacyPackages.${pkgs.stdenv.hostPlatform.system}.repos.rycee.firefox-addons; [
-      firefox-color
-    ];
 }

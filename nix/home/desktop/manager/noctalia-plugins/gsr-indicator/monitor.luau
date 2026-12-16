@@ -7,9 +7,7 @@ noctalia.state.set("status", { known = true, recording = false, replay = false }
 
 function update()
     if inFlight then return end
-    inFlight = true
-
-    noctalia.runAsync("pgrep --full --list-full '[g]pu-screen-recorder .*-w'", function(result)
+    inFlight = noctalia.runAsync("pgrep --full --list-full '[g]pu-screen-recorder .*-w'", function(result)
         inFlight = false
         if result.exitCode ~= 0 or not result.stdout or result.stdout == "" then
             noctalia.state.set("status", { known = true, recording = false, replay = false })

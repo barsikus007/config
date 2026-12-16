@@ -38,6 +38,11 @@ let
     hash = "sha256-Tnf/WxeYOikI9i5l4e0ABDk33I5z04BJFApJpUplNi0=";
   };
 
+  winfspMsi = fetchurl {
+    url = "https://github.com/winfsp/winfsp/releases/download/v2.2/winfsp-2.2.26323.msi";
+    hash = "sha256-Ns4B+e7bvmhCt/tL7cedfU9xmD6KzraHe0agezMcfhk=";
+  };
+
   #? pin the Looking Glass IDD to the client release
   lookingGlassIdd = fetchurl {
     name = "looking-glass-idd.zip";
@@ -92,6 +97,7 @@ let
     mkdir --parents $out/\$OEM\$/\$\$/Temp
     cp ${massgrave} $out/\$OEM\$/\$\$/Setup/Scripts/MAS_AIO.cmd
     cp ${openSshServerPackage} $out/\$OEM\$/\$\$/Temp/OpenSSH-Win64.zip
+    cp ${winfspMsi} $out/\$OEM\$/\$\$/Temp/winfsp.msi
     cp ${lookingGlassIdd} $out/\$OEM\$/\$\$/Temp/looking-glass-idd.zip
 
     mkdir --parents $out/\$OEM\$/\$1/ProgramData/ssh
