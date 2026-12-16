@@ -184,7 +184,11 @@ let
         exec 9>&-
 
         if [ -s "$target_file" ]; then
-          ${coreutils}/bin/printf 'file://%s\n' "$target_file" | ${wl-copy} --type text/uri-list
+          copy_file() {
+            ${jq} --null-input --raw-output --arg file "$1" '"file://" + ($file | split("/") | map(@uri) | join("/"))' \
+              | ${wl-copy} --type text/uri-list
+          }
+          copy_file "$target_file"
 
           filename="$(${coreutils}/bin/basename "$target_file")"
           target_dir="$(${coreutils}/bin/dirname "$target_file")"
@@ -194,6 +198,7 @@ let
             --action=open="Open" \
             --action=folder="Show in folder" \
             --action=gif="Copy as GIF" \
+            --action=telegram="Copy as Telegram GIF" \
             "Recording saved" \
             "$filename (copied to clipboard)" 2>/dev/null || true)"
 
@@ -204,9 +209,8 @@ let
             (folder)
               ${xdg-open} "$target_dir" &
               ;;
-            (gif)
-              gif="$(${video-to-gif} "$target_file")" \
-                && ${coreutils}/bin/printf 'file://%s\n' "$gif" | ${wl-copy} --type text/uri-list
+            (gif|telegram)
+              gif="$(${video-to-gif} "--$action" "$target_file")" && copy_file "$gif"
               ;;
           esac
         else

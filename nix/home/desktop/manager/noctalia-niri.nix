@@ -121,15 +121,7 @@ let
         }
 
         file_uri() {
-          local LC_ALL=C s=$1 out="" c i
-          for ((i = 0; i < ''${#s}; i++)); do
-            c=''${s:i:1}
-            case $c in
-              ([[:alnum:]/._~-]) out+=$c ;;
-              (*) printf -v c '%%%02X' "'$c"; out+=$c ;;
-            esac
-          done
-          printf 'file://%s\n' "$out"
+          jq --null-input --raw-output --arg file "$1" '"file://" + ($file | split("/") | map(@uri) | join("/"))'
         }
 
         focused_window() { niri msg --json focused-window | jq '.id'; }
@@ -149,7 +141,7 @@ let
           src=$text form=text
         fi
         if [[ $form == uri || $form == text ]] \
-          && [[ ! -f $src || $(file --brief --mime-type -- "$src") != video/* ]]; then
+          && [[ ! -f $src || $(file --brief --dereference --mime-type -- "$src") != video/* ]]; then
           form=""
         fi
         if [[ -z $form ]]; then
@@ -159,11 +151,12 @@ let
 
         window=$(focused_window)
         label=''${src:+$(basename "$src")}
-        choice=$(printf '%s\n' "Paste as GIF" "Paste as is" \
+        choice=$(printf '%s\n' "Paste as GIF" "Paste as Telegram GIF" "Paste as is" \
           | vicinae dmenu --navigation-title "Smart Paste" --placeholder "''${label:-$video_type}" \
             --no-section --no-quick-look --no-footer || true)
         case $choice in
-          ("Paste as GIF") ;;
+          ("Paste as GIF") mode=gif ;;
+          ("Paste as Telegram GIF") mode=telegram ;;
           ("Paste as is")
             paste
             exit
@@ -172,15 +165,20 @@ let
         esac
 
         if [[ $form == bytes ]]; then
-          src=$(mktemp --tmpdir --suffix=.video smart-paste.XXXXXX)
-          trap 'rm --force "$src" "''${gif:-}"' EXIT
-          wl-paste --type "$video_type" >"$src"
+          src=$(mktemp --tmpdir="''${XDG_RUNTIME_DIR:-''${TMPDIR:-/tmp}}" --suffix=.video smart-paste.XXXXXXXX)
+          trap 'rm --force "$src"' EXIT
+          wl-paste --no-newline --type "$video_type" >"$src"
         fi
-        gif=$(video-to-gif "$src")
+        gif=$(video-to-gif "--$mode" "$src")
+        #? Telegram reads the file URI when sending, not the MP4 bytes on paste
+        [[ $mode == telegram ]] && form=uri
         case $form in
           (uri) file_uri "$gif" | wl-copy --type text/uri-list ;;
           (text) wl-copy -- "$gif" ;;
-          (bytes) wl-copy --type image/gif <"$gif" ;;
+          (bytes)
+            trap 'rm --force "$src" "$gif"' EXIT
+            wl-copy --type image/gif <"$gif"
+            ;;
         esac
 
         if [[ $(focused_window) == "$window" ]]; then
