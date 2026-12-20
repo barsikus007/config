@@ -20,7 +20,31 @@
         niri-flake = inputs.niri.packages.${prev.stdenv.hostPlatform.system};
       in
       {
-        niri = niri-flake.niri-unstable;
+        niri = niri-flake.niri-unstable.override {
+          patches = [
+            #? https://github.com/niri-wm/niri/pull/3246, use the newer feat/cursor-zoom-v4 branch
+            (prev.fetchpatch2 {
+              name = "niri-zoom-v4.patch";
+              url = "https://github.com/Atan-D-RP4/niri/compare/87b894424e1e190517690de099542679a0eddb97...262503ae5586f8a8df44ccd199e24ada95ea233f.diff";
+              hash = "sha256-Zl7a6j8a3GwNg/+ksp2C4nfS3J+EttksqxCP/ndHyzs=";
+            })
+            #? https://github.com/niri-wm/niri/pull/3800
+            (prev.fetchpatch2 {
+              name = "niri-virtual-outputs.patch";
+              url = "https://github.com/niri-wm/niri/commit/2ac457c019fad066bf92377e024a3deb0db15ae6.diff";
+              # zoom-v4 needs the output viewport for scanout visibility
+              decode = "sed 's/render_to_vec(ctx, output, true)/render_to_vec(ctx, output, true, self.output_view(output))/'";
+              hash = "sha256-K2EZaiF7l7AHH7vgZsADZLQzU22bsCPGch56jJeQBFs=";
+            })
+            (prev.fetchpatch2 {
+              name = "niri-screencopy-dmabuf.patch";
+              url = "https://github.com/niri-wm/niri/commit/fe131547013e25f8b9223b8401f25608250a123c.diff";
+              # drop context from xx_hotkey (not in this pin) and the render callback changed by zoom-v4
+              decode = ''(sed '/^ use crate::protocols::xx_hotkey::/d; /^ .*elements\.push(elem);$/,+1d' | recountdiff)'';
+              hash = "sha256-1XG7D2DTt3K3wQfUYbpVENQnPd1zGOgU6rSeMq8/Ilk=";
+            })
+          ];
+        };
         xwayland-satellite = niri-flake.xwayland-satellite-unstable;
       }
     )

@@ -296,6 +296,10 @@ binds {
     Mod+Q   repeat=false { close-window; }
     Alt+F4  repeat=false { spawn "kill-focused-window-pid"; }
 
+    Mod+Minus { set-zoom-level "-0.2"; }
+    Mod+Equal { set-zoom-level "+0.2"; }
+    Mod+0     { set-zoom-level "1"; }
+
     //? default move keys (except some vim-specific)
     Mod+Left  { focus-column-left; }
     Mod+Down  { focus-window-down; }
@@ -480,26 +484,18 @@ binds {
     // Center all fully visible columns on screen.
     Mod+Ctrl+C { center-visible-columns; }
 
-    // Finer width adjustments.
-    // This command can also:
-    // * set width in pixels: "1000"
-    // * adjust width in pixels: "-5" or "+5"
-    // * set width as a percentage of screen width: "25%"
-    // * adjust width as a percentage of screen width: "-10%" or "+10%"
-    // Pixel sizes use logical, or scaled, pixels. I.e. on an output with scale 2.0,
-    // set-column-width "100" will make the column occupy 200 physical screen pixels.
-    Mod+Minus { set-column-width "-10%"; }
-    Mod+Equal { set-column-width "+10%"; }
+    //? Finer width adjustments.
+    Mod+Ctrl+Minus { set-column-width "-10%"; }
+    Mod+Ctrl+Equal { set-column-width "+10%"; }
+    //? Finer height adjustments when in column with other windows.
+    Mod+Ctrl+Shift+Minus { set-window-height "-10%"; }
+    Mod+Ctrl+Shift+Equal { set-window-height "+10%"; }
     //? align in half
     Mod+A { set-column-width "50%"; }
 
-    // Finer height adjustments when in column with other windows.
-    Mod+Shift+Minus { set-window-height "-10%"; }
-    Mod+Shift+Equal { set-window-height "+10%"; }
-
     //? vibecoded libspeedhack speed control in 0.5x steps, state in speedhack_speed, pushed to control FIFO
-    Mod+Alt+Equal repeat=false hotkey-overlay-title="Speedhack <b>+0.5x</b>" { spawn-sh "f=/run/user/1000/speedhack_speed; p=/run/user/1000/speedhack_pipe; s=$(awk -v c=$(cat $f 2>/dev/null||echo 1) 'BEGIN{v=c+0.5;if(v>10)v=10;print v}'); printf '%s\\n' $s >$f; printf '%s\\n' $s | timeout 0.5 tee $p >/dev/null"; }
     Mod+Alt+Minus repeat=false hotkey-overlay-title="Speedhack <b>-0.5x</b>" { spawn-sh "f=/run/user/1000/speedhack_speed; p=/run/user/1000/speedhack_pipe; s=$(awk -v c=$(cat $f 2>/dev/null||echo 1) 'BEGIN{v=c-0.5;if(v<0.5)v=0.5;print v}'); printf '%s\\n' $s >$f; printf '%s\\n' $s | timeout 0.5 tee $p >/dev/null"; }
+    Mod+Alt+Equal repeat=false hotkey-overlay-title="Speedhack <b>+0.5x</b>" { spawn-sh "f=/run/user/1000/speedhack_speed; p=/run/user/1000/speedhack_pipe; s=$(awk -v c=$(cat $f 2>/dev/null||echo 1) 'BEGIN{v=c+0.5;if(v>10)v=10;print v}'); printf '%s\\n' $s >$f; printf '%s\\n' $s | timeout 0.5 tee $p >/dev/null"; }
     Mod+Alt+0     repeat=false hotkey-overlay-title="Speedhack <b>reset 1x</b>" { spawn-sh "f=/run/user/1000/speedhack_speed; p=/run/user/1000/speedhack_pipe; printf '1\\n' >$f; printf '1\\n' | timeout 0.5 tee $p >/dev/null"; }
 
     // Move the focused window between the floating and the tiling layout.
