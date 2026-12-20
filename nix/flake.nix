@@ -254,7 +254,6 @@
           ./modules/vm/vfio
 
           ./modules/services/network-filesystems/samba/local-share.nix
-          ./modules/services/networking/wireguard-ui.nix
           # ./modules/services/hyprwhspr.nix
           ./modules/services/whisrs.nix
           ({ lib, pkgs, ... }: {

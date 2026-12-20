@@ -61,7 +61,7 @@ pkgs.testers.runNixOSTest {
         ];
 
         imports = [
-          ../modules/wireguard/server/ui.nix
+          ../modules/wireguard/server
           (import ../modules/wireguard/server/multihop.nix {
             inherit pkgs;
             inInterface = "wg0";
