@@ -11,12 +11,10 @@
     ".config/wivrn"
   ];
 
-  home-manager.users.${username}.xdg.configFile."wayvr/conf.d/zz-saved-config.json5" = {
-    text = builtins.toJSON {
-      capture_method = "ScreenCopyCpu";
-      handsfree_pointer = "None";
-    };
-    mutable = true;
+  home-manager.users.${username}.xdg.configFile."wayvr/conf.d/zz-saved-config.json5".merge = {
+    #? avoid DMA-BUF import failures with niri on AMD and WayVR on NVIDIA
+    capture_method = "ScreenCopyCpu";
+    handsfree_pointer = "None";
   };
 
   services.wivrn = {

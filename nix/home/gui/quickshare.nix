@@ -14,15 +14,12 @@ in
 
   custom.firewall.allowedTCPPorts = [ port ];
 
-  xdg.dataFile."dev.mandre.rquickshare/.settings.json" = {
-    text = builtins.toJSON {
-      startminimized = true;
-      visibility = 0;
-      autostart = false;
-      realclose = false;
-      inherit port;
-    };
-    mutable = true;
+  xdg.dataFile."dev.mandre.rquickshare/.settings.json".merge = {
+    startminimized = true;
+    visibility = 0;
+    autostart = false;
+    realclose = false;
+    inherit port;
   };
 
   xdg.configFile."autostart/RQuickShare.desktop".text = ''

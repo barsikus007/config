@@ -16,7 +16,11 @@ in
   custom.persist.home.directories = [ ".gemini" ];
 
   xdg.configFile = {
-    "claude/CLAUDE.md".source = config.lib.file.mkOutOfStoreSymlink "${flakePath}/.config/claude/CLAUDE.md";
+    "claude/.claude.json".merge = {
+      hasCompletedOnboarding = true;
+    };
+    "claude/CLAUDE.md".source =
+      config.lib.file.mkOutOfStoreSymlink "${flakePath}/.config/claude/CLAUDE.md";
     "claude/AGENTS.md".source = instructions;
     "codex/AGENTS.md".source = instructions;
   };

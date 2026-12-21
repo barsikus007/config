@@ -153,39 +153,36 @@
   };
 
   # pre-grant optional permissions so firefox skips approval prompts
-  xdg.configFile."mozilla/firefox/default/extension-preferences.json" = {
-    force = true;
-    text = builtins.toJSON {
-      "FirefoxColor@mozilla.com" = {
-        permissions = [
-          "tabs"
-          "internal:svgContextPropertiesAllowed"
-          "internal:privateBrowsingAllowed"
-        ];
-        origins = [
-          "*://color.firefox.com/*"
-          "https://color.firefox.com/*"
-        ];
-        data_collection = [ ];
-      };
-      #? https://github.com/mbnuqw/sidebery
-      "{3c078156-979c-498b-8990-85f7987dd929}" = {
-        permissions = [
-          "bookmarks"
-          "history"
-          "webRequest"
-          "webRequestBlocking"
-          "proxy"
-          "<all_urls>"
-          "tabHide"
-          "clipboardWrite"
-          "downloads"
-          "clipboardRead"
-          "internal:privateBrowsingAllowed"
-        ];
-        origins = [ "<all_urls>" ];
-        data_collection = [ ];
-      };
+  xdg.configFile."mozilla/firefox/default/extension-preferences.json".merge = {
+    "FirefoxColor@mozilla.com" = {
+      permissions = [
+        "tabs"
+        "internal:svgContextPropertiesAllowed"
+        "internal:privateBrowsingAllowed"
+      ];
+      origins = [
+        "*://color.firefox.com/*"
+        "https://color.firefox.com/*"
+      ];
+      data_collection = [ ];
+    };
+    #? https://github.com/mbnuqw/sidebery
+    "{3c078156-979c-498b-8990-85f7987dd929}" = {
+      permissions = [
+        "bookmarks"
+        "history"
+        "webRequest"
+        "webRequestBlocking"
+        "proxy"
+        "<all_urls>"
+        "tabHide"
+        "clipboardWrite"
+        "downloads"
+        "clipboardRead"
+        "internal:privateBrowsingAllowed"
+      ];
+      origins = [ "<all_urls>" ];
+      data_collection = [ ];
     };
   };
 }

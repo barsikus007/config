@@ -153,8 +153,6 @@ let
     };
   };
 
-  managedJson = pkgs.writeText "gsr-ui-managed-config.json" (builtins.toJSON managedSettings);
-
   #? interactive screen recording (portal or slurp region) with multi-track audio, toggle control, and clipboard copy
   record-runner = pkgs.writeShellScriptBin "gpu-screen-recorder-record" ''
     mode="''${1:-portal}"
@@ -503,17 +501,5 @@ in
   #? gsr-ui rewrites the whole config on any settings save, so a store symlink would
   #? make UI edits unsaveable; deep-merge the managed keys in place instead (without
   #? restarting the unit to preserve the active replay buffer across activations)
-  home.activation.gsrUiConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] /* shell */ ''
-    final="$(${coreutils}/bin/mktemp)"
-    if ${jq} -e 'type == "object"' "${configFile}" >/dev/null 2>&1; then
-      ${jq} --slurpfile managed ${managedJson} '. * $managed[0]' "${configFile}" > "$final"
-    else
-      ${jq} '.' ${managedJson} > "$final"
-    fi
-    run ${coreutils}/bin/mkdir --parents "${configDir}"
-    if ! ${pkgs.coreutils}/bin/cmp --silent "$final" "${configFile}" 2>/dev/null; then
-      run ${pkgs.coreutils}/bin/cp "$final" "${configFile}"
-    fi
-    ${pkgs.coreutils}/bin/rm --force "$final"
-  '';
+  xdg.configFile."gpu-screen-recorder/config_ui".merge = managedSettings;
 }
