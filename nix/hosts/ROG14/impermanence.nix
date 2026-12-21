@@ -42,7 +42,6 @@
 
         ".config/.wrangler" # ? cloudflare cli
         ".config/cachix"
-        ".config/claude" # ? xdg-ninja
         ".config/dconf" # TODO: ??
         ".config/glib-2.0" # TODO: generate?
         ".config/kdedefaults" # TODO: unneeded!!!!!?

@@ -7,10 +7,13 @@
 let
   persistedPrograms = [
     "antimicrox"
+    "claude" # ? xdg-ninja
+    "codex"
     "fsearch"
     "hatch" # TODO: generate
     "litecli"
     "obsidian"
+    "omp"
     "rustdesk"
   ];
   configDirExceptions = {
