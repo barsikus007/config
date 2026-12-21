@@ -26,7 +26,6 @@ in
     inputs.niri.homeModules.stylix
 
     ../.
-    ../../xdg/mime/glob.nix
   ];
   home.packages = with pkgs; [
     grim

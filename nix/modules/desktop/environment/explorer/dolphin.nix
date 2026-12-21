@@ -9,7 +9,7 @@
   #? fix unpopulated MIME menus in dolphin: https://discourse.nixos.org/t/dolphin-does-not-have-mime-associations/48985/8
   environment.etc."xdg/menus/applications.menu" = {
     enable = !config.services.desktopManager.plasma6.enable;
-    text = builtins.readFile "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
+    source = "${pkgs.kdePackages.plasma-workspace}/etc/xdg/menus/plasma-applications.menu";
   };
 
   environment.systemPackages = with pkgs; [
