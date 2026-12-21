@@ -14,7 +14,7 @@
         ++ lib.optional config.services.ludusavi.enable ".config/ludusavi"
         ++ lib.optional config.programs.thunderbird.enable ".thunderbird"
         ++ lib.optional config.programs.element-desktop.enable ".config/Element"
-        ++ lib.optional (config.programs.nixcord.discord.enable or false) ".config/discord"
+        ++ lib.optional (config.programs.nixcord.discord.electron.enable or false) ".config/discord"
         ++ lib.optional (config.programs.nixcord.vesktop.enable or false) ".config/vesktop";
 
       files = lib.optional config.services.syncthing.tray.enable {

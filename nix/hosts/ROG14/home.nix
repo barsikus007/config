@@ -19,7 +19,6 @@
     ../../home/gui/browser
     ../../home/gui/browser/firefox-cheburnet.nix
     ../../home/gui/social
-    ../../home/gui/social/discord-phoenix.nix
     ../../home/gui/office.nix
     ../../home/gui/bcompare.nix
     ../../home/gui/vm.nix
