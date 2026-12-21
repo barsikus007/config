@@ -2,7 +2,7 @@
 #? https://learn.microsoft.com/en-us/windows/powertoys/ analogs
 with pkgs;
 [
-  # systemd-inhibit cat # ? Awake
+  # `systemd-inhibit` cat/`systemd-inhibit --what=idle:sleep --why="keep awake" sleep infinity` # ? Awake
   # `noctalia msg color-pick`/`hyprpicker --autocopy --notify` # ? Color Picker
   # ? File Locksmith
   lsof

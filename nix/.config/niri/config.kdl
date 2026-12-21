@@ -8,6 +8,8 @@ prefer-no-csd
 
 // TODO: sadly, there is no way to ignore floating apps, it breaks with syncthingtray
 // input { focus-follows-mouse max-scroll-amount="10%"; }
+//? for windows VM
+// input { keyboard { xkb { layout "us,ru"; options "grp:win_space_toggle"; }; }; }
 
 animations {
     workspace-switch {

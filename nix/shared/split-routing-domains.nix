@@ -26,6 +26,9 @@
         "jut.su"
         "animego.org"
         "amedia.site"
+        "animevost.org"
+        "anidub.com"
+        "moonanime.art"
         "yummyanime.tv"
         "nhentai.net"
       ];
