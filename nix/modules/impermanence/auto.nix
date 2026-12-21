@@ -4,6 +4,28 @@
   username,
   ...
 }:
+let
+  persistedPrograms = [
+    "antimicrox"
+    "fsearch"
+    "hatch" # TODO: generate
+    "litecli"
+    "obsidian"
+    "rustdesk"
+  ];
+  configDirExceptions = {
+    bcompare = "bcompare5";
+    qbittorrent = "qBittorrent";
+    vscode = "Code";
+  };
+
+  packageNames = map lib.getName (
+    config.environment.systemPackages ++ (config.home-manager.users.${username}.home.packages or [ ])
+  );
+  installedPrograms = lib.intersectLists packageNames (
+    persistedPrograms ++ builtins.attrNames configDirExceptions
+  );
+in
 {
   custom.persist = {
     directories =
@@ -48,9 +70,7 @@
       ++ lib.optional config.programs.steam.enable ".steam"
       ++ lib.optional config.services.sunshine.enable ".config/sunshine" # ? auth
       ++ lib.optional config.programs.moonlight-qt.enable ".config/Moonlight Game Streaming Project"
-      ++ lib.optional (lib.any (
-        p: lib.getName p == "rustdesk"
-      ) config.environment.systemPackages) ".config/rustdesk"
+      ++ map (name: ".config/${configDirExceptions.${name} or name}") installedPrograms
       ++ lib.optional (builtins.elem "adbusers" (
         config.users.users.${username}.extraGroups or [ ]
       )) ".android"

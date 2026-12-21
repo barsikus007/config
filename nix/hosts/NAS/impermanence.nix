@@ -18,7 +18,6 @@
         ".cache/tlrc"
 
         ".config/claude" # ? xdg-ninja
-        ".config/litecli"
 
         ".local/share" # TODO: more
 

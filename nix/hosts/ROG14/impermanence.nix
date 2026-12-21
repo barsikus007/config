@@ -44,13 +44,8 @@
         ".config/cachix"
         ".config/claude" # ? xdg-ninja
         ".config/dconf" # TODO: ??
-        ".config/fsearch"
         ".config/glib-2.0" # TODO: generate?
-        ".config/hatch" # TODO: generate
         ".config/kdedefaults" # TODO: unneeded!!!!!?
-        ".config/litecli"
-        ".config/obsidian"
-        ".config/qBittorrent"
         ".config/rog" # ? asus anime
         ".config/session" # ? KDE persist (dolphin and windows)
         ".config/sourcery" # ? auth

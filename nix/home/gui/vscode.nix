@@ -75,7 +75,6 @@ let
 in
 {
   custom.persist.home.directories = [
-    ".config/Code"
     ".vscode"
     ".vscode-shared" # ? recent and trust folders
   ];
