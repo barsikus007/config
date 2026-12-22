@@ -1,4 +1,5 @@
 @AGENTS.md
+@SOUL.md
 
 ## Claude Code
 
