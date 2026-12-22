@@ -5,7 +5,9 @@
     ../../home/shell
     ../../home/shell/neovim-full.nix
 
-    ../../home/ai.nix
+    ../../home/ai
+    ../../home/ai/agy.nix
+    ../../home/ai/claude.nix
 
     ../../home/xdg/desktop.nix
     ../../home/xdg/base-dirs.nix

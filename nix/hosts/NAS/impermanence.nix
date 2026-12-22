@@ -17,8 +17,6 @@
         ".cache/.bun" # ? tools installed with bunx
         ".cache/tlrc"
 
-        ".config/claude" # ? xdg-ninja
-
         ".local/share" # TODO: more
 
         ".local/state" # TODO: more
