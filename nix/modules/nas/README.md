@@ -143,7 +143,7 @@ for a new name without the old `ip` and `dataDir`, or for a new `zone`
 - `route.port` lets Traefik reach that TCP port when `nas.edge.enable` is set
   - Authelia checks HTTP requests by default
   - for a second port, set `app` and `port` on a separate `nas.edge.routes.<name>` entry, a `target` URL grants no access
-  - with Prometheus enabled, Alloy probes every route once a minute
+  - with Prometheus enabled, Alloy probes every route and CrowdSec once a minute
   - `nas.logging.hostAlerts` reports an app that gives no answer or a 5xx for 5 minutes
 - `ports.tcp` and `ports.udp` publish ports on the IPv4 addresses of the NAS, not on the app address
   - `{ host = 22222; app = 22; }` keeps port 22 for the host

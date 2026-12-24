@@ -60,32 +60,22 @@ in
           };
 
           #? Alloy sends the journal MESSAGE to Loki without a syslog header, so labels.type names the program
-          acquisitions = [
-            {
-              source = "loki";
-              url = "http://loki:3100/";
-              query = ''{service_name="traefik"}'';
-              labels.type = "traefik";
-            }
-            {
-              source = "loki";
-              url = "http://loki:3100/";
-              query = ''{service_name="authelia"}'';
-              labels.type = "authelia";
-            }
-            {
-              source = "loki";
-              url = "http://loki:3100/";
-              query = ''{service_name="jellyfin"}'';
-              labels.type = "jellyfin";
-            }
-            {
-              source = "loki";
-              url = "http://loki:3100/";
-              query = ''{service_name="sshd"}'';
-              labels.type = "sshd";
-            }
-          ];
+          acquisitions =
+            map
+              (type: {
+                source = "loki";
+                url = "http://loki:3100/";
+                #? Loki needs over a minute after a boot, the local API answers meanwhile
+                wait_for_ready = "10m";
+                query = ''{service_name="${type}"}'';
+                labels = { inherit type; };
+              })
+              [
+                "traefik"
+                "authelia"
+                "jellyfin"
+                "sshd"
+              ];
 
           config = {
             config_paths.data_dir = app.dataDir;
@@ -99,8 +89,6 @@ in
 
       #? persist crowdsec database on /tank/apps/crowdsec
       systemd.services.crowdsec = {
-        after = [ "loki.service" ];
-        wants = [ "loki.service" ];
         serviceConfig = {
           Restart = lib.mkForce "on-failure";
           RestartSec = lib.mkForce 10;

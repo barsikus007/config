@@ -117,7 +117,7 @@ check (
       && lib.hasInfix ''host = "${cfg.networking.hostName}"'' sender
       && lib.hasInfix "http://prometheus:${port}/api/v1/write" sender
       && lib.hasInfix "${toString apps.alloy.uid} . ${apps.prometheus.address} . ${port}" cfg.networking.nftables.tables.nas-access.content;
-    "Alloy probes every Traefik backend under the registered UID" =
+    "Alloy probes CrowdSec and every Traefik backend under the registered UID" =
       let
         probes = cfg.environment.etc."alloy/20-app-probes.alloy".text;
       in
@@ -131,7 +131,9 @@ check (
           r.port == null
           || lib.hasInfix "${toString apps.alloy.uid} . ${apps.${r.app}.address} . ${toString r.port}" cfg.networking.nftables.tables.nas-access.content
         )
-      ) (lib.attrNames cfg.nas.edge.routes);
+      ) (lib.attrNames cfg.nas.edge.routes)
+      && lib.hasInfix "http://crowdsec:8080/health" probes
+      && lib.elem "crowdsec:8080" apps.alloy.allow;
     "direct clients can reach LDAP, monitoring and Immich" =
       lib.all (name: lib.elem "lldap:3890" apps.${name}.allow) [
         "authelia"

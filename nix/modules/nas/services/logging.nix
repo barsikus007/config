@@ -10,11 +10,18 @@ let
   loki = cfg.apps.loki;
   prometheus = cfg.apps.prometheus;
   grafana = cfg.apps.grafana;
+  crowdsec = cfg.apps.crowdsec;
   prometheusTarget = "prometheus:${toString config.services.prometheus.port}";
   monitoringTargets =
     lib.optional loki.enable "loki:3100" ++ lib.optional prometheus.enable prometheusTarget;
 
   routes = lib.optionalAttrs cfg.edge.enable cfg.edge.routes;
+  #? CrowdSec has no route, and sites stay open while it is down: only this probe tells
+  probed =
+    routes
+    // lib.optionalAttrs (routes != { } && crowdsec.enable) {
+      crowdsec.target = "http://crowdsec:8080/health";
+    };
   target =
     name: r:
     let
@@ -41,7 +48,7 @@ in
         alloy = {
           enable = loki.enable || prometheus.enable;
           zone = "host";
-          allow = monitoringTargets;
+          allow = monitoringTargets ++ lib.optional (prometheus.enable && crowdsec.enable) "crowdsec:8080";
           #? fix the socket UID but keep the upstream DynamicUser sandbox and StateDirectory
           hardening.profile = "off";
           dataDir = null;
@@ -159,7 +166,7 @@ in
         prometheus.exporter.blackbox "apps" {
           config  = ${builtins.toJSON (builtins.toJSON { modules.app = probe; })}
           targets = [
-            ${lib.concatStringsSep "\n    " (lib.mapAttrsToList target routes)}
+            ${lib.concatStringsSep "\n    " (lib.mapAttrsToList target probed)}
           ]
         }
 

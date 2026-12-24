@@ -46,9 +46,10 @@ let
           severity = "critical";
         };
         #? missing pool while Alloy is still reporting, not a second host outage alert
+        #? the collector drops all ZFS metrics while memory_available_bytes is negative, bridge such gaps
         expr = ''
           1 - (
-            max(node_zfs_zpool_state{host="${host}",zpool="${zpool}",state="online"})
+            max(last_over_time(node_zfs_zpool_state{host="${host}",zpool="${zpool}",state="online"}[10m]))
             or 0 * max(${selector host})
           )
         '';

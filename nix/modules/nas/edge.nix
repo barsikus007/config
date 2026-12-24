@@ -218,6 +218,9 @@ in
                   enabled = true;
                   crowdseclapikey = ''{{ env "BOUNCER_KEY_TRAEFIK" }}'';
                   crowdseclapihost = "crowdsec:8080";
+                  #? without CrowdSec keep enforcing the bans fetched so far and let everyone else in
+                  crowdsecMode = "stream";
+                  updateMaxFailure = -1;
                 };
               };
 
