@@ -30,18 +30,22 @@ let
 
   #? build dynamic routers and services from declared `nas.edge.routes`
   nativeRouters = lib.mapAttrs (name: r: {
-    rule = lib.concatMapStringsSep " || " (h: "Host(`${h}`)") (
-      (
-        if r.subdomain == "" then
-          [
-            host
-            "www.${host}"
-          ]
-        else
-          [ "${r.subdomain}.${host}" ]
-      )
-      ++ map (a: "${a}.${host}") r.aliases
-    );
+    #? the router returns requests to the public address of the NAS from its own LAN address: isolated guests would pass as LAN clients
+    rule =
+      lib.concatMapStringsSep " || "
+        (h: "Host(`${h}`)${lib.optionalString r.lanOnly " && !ClientIP(`${cfg.edge.routerIp}`)"}")
+        (
+          (
+            if r.subdomain == "" then
+              [
+                host
+                "www.${host}"
+              ]
+            else
+              [ "${r.subdomain}.${host}" ]
+          )
+          ++ map (a: "${a}.${host}") r.aliases
+        );
     entryPoints = [ "webSecure" ];
     service = name;
     middlewares = lib.optional r.authelia "authelia@file";

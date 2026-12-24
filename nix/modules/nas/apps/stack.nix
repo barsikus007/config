@@ -16,6 +16,7 @@ let
     in
     {
       inherit (a) zone address user;
+      image = a.container.image or null;
       runtime =
         if nspawn then
           "nspawn"

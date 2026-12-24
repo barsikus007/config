@@ -74,6 +74,24 @@ in
               auth.adopt_external_logins = false;
               updates.check = false;
               prompt_caching.cache_ttl = "auto";
+              agent.environment_hint = ''
+                you run as ${app.user} inside the NixOS systemd-nspawn container "hermes" on the NAS
+                your local terminal and file tools operate inside this container, not on the NAS host
+                use nix shell or nix run with flake references such as nixpkgs#<package> for extra tools, not apt, dnf or pacman
+                Nix uses the host daemon through a shared socket; /nix/store is read-only here, never modify it manually
+                use mcp-nixos for Nix package and option lookups
+                keep persistent work in /var/lib/hermes/workspace/ and agent state in /var/lib/hermes/.hermes/
+                the mounted config/ checkout is shared with the host, not a disposable copy
+                system and container configuration is managed outside this container; do not run system builds or switch commands
+              ''
+              + lib.optionalString browserEnabled ''
+                browser-node is a separate NixOS container at ${cfg.apps.browser-node.address}
+                use the configured browser MCP at http://browser-node:${toString cfg.browser-node.mcpPort}/sse for SeleniumBase CDP automation
+                its current IP endpoint is http://${cfg.apps.browser-node.address}:${toString cfg.browser-node.mcpPort}/sse; prefer the hostname over hardcoded IPs
+                the human can use the same headed Chrome through noVNC at ${cfg.edge.routes.browser-node.url}/vnc.html
+                Chrome uses AMD GPU acceleration and keeps cookies and sessions in /var/lib/browser-node/chrome-profile/ on browser-node
+                only the browser MCP port is allowed directly from this container, not the noVNC port
+              '';
               # plugins.entries.hermes-telegram-enhanced.allow_gateway_injection = true;
               # platform_toolsets.telegram = [
               #   "hermes-telegram"

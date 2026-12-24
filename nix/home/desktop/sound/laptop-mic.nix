@@ -21,24 +21,26 @@ in
           "rnnoise#0"
           "speex#0"
           "compressor#0"
-          "autogain#0"
           "limiter#0"
         ];
         "echo_canceller#0"."noise-suppression".enable = false;
         "rnnoise#0"."enable-vad" = true;
         "speex#0" = {
-          #? denoise is on by default at -70 dB; stacked after rnnoise it cut
-          #? whole bands and left metallic-sounding remnants, dereverb added more
-          "enable-denoise" = false;
           "enable-agc" = true;
-          "enable-dereverb" = false;
+          "enable-dereverb" = true;
           "vad".enable = true;
         };
         "compressor#0".mode = "Boosting";
-        #? output preset normalizes to ~-16 LUFS; without this the mic sat ~9 LU below it in recordings
-        "autogain#0".target = -16.0;
-        #? autogain pushes speech peaks past 0 dBFS
-        "limiter#0".threshold = -1.0;
+        "limiter#0" = {
+          #? output preset normalizes to ~-16 LUFS; without this the mic sat ~9 LU below it in recordings
+          #? fixed gain instead of autogain, to keep the original sound
+          "input-gain" = 12.0;
+          "threshold" = -1.0;
+          #? on by default, raises the ceiling back to 0 dBFS
+          "gain-boost" = false;
+          #? without it peaks between samples reached +2.7 dBFS on loud speech
+          "oversampling" = "True Peak/16 bit";
+        };
       };
     };
   };

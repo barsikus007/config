@@ -2,7 +2,7 @@
 
 ## devices
 
-### [Quest 2](./oculus.md)
+### [Quest 2](./quest.md)
 
 ### OnePlus 15
 
@@ -10,7 +10,7 @@
 
 ## instructions
 
-### [YouTube Morphe](./revanced.md)
+### [YouTube Morphe](./morphe.md)
 
 ### [Termux](./termux.md)
 

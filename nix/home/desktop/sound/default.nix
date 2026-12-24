@@ -25,6 +25,10 @@
           blocklist = [ ];
           plugins_order = [ ];
         };
+        input = {
+          blocklist = [ ];
+          plugins_order = [ ];
+        };
       };
     };
   };
