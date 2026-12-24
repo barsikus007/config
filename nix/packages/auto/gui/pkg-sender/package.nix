@@ -29,8 +29,8 @@ let
   version = "1.2.9";
 in
 buildDotnetModule {
-  pname = "pkg-sender";
   inherit version;
+  pname = "pkg-sender";
   src = fetchFromGitHub {
     owner = "Loopayeh";
     repo = "pkg-sender";
@@ -63,8 +63,8 @@ buildDotnetModule {
       ];
       desktopName = "PKG Sender";
       exec = "PkgSender";
-      icon = "pkgsender";
       genericName = "PS4 / PS5 Package Sender";
+      icon = "pkgsender";
     })
   ];
   dotnet-runtime = dotnetCorePackages.runtime_8_0;

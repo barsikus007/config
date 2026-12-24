@@ -1,4 +1,3 @@
-_:
 let
   inherit (import ../../../hosts/ROG14/ids.nix) mic;
 in

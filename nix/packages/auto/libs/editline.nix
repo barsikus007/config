@@ -1,7 +1,4 @@
-{
-  fetchFromGitHub,
-  editline,
-}:
+{ fetchFromGitHub, editline }:
 #! https://github.com/NixOS/nixpkgs/pull/453935
 #? after it lands drop version/src, keep postPatch (ctrl+backspace/delete are missing upstream)
 editline.overrideAttrs (previousAttrs: {

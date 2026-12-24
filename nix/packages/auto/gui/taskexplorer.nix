@@ -15,14 +15,16 @@
 stdenv.mkDerivation (finalAttrs: {
   pname = "taskexplorer";
   version = "2.1.1";
-
   src = fetchFromGitHub {
     owner = "DavidXanatos";
     repo = "TaskExplorer";
     tag = "v${finalAttrs.version}";
     hash = "sha256-oIdGgNFujNIhqAzvJxxjRsSv2YcBEat8L+MKM9ij0gE=";
   };
-
+  postPatch = ''
+    substituteInPlace TaskExplorer/CMakeLists.txt \
+      --replace-fail 'set(TE_GUI_RPATH "$ORIGIN")' 'set(TE_GUI_RPATH "''${CMAKE_INSTALL_RPATH}")'
+  '';
   nativeBuildInputs = [
     cmake
     ninja
@@ -31,25 +33,17 @@ stdenv.mkDerivation (finalAttrs: {
     qt6.qttools
     copyDesktopItems
   ];
-
   buildInputs = [
     qt6.qtbase
     qt6.qtsvg
     elfutils
     libx11
   ];
-
-  postPatch = ''
-    substituteInPlace TaskExplorer/CMakeLists.txt \
-      --replace-fail 'set(TE_GUI_RPATH "$ORIGIN")' 'set(TE_GUI_RPATH "''${CMAKE_INSTALL_RPATH}")'
-  '';
-
   cmakeFlags = [
     "-DTE_BUNDLE_QT=OFF"
     "-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON"
     "-DCMAKE_INSTALL_RPATH=${placeholder "out"}/lib"
   ];
-
   installPhase = ''
     runHook preInstall
 
@@ -77,7 +71,6 @@ stdenv.mkDerivation (finalAttrs: {
 
     runHook postInstall
   '';
-
   desktopItems = [
     (makeDesktopItem {
       name = "TaskExplorer";
@@ -98,7 +91,6 @@ stdenv.mkDerivation (finalAttrs: {
       ];
     })
   ];
-
   meta = {
     description = "Advanced task manager and process explorer for Linux and Windows";
     homepage = "https://github.com/DavidXanatos/TaskExplorer";

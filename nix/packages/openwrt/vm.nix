@@ -1,7 +1,4 @@
-{
-  pkgs,
-  baseImage,
-}:
+{ pkgs, baseImage }:
 
 pkgs.writeShellApplication {
   name = "openwrt-vm";
