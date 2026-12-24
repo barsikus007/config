@@ -9,7 +9,6 @@ let
   cfg = config.nas;
   immichCfg = cfg.immich;
   app = cfg.apps.immich;
-  pg = cfg.apps.postgres;
   rocm = immichCfg.hwaccelMl == "rocm";
 in
 {
@@ -17,10 +16,7 @@ in
     {
       #? postgres, ML and the album creator follow immich
       nas.apps = {
-        postgres = {
-          enable = lib.mkDefault app.enable;
-          units = [ "postgresql" ];
-        };
+        postgres.enable = lib.mkIf app.enable true;
 
         immich = {
           allow = lib.optional rocm "immich-ml:3003";
@@ -81,10 +77,6 @@ in
         };
       };
     }
-
-    (lib.mkIf pg.enable {
-      services.postgresql.dataDir = "${pg.dataDir}/${config.services.postgresql.package.psqlSchema}";
-    })
 
     (lib.mkIf app.enable {
       services.immich = {
