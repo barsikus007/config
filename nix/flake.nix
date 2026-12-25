@@ -215,57 +215,7 @@
       #? https://github.com/NixOS/nixpkgs/blob/dd04fdc9695de5d20a797338695de926900211c2/flake.nix#L64
       nixosConfigurations."ROG14" = nixpkgs.lib.nixosSystem {
         specialArgs = mkSpecialArgs "ogurez";
-        modules = [
-          ./hosts/ROG14/configuration.nix
-
-          ./modules/hardware/logi-mx3.nix
-          ./modules/hardware/xbox.nix
-          ./modules/hardware/gamepad-kbd.nix
-          ./modules/hardware/esp32.nix
-
-          ./modules/nix-ld.nix
-          ./modules/containers
-          ./modules/network.nix
-          ./modules/swap.nix
-          ./modules/java.nix
-          ./modules/stylix.nix
-          ./modules/security.nix
-          ./modules/wireguard/client.nix
-          ./modules/proxy-client.nix
-          ./modules/android.nix
-          ./modules/diagnostic.nix
-          ./modules/printer.nix
-
-          ./modules/desktop/manager/noctalia-niri.nix
-          ./modules/desktop/sound
-          ./modules/desktop/sound/popping-fix.nix
-          ./modules/desktop/sound/laptop-mic.nix
-          ./modules/desktop/sound/usb-events.nix
-
-          ./modules/gui/games.nix
-          # ./modules/gui/vr.nix
-          ./modules/gui/throne.nix
-          ./modules/gui/remote.nix
-          ./modules/gui/waydroid.nix
-          ./modules/gui/gsr-replay.nix
-
-          ./modules/vm
-          ./modules/vm/gui.nix
-          ./modules/vm/vfio
-
-          ./modules/services/network-filesystems/samba/local-share.nix
-          # ./modules/services/hyprwhspr.nix
-          ./modules/services/whisrs.nix
-          ({ lib, pkgs, ... }: {
-            programs.nh.clean.enable = lib.mkForce false;
-
-            environment.systemPackages = with pkgs; [
-              flakePackages.hytale
-              flakePackages.libspeedhack
-              # flakePackages.kompas3d-fhs
-            ];
-          })
-        ];
+        modules = [ ./hosts/ROG14/configuration.nix ];
       };
 
       nixosConfigurations."NAS" = nixpkgs.lib.nixosSystem {

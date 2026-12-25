@@ -44,6 +44,7 @@ with pkgs;
   devenv
   devbox
 
+  # flakePackages.kompas3d-fhs
   blender
   # TODO: local cache instance
   # (blender.override {

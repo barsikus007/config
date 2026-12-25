@@ -1,4 +1,5 @@
 {
+  lib,
   pkgs,
   config,
   inputs,
@@ -33,7 +34,16 @@ in
 {
   imports = [
     inputs.disko.nixosModules.disko
+
+    ./impermanence.nix
+    ../../modules/zfs
+    ../../modules/zfs/backup-source.nix
+    ../../modules/zfs/hibernate.nix
   ];
+
+  services.sanoid.datasets = lib.genAttrs [ "zroot/persistent" ] (_: {
+    use_template = [ "default" ];
+  });
 
   disko.devices = {
     disk = {

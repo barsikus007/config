@@ -26,7 +26,6 @@
     ./impermanence.nix
     ./sops.nix
 
-    ../../modules/systemd-boot.nix
     ../../modules/zfs
     ../../modules/zfs/backup-target.nix
 

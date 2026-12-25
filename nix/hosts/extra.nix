@@ -5,6 +5,7 @@
   imports = [
     ./.
     ../modules/locale.nix
+    ../modules/systemd-boot.nix
   ];
 
   #! 150Mb

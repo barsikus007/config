@@ -9,7 +9,10 @@ in
     ./extra.nix
 
     ../modules/cool-boot.nix
+    ../modules/services/power-profiles.nix
   ];
+
+  services.power-profiles-daemon.enable = lib.mkDefault true;
 
   hardware.bluetooth.enable = true;
 
