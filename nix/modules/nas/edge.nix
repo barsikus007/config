@@ -203,10 +203,8 @@ in
                 };
 
                 secure-headers.headers = {
-                  # stsSeconds: 31536000
-                  # stsIncludeSubdomains: true
+                  stsSeconds = 31536000; # 1y
                   contentTypeNosniff = true;
-                  browserXssFilter = true;
                   #! keep on a single line: a trailing newline makes the value invalid and Go silently drops the header on HTTP/2
                   contentSecurityPolicy = "frame-ancestors 'self' https://${host} https://www.${host}";
                   referrerPolicy = "same-origin";

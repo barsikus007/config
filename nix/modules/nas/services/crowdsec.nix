@@ -36,7 +36,6 @@ in
 
         # ? https://app.crowdsec.net/hub/author/crowdsecurity/collections/smb
         # ? https://app.crowdsec.net/hub/author/crowdsecurity/collections/nextcloud
-        # ? gauth-fr/immich
         hub.collections = [
           #? linux includes sshd and syslog-logs (sets program and message for non-syslog input)
           #? its s02 parsers also match auth logs, not just HTTP access and error logs
@@ -45,6 +44,7 @@ in
           "crowdsecurity/traefik"
           "LePresidente/authelia"
           "LePresidente/jellyfin"
+          "gauth-fr/immich"
         ];
         #? match the Docker image: skip private IPv4 and loopback addresses
         hub.parsers = [ "crowdsecurity/whitelists" ];
@@ -61,21 +61,22 @@ in
 
           #? Alloy sends the journal MESSAGE to Loki without a syslog header, so labels.type names the program
           acquisitions =
-            map
-              (type: {
+            lib.mapAttrsToList
+              (type: service: {
                 source = "loki";
                 url = "http://loki:3100/";
                 #? Loki needs over a minute after a boot, the local API answers meanwhile
                 wait_for_ready = "10m";
-                query = ''{service_name="${type}"}'';
+                query = ''{service_name="${service}"}'';
                 labels = { inherit type; };
               })
-              [
-                "traefik"
-                "authelia"
-                "jellyfin"
-                "sshd"
-              ];
+              {
+                traefik = "traefik";
+                authelia = "authelia";
+                jellyfin = "jellyfin";
+                sshd = "sshd";
+                immich = "immich-server";
+              };
 
           config = {
             config_paths.data_dir = app.dataDir;
