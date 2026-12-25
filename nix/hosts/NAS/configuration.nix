@@ -62,7 +62,7 @@
       loki.enable = true;
       grafana.enable = true;
       prometheus.enable = true;
-      filebrowser.enable = true;
+      copyparty.enable = true;
       glances.enable = true;
       scrutiny.enable = true;
       jellyfin.enable = true;

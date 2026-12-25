@@ -127,14 +127,6 @@ in
       };
     };
 
-    filebrowser = {
-      root = mkOption {
-        type = types.str;
-        default = config.nas.storageDir;
-        description = "Root storage directory for FileBrowser";
-      };
-    };
-
     immich = {
       hwaccelMl = mkOption {
         type = types.enum [
