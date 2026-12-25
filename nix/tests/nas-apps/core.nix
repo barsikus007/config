@@ -150,7 +150,7 @@ let
   failed = failures (
     extra (invalid {
       influxdb = { };
-      gitlab = { };
+      app774 = { };
       d1.ip = 30;
       d2.ip = 30;
       both = {
@@ -375,7 +375,7 @@ check {
     && !(manual.systemd.timers ? podman-auto-update)
     && manual.virtualisation.oci-containers.containers.a-b.labels == { test = "keep"; };
   "explicit address clash" = rejects "d1, d2" "trusted/30";
-  "hash collision" = rejects "gitlab, influxdb" "trusted/175";
+  "hash collision" = rejects "app774, influxdb" "trusted/175";
   "one runtime per app" = rejects "nas.apps.both" "mutually exclusive";
   "gateway address" = rejects "nas.apps.gw" "gateway";
   "one account per app" = rejects "t1, t2" "shared";

@@ -27,7 +27,7 @@ in
         silenceForceUserPassResetWarning = true;
 
         settings = {
-          #? listen on all interfaces for LDAP queries (host services + docker containers like gitlab)
+          #? listen on all interfaces for LDAP queries (host services + containers)
           ldap_host = "0.0.0.0";
 
           #? WebUI bound to lldap's dedicated loopback IP

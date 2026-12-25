@@ -36,7 +36,7 @@ in
 
         # ? https://app.crowdsec.net/hub/author/crowdsecurity/collections/smb
         # ? https://app.crowdsec.net/hub/author/crowdsecurity/collections/nextcloud
-        # ? timokoessler/gitlab gauth-fr/immich
+        # ? gauth-fr/immich
         hub.collections = [
           #? linux includes sshd and syslog-logs (sets program and message for non-syslog input)
           #? its s02 parsers also match auth logs, not just HTTP access and error logs

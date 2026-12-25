@@ -80,7 +80,7 @@ ports = f: { inherit (f) allowedTCPPorts allowedUDPPorts allowedTCPPortRanges al
   - if the service name differs from the app name, set `units`
   - if a native app needs no private state, set `dataDir = null;` to skip directory creation
   - the default `moderate` profile keeps the host filesystem visible, `strict` hides paths outside the bind mounts
-- use [`container`](services/gitlab.nix) for Podman if the app needs a specific image or a newer version than nixpkgs offers
+- use [`container`](services/tubesync.nix) for Podman if the app needs a specific image or a newer version than nixpkgs offers
 - use [`nspawn.config`](services/browser-node.nix) for a separate NixOS guest
   - the guest inherits the host `system.stateVersion` by default
   - it uses the host app UID and GID and mounts `dataDir` at `/var/lib/<name>/` for writes
@@ -102,7 +102,7 @@ ports = f: { inherit (f) allowedTCPPorts allowedUDPPorts allowedTCPPortRanges al
 
 for a new name without the old `ip` and `dataDir`, or for a new `zone`
 
-- Podman apps can own files as other users of the image, like GitLab, and `chown` below skips them
+- Podman apps can own files as other users of the image, and `chown` below skips them
   - when you rename such an app, keep the old `ip` and skip steps 4 and 5
   - do not move it to another `zone` this way
 
@@ -206,7 +206,6 @@ LLDAP goes first, the other apps take accounts from it. `<fqdn>` is `networking.
 
 1. sign in as the LDAP admin at `https://lldap.<fqdn>`
 2. create accounts under **Users**
-3. create the `git_user` group and add only users who need GitLab access
 
 ### [Nextcloud](services/nextcloud.nix)
 
@@ -272,6 +271,12 @@ albums from folders come from [`immich-album-creator`](https://github.com/Salvox
    ```sh
    sudo podman exec --env UNATTENDED=1 immich-album-creator /script/immich_auto_album.sh
    ```
+
+### [Forgejo](services/forgejo.nix)
+
+1. open `https://git.<fqdn>` first, the first account to sign in through Authelia becomes the admin
+2. to back up a repository, choose **New migration > GitHub** and check **This repository will be a mirror**
+3. to clone over SSH, add the key in **Settings > SSH / GPG keys**
 
 ### [Hermes](services/hermes.nix)
 

@@ -137,7 +137,6 @@ check (
     "direct clients can reach LDAP, monitoring and Immich" =
       lib.all (name: lib.elem "lldap:3890" apps.${name}.allow) [
         "authelia"
-        "gitlab"
         "jellyfin"
       ]
       && lib.elem "immich:2283" apps.immich-album-creator.allow

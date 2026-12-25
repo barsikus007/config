@@ -73,7 +73,7 @@
       browser-node.enable = true;
       omniroute.enable = true;
       tubesync.enable = true;
-      gitlab.enable = true;
+      forgejo.enable = true;
       home-assistant.enable = true;
       browser.enable = true;
     };

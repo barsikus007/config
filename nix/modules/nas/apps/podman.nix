@@ -161,7 +161,7 @@ in
         ];
 
     systemd.tmpfiles.rules = lib.concatMap (
-      #? ":" applies only on creation: GitLab opens its volumes to its own users at start, a deploy must not close them again
+      #? ":" applies only on creation: an image may open its volumes to its own users at start, a deploy must not close them again
       a: map (d: "d ${d} :0750 :${a.user} :${a.group} -") (volumeDirs a)
     ) (lib.attrValues podman);
 
