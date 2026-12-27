@@ -16,9 +16,8 @@ shopt -s histappend
 #? If not running interactively, don't do anything
 case $- in
   (*i*) ;;
-  (*) return;;
+  (*) return ;;
 esac
-
 
 alias ip='ip -color=auto'
 alias lzdu='curl https://raw.githubusercontent.com/jesseduffield/lazydocker/master/scripts/install_update_linux.sh | bash'
@@ -28,7 +27,7 @@ alias ll=lllazy
 alias l=llazy
 
 #? editor
-if hash nvim &> /dev/null; then
+if hash nvim &>/dev/null; then
   alias editor=nvim
   export EDITOR=nvim
   export VISUAL=nvim
@@ -36,29 +35,29 @@ if hash nvim &> /dev/null; then
 fi
 
 #? https://starship.rs/guide/#🚀-installation
-if hash starship &> /dev/null; then
+if hash starship &>/dev/null; then
   eval "$(starship init bash)"
 fi
 
 #? https://yazi-rs.github.io/docs/quick-start/
-if hash yazi &> /dev/null; then
+if hash yazi &>/dev/null; then
   function y() {
     local tmp="$(mktemp -t "yazi-cwd.XXXXXX")" cwd
     yazi "$@" --cwd-file="$tmp"
-    IFS= read -r -d '' cwd < "$tmp"
+    IFS= read -r -d '' cwd <"$tmp"
     [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && builtin cd -- "$cwd"
     rm --force -- "$tmp"
   }
 fi
 
 #? pager
-if hash batcat &> /dev/null; then
+if hash batcat &>/dev/null; then
   alias bat=batcat
   alias cat=batcat
   export PAGER=batcat
 fi
-if hash bat &> /dev/null; then
-  unalias bat &> /dev/null
+if hash bat &>/dev/null; then
+  unalias bat &>/dev/null
   alias cat=bat
   export PAGER=bat
 fi
@@ -69,10 +68,10 @@ export GOBIN="$HOME/go/bin"
 export PATH="$GOBIN:$PATH"
 #? rust
 # shellcheck source=/dev/null
-source "$HOME/.cargo/env" &> /dev/null
+source "$HOME/.cargo/env" &>/dev/null
 
 #? https://junegunn.github.io/fzf/shell-integration/
-if hash fzf &> /dev/null; then
+if hash fzf &>/dev/null; then
   _FZF_VERSION=$(fzf --version | awk '{print $1}')
   _FZF_VERSION_MAJOR=$(echo "$_FZF_VERSION" | cut --delimiter=. --fields=1)
   _FZF_VERSION_MINOR=$(echo "$_FZF_VERSION" | cut --delimiter=. --fields=2)
@@ -95,6 +94,6 @@ if hash fzf &> /dev/null; then
 fi
 
 #? https://github.com/ajeetdsouza/zoxide#installation
-if hash zoxide &> /dev/null; then
+if hash zoxide &>/dev/null; then
   eval "$(zoxide init --cmd cd bash)"
 fi

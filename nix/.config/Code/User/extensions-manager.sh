@@ -2,7 +2,7 @@
 # shellcheck shell=bash
 set -euo pipefail
 
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &> /dev/null && pwd)"
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" &>/dev/null && pwd)"
 
 EXTENSIONS=$(nix eval --json --apply 'f: let r = f {}; in { inherit (r) all inNixpkgs; }' --file "$DIR/extensions.nix")
 

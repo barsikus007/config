@@ -1,6 +1,6 @@
 #!/bin/sh
 # shellcheck disable=SC2016
-set -e
+set -o errexit -o nounset
 
 #? extracts git config from nixosConfigurations.ROG14 into cross-platform INI,
 #? filtering out store paths and empty sections
@@ -30,6 +30,6 @@ mkdir --parents ./linux/.config/git
     in
     lib.generators.toGitINI clean
   '
-} > ./linux/.config/git/config
+} >./linux/.config/git/config
 
 git add ./linux/.config/git/config

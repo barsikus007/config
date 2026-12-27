@@ -25,7 +25,9 @@ if [ "$#" -gt 0 ]; then
     esac
   done
 else
-  command -v jq >/dev/null || { echo "jq required" >&2; exit 1; }
+  command -v jq >/dev/null || {
+    echo "jq required" >&2; exit 1
+  }
   #? discover all configurations from flake outputs
   if nixos_json=$(nix eval --json "${FLAKE_DIR}#nixosConfigurations" --apply builtins.attrNames 2>/dev/null); then
     while IFS= read -r host; do
@@ -55,7 +57,7 @@ tmp_dir=$(mktemp --directory)
 trap 'rm --recursive --force "$tmp_dir"' EXIT
 
 #? glob patterns to skip when auto-discovering targets; explicitly passed targets are never skipped
-read -r -a SKIP_PATTERNS <<< "${EVAL_SKIP:-coolvm* *Iso* nixOnDroid*}"
+read -r -a SKIP_PATTERNS <<<"${EVAL_SKIP:-coolvm* *Iso* nixOnDroid*}"
 
 #? filter out skipped targets
 if [ "$#" -eq 0 ]; then
@@ -114,11 +116,11 @@ for target in "${targets[@]}"; do
 
   #? unlike `nix eval`, path-info reads the flake eval cache, so later `nix build` of the same attr skips re-evaluation
   if timeout --kill-after=10s "$timeout_sec" nix path-info --derivation --show-trace "${extra_flags[@]}" "$eval_attr" >/dev/null 2>"$err_file"; then
-    duration=$(( $(date +%s) - start_time ))
+    duration=$(($(date +%s) - start_time))
     printf '\033[32m[OK]\033[0m (%ds)\n' "$duration"
     passed=$((passed + 1))
   else
-    duration=$(( $(date +%s) - start_time ))
+    duration=$(($(date +%s) - start_time))
     printf '\033[31m[FAIL]\033[0m (%ds)\n' "$duration"
     failed=$((failed + 1))
     failed_targets+=("$target")
@@ -141,11 +143,11 @@ if [ "$failed" -gt 0 ]; then
       cat "${tmp_dir}/${ft}.err"
       printf '\n```\n\n'
     done
-  } > "$report_file"
+  } >"$report_file"
 
   #? append report to GitHub Actions summary when running in CI
   if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
-    cat "$report_file" >> "$GITHUB_STEP_SUMMARY"
+    cat "$report_file" >>"$GITHUB_STEP_SUMMARY"
   fi
 
   printf '\033[31mreport saved to %s\033[0m\n' "$report_file"

@@ -33,9 +33,11 @@ nix_pkgs_only() {
   #? the plan goes to stderr; anchoring on .drv keeps the build section, since fetched entries are out paths
   #? one package yields several drv (fhsenv/bwrap/init wrappers, same name under a different hash), so collapse by name
   local opts=()
-  [[ ${1:-} == -f ]] && { opts=(--option eval-cache false); shift; }
-  /run/current-system/sw/bin/nix build --dry-run "${opts[@]}" "$@" 2>&1 \
-    | awk '
+  [[ ${1:-} == -f ]] && {
+    opts=(--option eval-cache false); shift
+  }
+  /run/current-system/sw/bin/nix build --dry-run "${opts[@]}" "$@" 2>&1 |
+    awk '
         BEGIN { RS = "[[:space:]]+" }
         !match($0, /\/nix\/store\/[a-z0-9]+-([^[:space:]]+)\.drv/, drv) { next }
         { $0 = drv[1] }
@@ -51,7 +53,9 @@ nix_pkgs_only_host() {
   #? same, targeting the current host toplevel (or pass a hostname: nix_pkgs_only_host KBH)
   #? -f forwards the fresh-eval flag: nix_pkgs_only_host -f [hostname]
   local fresh=()
-  [[ ${1:-} == -f ]] && { fresh=(-f); shift; }
+  [[ ${1:-} == -f ]] && {
+    fresh=(-f); shift
+  }
   nix_pkgs_only "${fresh[@]}" "${NH_FLAKE:-.}#nixosConfigurations.${1:-$HOST}.config.system.build.toplevel"
 }
 
@@ -136,7 +140,7 @@ nix_build_time() {
   local packages=()
   while [[ $# -gt 0 ]]; do
     case $1 in
-      (--since|--until)
+      (--since | --until)
         if [[ -z ${2:-} ]] || ! bound=$(nix_build_time_parse_date "$2"); then
           printf 'nix_build_time: invalid %s date: %s\n' "$1" "${2:-}" >&2
           return 1
@@ -181,20 +185,20 @@ nix_build_time() {
     return 1
   fi
   if [[ -n $top ]]; then
-    nix_build_time_rows "$csv" "$since_utc" "$until_utc" \
-      | awk --field-separator=, '{print $2, $4}' \
-      | nix_build_time_medians \
-      | sort --key=1,1nr --key=3,3 \
-      | awk --assign="limit=$top" 'NR <= limit' \
-      | while read -r med count name; do
-          printf '%s\t%s (%d build%s)\n' "$(nix_build_time_fmt "$med")" "$name" "$count" "$([[ $count -gt 1 ]] && printf s)"
-        done
+    nix_build_time_rows "$csv" "$since_utc" "$until_utc" |
+      awk --field-separator=, '{print $2, $4}' |
+      nix_build_time_medians |
+      sort --key=1,1nr --key=3,3 |
+      awk --assign="limit=$top" 'NR <= limit' |
+      while read -r med count name; do
+        printf '%s\t%s (%d build%s)\n' "$(nix_build_time_fmt "$med")" "$name" "$count" "$([[ $count -gt 1 ]] && printf s)"
+      done
     return
   fi
   if ((${#packages[@]} == 0)); then
-    nix_build_time_rows "$csv" "$since_utc" "$until_utc" \
-      | sort --field-separator=, --key=3,3 \
-      | nix_build_time_print_rows
+    nix_build_time_rows "$csv" "$since_utc" "$until_utc" |
+      sort --field-separator=, --key=3,3 |
+      nix_build_time_print_rows
     return
   fi
   for arg in "${packages[@]}"; do
@@ -219,7 +223,7 @@ nnn() {
     prefetched=$(command nix flake prefetch --json "$flake") &&
     snapshot=$(jq --raw-output --exit-status '
       "path:\(.storePath)" + (if .locked.dir then "?dir=" + (.locked.dir | @uri) else "" end)
-    ' <<< "$prefetched") &&
+    ' <<<"$prefetched") &&
     nh os switch "$snapshot" --keep-going --no-write-lock-file "$@"; then
     notify-send 'System build success' && exec "$SHELL"
   fi
@@ -370,4 +374,3 @@ nix_ssh_env() {
 
 alias nsm=nix_ssh_mount
 alias nse=nix_ssh_env
-

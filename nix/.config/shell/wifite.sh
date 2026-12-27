@@ -26,14 +26,14 @@ prepare_wifi() {
     # stop if any
     sudo airmon-ng stop "$iface"mon
     sudo ip link set "$iface" down
-    echo "Old region was $(iw reg get)"  # TODO: WIP
+    echo "Old region was $(iw reg get)" # TODO: WIP
     sudo iw reg set "$new_region"
-    echo "New region is $(iw reg get)"  # TODO: WIP
+    echo "New region is $(iw reg get)" # TODO: WIP
     # sudo iw phy $iface_iw reg set $new_region  # TODO: https://hackware.ru/?p=4125
     iw dev "$iface" get power_save
     sudo iw dev "$iface" set power_save off
     iw dev "$iface" get power_save
-    sudo iw dev "$iface" set txpower fixed 30mBm  # TODO: WIP
+    sudo iw dev "$iface" set txpower fixed 30mBm # TODO: WIP
     sudo ip link set "$iface" up
     iw dev
     sudo airmon-ng check kill

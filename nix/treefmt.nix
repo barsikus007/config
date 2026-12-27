@@ -133,6 +133,7 @@ pkgs.treefmt.withConfig {
     statix
     pedantix
     nixfmt
+    shfmt
   ];
   settings = {
     on-unmatched = "info";
@@ -164,6 +165,28 @@ pkgs.treefmt.withConfig {
           pedantixConfig
         ];
         priority = 1;
+      };
+      shfmt = {
+        command = "shfmt";
+        includes = [
+          "*.sh"
+          "*.bash"
+          "*.zsh"
+          ".envrc"
+          "**/.zshrc"
+          "**/.profile"
+        ];
+        excludes = [
+          "linux/.config/shell/aliases.sh"
+          "linux/.config/shell/script-aliases.sh"
+          "linux/.config/shell/soft-envs.sh"
+        ];
+        options = [
+          "--write"
+          "--indent"
+          "2"
+          "--case-indent"
+        ];
       };
     };
   };

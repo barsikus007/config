@@ -385,6 +385,8 @@ in
       ExecStop =
         let
           save-on-stop = pkgs.writeShellScript "gsr-ui-save-on-stop" ''
+            set -o errexit -o nounset -o pipefail
+
             action="$(${notify} \
               --expire-time=5000 \
               --action=default="Save replay" \

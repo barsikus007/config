@@ -6,8 +6,7 @@ sleep 10
 
 get_fn_type() {
   # get currently active function name
-  if ls /config/usb_gadget/g1/configs/b.1/function* > /dev/null 2>&1
-  then
+  if ls /config/usb_gadget/g1/configs/b.1/function* >/dev/null 2>&1; then
     echo "function"
   else
     echo "f"
@@ -15,7 +14,6 @@ get_fn_type() {
 }
 
 fn_type=$(get_fn_type)
-
 
 get_chkfn() {
   # get currently active function name
@@ -25,7 +23,7 @@ get_chkfn() {
 get_last_fn() {
   # get currently free function number
   num=$(ls -al /config/usb_gadget/g1/configs/b.1/ | grep -Eo "$fn_type[0-9]+[[:space:]]" | tail -1 | cut -dn -f 3)
-  echo "$fn_type"$((num+1))
+  echo "$fn_type"$((num + 1))
 }
 
 is_mass_storage_present() {
@@ -40,13 +38,12 @@ get_mass_storage_path() {
 
 # save currently active function name
 if [ "$fn_type" = "f" ]; then
-  get_chkfn > /data/adb/.fixdd
+  get_chkfn >/data/adb/.fixdd
 fi
 
 # loop
 # run every 0.5 seconds
-while true
-do
+while true; do
   # check the app is active
   chkapp="$(pgrep -f drivedroid | wc -l)"
   # check if mass storage is active function
@@ -63,7 +60,7 @@ do
     ln -s /config/usb_gadget/g1/functions/mass_storage.0 "/config/usb_gadget/g1/configs/b.1/$(get_last_fn)"
 
     if [ "$fn_type" = "f" ]; then
-      getprop sys.usb.controller > /config/usb_gadget/g1/UDC
+      getprop sys.usb.controller >/config/usb_gadget/g1/UDC
       setprop sys.usb.state cdrom
     fi
   elif [ "$chkapp" -eq "0" ] && [ "$mass_storage_active" -eq "1" ]; then
@@ -78,7 +75,7 @@ do
       chkfrstfn="$(cat /data/adb/.fixdd)"
       ln -s /config/usb_gadget/g1/functions/"$chkfrstfn" /config/usb_gadget/g1/configs/b.1/f1
 
-      ls /sys/class/udc/ | grep -Eo ".*\.dwc3" > /config/usb_gadget/g1/UDC
+      ls /sys/class/udc/ | grep -Eo ".*\.dwc3" >/config/usb_gadget/g1/UDC
       if [ "$chkfrstfn" = "ffs.adb" ]; then
         setprop sys.usb.config adb
       elif [ "$chkfrstfn" = "ffs.mtp" ]; then

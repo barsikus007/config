@@ -13,7 +13,7 @@ claude_reset() {
     .CLAUDE_CODE_AUTO_COMPACT_WINDOW,
     .CLAUDE_CODE_MAX_CONTEXT_TOKENS,
     .CLAUDE_CODE_EFFORT_LEVEL
-  )' "$CLAUDE_CONFIG_FILE" > "$CLAUDE_CONFIG_FILE.tmp" && mv --force "$CLAUDE_CONFIG_FILE.tmp" "$CLAUDE_CONFIG_FILE"
+  )' "$CLAUDE_CONFIG_FILE" >"$CLAUDE_CONFIG_FILE.tmp" && mv --force "$CLAUDE_CONFIG_FILE.tmp" "$CLAUDE_CONFIG_FILE"
 }
 
 claude_grok() {
@@ -32,7 +32,7 @@ claude_grok() {
     | . + {
       CLAUDE_CODE_AUTO_COMPACT_WINDOW: "372000"
     }
-  )' "$CLAUDE_CONFIG_FILE" > "$CLAUDE_CONFIG_FILE.tmp" && mv --force "$CLAUDE_CONFIG_FILE.tmp" "$CLAUDE_CONFIG_FILE"
+  )' "$CLAUDE_CONFIG_FILE" >"$CLAUDE_CONFIG_FILE.tmp" && mv --force "$CLAUDE_CONFIG_FILE.tmp" "$CLAUDE_CONFIG_FILE"
 }
 
 claude_kimi() {
@@ -52,7 +52,7 @@ claude_kimi() {
       CLAUDE_CODE_AUTO_COMPACT_WINDOW: "1000000",
       CLAUDE_CODE_EFFORT_LEVEL: "max"
     }
-  )' "$CLAUDE_CONFIG_FILE" > "$CLAUDE_CONFIG_FILE.tmp" && mv --force "$CLAUDE_CONFIG_FILE.tmp" "$CLAUDE_CONFIG_FILE"
+  )' "$CLAUDE_CONFIG_FILE" >"$CLAUDE_CONFIG_FILE.tmp" && mv --force "$CLAUDE_CONFIG_FILE.tmp" "$CLAUDE_CONFIG_FILE"
 }
 
 claude_gpt() {
@@ -76,7 +76,7 @@ claude_gpt() {
     {
       CLAUDE_CODE_AUTO_COMPACT_WINDOW: "372000"
     }
-  )' "$CLAUDE_CONFIG_FILE" > "$CLAUDE_CONFIG_FILE.tmp" && mv --force "$CLAUDE_CONFIG_FILE.tmp" "$CLAUDE_CONFIG_FILE"
+  )' "$CLAUDE_CONFIG_FILE" >"$CLAUDE_CONFIG_FILE.tmp" && mv --force "$CLAUDE_CONFIG_FILE.tmp" "$CLAUDE_CONFIG_FILE"
 }
 
 claude_gemini() {
@@ -101,5 +101,5 @@ claude_gemini() {
       CLAUDE_CODE_AUTO_COMPACT_WINDOW: "372000",
       CLAUDE_CODE_MAX_CONTEXT_TOKENS: "1000000"
     }
-  )' "$CLAUDE_CONFIG_FILE" > "$CLAUDE_CONFIG_FILE.tmp" && mv --force "$CLAUDE_CONFIG_FILE.tmp" "$CLAUDE_CONFIG_FILE"
+  )' "$CLAUDE_CONFIG_FILE" >"$CLAUDE_CONFIG_FILE.tmp" && mv --force "$CLAUDE_CONFIG_FILE.tmp" "$CLAUDE_CONFIG_FILE"
 }

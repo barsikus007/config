@@ -77,6 +77,8 @@ let
     }
   '';
   initConfig = pkgs.writeShellScript "hyprwhspr-init-config" ''
+    set -o errexit -o nounset -o pipefail
+
     config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}/hyprwhspr-rs"
     ${pkgs.coreutils}/bin/mkdir --parents "$config_dir"
     config_file="$config_dir/config.jsonc"
@@ -239,7 +241,7 @@ let
   #! release the model (~600M) after a quiet spell; an explicit stop also defeats Restart=always,
   #! so the server stays down until the next dictation starts it again
   whisperIdleStop = pkgs.writeShellScript "whisper-server-idle-stop" ''
-    set -u
+    set -o errexit -o nounset -o pipefail
     stamp="${activityStamp}"
     last=$(${pkgs.coreutils}/bin/stat --format %Y "$stamp" 2>/dev/null || echo 0)
     now=$(${pkgs.coreutils}/bin/date +%s)

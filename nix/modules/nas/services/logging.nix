@@ -128,6 +128,8 @@ in
       systemd.services.loki.serviceConfig = {
         TimeoutStartSec = 150;
         ExecStartPost = pkgs.writeShellScript "loki-ready-check" ''
+          set -o errexit -o nounset -o pipefail
+
           for _ in $(seq 1 120); do
             if ${pkgs.curl}/bin/curl --silent --fail http://127.0.0.1:3100/ready >/dev/null 2>&1; then
               exit 0

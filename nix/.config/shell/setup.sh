@@ -53,10 +53,9 @@ u() {
   return 1
 }
 
-
 confirm() {
   printf "%s [Y/n] " "$1"
-  read -r resp < /dev/tty
+  read -r resp </dev/tty
   if [ "$resp" = "" ] || [ "$resp" = "Y" ] || [ "$resp" = "y" ] || [ "$resp" = "yes" ]; then
     return 0
   fi
@@ -119,7 +118,10 @@ setup_user() {
       case "$(uname --machine)" in
         (x86_64) bun_arch=x64 ;;
         (aarch64) bun_arch=aarch64 ;;
-        (*) echo "no bun build for $(uname --machine)"; bun_arch='' ;;
+        (*)
+          echo "no bun build for $(uname --machine)"
+          bun_arch=''
+          ;;
       esac
       if [ -n "$bun_arch" ]; then
         tmpfile=$(mktemp --suffix .zip)
@@ -163,8 +165,8 @@ setup_ubuntu() {
     if [ ! -f /etc/apt/sources.list.d/nala-sources.list ]; then
       sudo nala fetch --auto
     fi
-    u && \
-    sudo nala install $soft_unix $soft_base $soft_add $soft_add_ubuntu --assume-yes
+    u &&
+      sudo nala install $soft_unix $soft_base $soft_add $soft_add_ubuntu --assume-yes
     confirm "Do you want to remove $soft_to_purge?" && sudo nala purge $soft_to_purge --assume-yes
     setup_linux
   )
@@ -177,8 +179,8 @@ setup_termux() {
     soft_add_termux="tsu termux-api $soft_add_termux"
     echo "Installing $soft_unix $soft_base $soft_add $soft_add_termux..."
     pkg install root-repo
-    u && \
-    pkg install $soft_unix $soft_base $soft_add $soft_add_termux --assume-yes
+    u &&
+      pkg install $soft_unix $soft_base $soft_add $soft_add_termux --assume-yes
     setup_user
 
     #? https://github.com/lsd-rs/lsd/issues/423
@@ -194,10 +196,9 @@ setup_termux() {
   )
 }
 
-
 #? ls replacement
 llalias() {
-  if hash eza &> /dev/null; then
+  if hash eza &>/dev/null; then
     alias ll=ezall
     alias l=ezal
   else

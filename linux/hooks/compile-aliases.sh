@@ -1,6 +1,6 @@
 #!/bin/sh
 # shellcheck disable=SC2016
-set -e
+set -o errexit -o nounset
 
 #? nix code was borrowed from home modules itself
 
@@ -17,11 +17,10 @@ set -e
       ))
   '
   echo
-} > ./linux/.config/shell/aliases.sh
+} >./linux/.config/shell/aliases.sh
 
 chmod +x ./linux/.config/shell/aliases.sh
 git add ./linux/.config/shell/aliases.sh
-
 
 # nix eval --impure --raw --expr '
 #   with import <nixpkgs> { };

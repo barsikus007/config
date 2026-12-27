@@ -27,7 +27,7 @@ let
       export XDG_DATA_DIRS="${pkgs.gsettings-desktop-schemas}/share/gsettings-schemas/${pkgs.gsettings-desktop-schemas.name}:${pkgs.gtk3}/share/gsettings-schemas/${pkgs.gtk3.name}:$XDG_DATA_DIRS"
     '';
     runScript = pkgs.writeShellScript "hytale-launcher-wrapper" ''
-      set -e
+      set -o errexit -o nounset -o pipefail
 
       LAUNCHER_DIR="$HOME/.local/share/hytale-launcher"
       LAUNCHER_BIN="$LAUNCHER_DIR/hytale-launcher"

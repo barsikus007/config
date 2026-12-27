@@ -39,8 +39,8 @@ status_ipad() {
 }
 
 case "${1:-toggle}" in
-  (on|enable|1) enable_ipad ;;
-  (off|disable|revert|0) disable_ipad ;;
+  (on | enable | 1) enable_ipad ;;
+  (off | disable | revert | 0) disable_ipad ;;
   (status) status_ipad ;;
   (toggle)
     if active; then

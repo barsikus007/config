@@ -67,6 +67,8 @@ let
 
   #? whisrs rewrites this file itself (`whisrs config`), so a copy, not a store symlink
   initConfig = pkgs.writeShellScript "whisrs-init-config" ''
+    set -o errexit -o nounset -o pipefail
+
     config_dir="''${XDG_CONFIG_HOME:-$HOME/.config}/whisrs"
     ${pkgs.coreutils}/bin/mkdir --parents "$config_dir"
     config_file="$config_dir/config.toml"

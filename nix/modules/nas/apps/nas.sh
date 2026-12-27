@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+set -o errexit -o nounset -o pipefail
+
 registry=/etc/nas/apps.json
 
 usage() {
@@ -6,10 +8,10 @@ usage() {
   exit 2
 }
 
-if (( $# == 0 )) && [[ -t 0 && -t 1 ]]; then
+if (($# == 0)) && [[ -t 0 && -t 1 ]]; then
   printf -v nas '%q' "$0"
   admin=$nas
-  if (( EUID != 0 )); then
+  if ((EUID != 0)); then
     admin="sudo $nas"
   fi
   restart="
@@ -27,7 +29,7 @@ if (( $# == 0 )) && [[ -t 0 && -t 1 ]]; then
   exit
 fi
 
-if (( $# == 0 )); then
+if (($# == 0)); then
   mapfile -t units < <(jq --raw-output '.[].units[]' "$registry")
   #? systemctl separates the results with blank lines, in argument order
   systemctl show --property=ActiveState --value -- "${units[@]/%/.service}" |
@@ -43,7 +45,7 @@ if (( $# == 0 )); then
   exit
 fi
 
-(( $# >= 2 )) || usage
+(($# >= 2)) || usage
 command=$1
 name=$2
 shift 2
@@ -54,28 +56,28 @@ app=$(jq --compact-output --exit-status --arg name "$name" '.[$name]' "$registry
 
 case "$command" in
   (logs)
-    if (( $# == 1 )) && [[ $1 == -f || $1 == --follow ]]; then
+    if (($# == 1)) && [[ $1 == -f || $1 == --follow ]]; then
       set -- --follow
-    elif (( $# == 1 )) && [[ $1 =~ ^--lines=[0-9]+$ ]]; then
+    elif (($# == 1)) && [[ $1 =~ ^--lines=[0-9]+$ ]]; then
       set -- "$1" --no-pager
-    elif (( $# )); then
+    elif (($#)); then
       usage
     fi
-    exec journalctl "$@" "_SYSTEMD_SLICE=$(jq --raw-output .slice <<< "$app")"
+    exec journalctl "$@" "_SYSTEMD_SLICE=$(jq --raw-output .slice <<<"$app")"
     ;;
   (restart)
-    (( $# == 0 )) || usage
-    mapfile -t units < <(jq --raw-output '.units[]' <<< "$app")
+    (($# == 0)) || usage
+    mapfile -t units < <(jq --raw-output '.units[]' <<<"$app")
     exec systemctl restart -- "${units[@]/%/.service}"
     ;;
   (sh)
-    (( $# == 0 )) || usage
-    case $(jq --raw-output .runtime <<< "$app") in
+    (($# == 0)) || usage
+    case $(jq --raw-output .runtime <<<"$app") in
       (podman) exec podman exec --interactive --tty "$name" sh ;;
       (nspawn) exec machinectl shell "$name" ;;
       (native)
-        shell=(runuser --user "$(jq --raw-output .user <<< "$app")" -- /bin/sh)
-        if [[ $(jq --raw-output .zone <<< "$app") == host ]]; then
+        shell=(runuser --user "$(jq --raw-output .user <<<"$app")" -- /bin/sh)
+        if [[ $(jq --raw-output .zone <<<"$app") == host ]]; then
           exec "${shell[@]}"
         fi
         exec nsenter --net="/run/netns/$name" -- "${shell[@]}"

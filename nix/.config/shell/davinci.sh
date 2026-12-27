@@ -28,7 +28,7 @@ davinci_build() {
 
   local reqs_file
   reqs_file=$(mktemp)
-  if ! nix-store --query --requisites "$out_path" | sort --unique > "$reqs_file" || [ ! -s "$reqs_file" ]; then
+  if ! nix-store --query --requisites "$out_path" | sort --unique >"$reqs_file" || [ ! -s "$reqs_file" ]; then
     echo "error: failed to query requisites for $out_path" >&2
     rm --force "$reqs_file"
     return 1
@@ -49,7 +49,7 @@ davinci_build() {
   if [ -s "$manifest" ]; then
     local valid_manifest
     valid_manifest=$(mktemp)
-    rg --fixed-strings --line-regexp --file "$reqs_file" "$manifest" > "$valid_manifest" 2>/dev/null || true
+    rg --fixed-strings --line-regexp --file "$reqs_file" "$manifest" >"$valid_manifest" 2>/dev/null || true
     mv --force "$valid_manifest" "$manifest"
   fi
 
@@ -64,24 +64,24 @@ davinci_build() {
       fi
       missing_paths+=("$p")
     fi
-  done < "$reqs_file"
+  done <"$reqs_file"
   rm --force "$reqs_file"
 
   if [ "${#missing_paths[@]}" -gt 0 ]; then
     echo "exporting ${#missing_paths[@]} store paths to $dest_dir/nix/store..."
-    tar --create --hard-dereference --file - --files-from <(printf '%s\n' "${missing_paths[@]}") \
-      | tar --extract --delay-directory-restore --file - --directory "$dest_dir"
+    tar --create --hard-dereference --file - --files-from <(printf '%s\n' "${missing_paths[@]}") |
+      tar --extract --delay-directory-restore --file - --directory "$dest_dir"
 
-    printf '%s\n' "${missing_paths[@]}" >> "$manifest"
+    printf '%s\n' "${missing_paths[@]}" >>"$manifest"
     sort --unique --output "$manifest" "$manifest"
   else
     echo "all store paths are already up to date in $dest_dir"
   fi
 
   if [ -d "$out_path/bin" ]; then
-    echo "$out_path/bin/davinci-resolve-studio" > "$dest_dir/current-bin"
+    echo "$out_path/bin/davinci-resolve-studio" >"$dest_dir/current-bin"
   else
-    echo "$out_path" > "$dest_dir/current-bin"
+    echo "$out_path" >"$dest_dir/current-bin"
   fi
   echo "done. exported size: $(du --human-readable --summarize "$dest_dir/nix/store" | cut --fields=1)"
 }

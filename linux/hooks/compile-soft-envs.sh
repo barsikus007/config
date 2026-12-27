@@ -1,5 +1,6 @@
 #!/bin/sh
 # shellcheck disable=SC2016
+set -o errexit -o nounset
 
 #? extracts package identifiers from nix/shared/lists/*.nix into bash var assignments
 #? for ubuntu and termux bootstrap in setup.sh:
@@ -81,7 +82,7 @@ extract_envs() {
   echo
   extract_envs ./nix/shared/lists/00_essential.nix ./nix/shared/lists/01_base.nix ./nix/shared/lists/02_add.nix
   echo
-} > ./linux/.config/shell/soft-envs.sh
+} >./linux/.config/shell/soft-envs.sh
 
 chmod +x ./linux/.config/shell/soft-envs.sh
 git add ./linux/.config/shell/soft-envs.sh

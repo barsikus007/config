@@ -17,7 +17,9 @@ _zellij_remote_cmd() {
 ssht() {
   (
     case "$1" in
-      (-*) echo "Specify hostname first"; return 1 ;;
+      (-*)
+        echo "Specify hostname first"; return 1
+        ;;
     esac
     ssh "$@" -t "$(_zellij_remote_cmd "$1") || tmux new -As$1 || bash || sh"
   )
@@ -27,13 +29,13 @@ a() {
   # shellcheck disable=SC2046
   print -z -- $(
     alias | awk --field-separator='=' '{print $1}' |
-    fzf --height 40% --border --prompt="Alias: " \
+      fzf --height 40% --border --prompt="Alias: " \
         --preview "zsh  -c 'source ~/.config/zsh/.zshrc && alias {} | cut --delimiter== --fields=2-' | tr --delete \' | bat --language sh --style=plain --color=always" \
         --preview-window 80%
   )
 }
 
-s () {
+s() {
   #? https://dev.to/kaeruct/fzf-ssh-config-hosts-23dj
   (
     server=$(grep --extended-regexp '^Host ' ~/.ssh/config | awk '{print $2}' | fzf --height 40%)
@@ -51,14 +53,14 @@ ds() {
 
   # vicinae file search requires at least 3 characters
   fzf --phony \
-      --prompt="Vicinae> " \
-      --bind "change:reload(vicinae fs query {q} --limit 100 2>/dev/null || true)" \
-      --bind 'enter:become(xdg-open {})' \
-      --bind 'alt-enter:execute-silent(xdg-open {})' \
-      --preview 'bat --color=always --style=numbers,changes --line-range :500 {}' \
-      --preview-window="right:60%:border-left" \
-      --layout=reverse \
-      --info=inline
+    --prompt="Vicinae> " \
+    --bind "change:reload(vicinae fs query {q} --limit 100 2>/dev/null || true)" \
+    --bind 'enter:become(xdg-open {})' \
+    --bind 'alt-enter:execute-silent(xdg-open {})' \
+    --preview 'bat --color=always --style=numbers,changes --line-range :500 {}' \
+    --preview-window="right:60%:border-left" \
+    --layout=reverse \
+    --info=inline
 }
 
 clone() {
@@ -95,20 +97,20 @@ rfv() (
             vim +cw -q {+f}  # Build quickfix list for the selected items.
           fi'
   fzf --disabled --ansi --multi \
-      --bind "start:$RELOAD" --bind "change:$RELOAD" \
-      --bind "enter:become:$OPENER" \
-      --bind "ctrl-o:execute:$OPENER" \
-      --bind 'alt-a:select-all,alt-d:deselect-all,ctrl-/:toggle-preview' \
-      --delimiter : \
-      --preview 'bat --style=full --color=always --highlight-line {2} {1}' \
-      --preview-window '~4,+{2}+4/3,<80(up)' \
-      --query "$*"
+    --bind "start:$RELOAD" --bind "change:$RELOAD" \
+    --bind "enter:become:$OPENER" \
+    --bind "ctrl-o:execute:$OPENER" \
+    --bind 'alt-a:select-all,alt-d:deselect-all,ctrl-/:toggle-preview' \
+    --delimiter : \
+    --preview 'bat --style=full --color=always --highlight-line {2} {1}' \
+    --preview-window '~4,+{2}+4/3,<80(up)' \
+    --query "$*"
 )
 
 smb_trash() {
   fd --hidden --no-ignore \
     --regex '^(\._.*|\.apdisk|\.AppleDouble|\.DS_Store|\.TemporaryItems|\.Trashes|desktop\.ini|ehthumbs\.db|Network Trash Folder|Temporary Items|Thumbs\.db)$' \
-    "${@:-.}"  # args or . if none
+    "${@:-.}" # args or . if none
 }
 
 zcd() {
@@ -119,10 +121,10 @@ zcd() {
   dataset=$(df --portability "$current_dir" | awk 'NR==2 {print $1}')
 
   # verify it is actually a ZFS dataset
-    if ! zfs list "$dataset" >/dev/null 2>&1; then
-        echo "Error: Filesystem '$dataset' is not recognized as a ZFS dataset."
-        return 1
-    fi
+  if ! zfs list "$dataset" >/dev/null 2>&1; then
+    echo "Error: Filesystem '$dataset' is not recognized as a ZFS dataset."
+    return 1
+  fi
 
   # 2. check its mountpoint via zfs get
   local zfs_mountroot=$(zfs get -H -o value mountpoint "$dataset")
@@ -171,21 +173,25 @@ desksort() {
   (
     local apps="${XDG_DATA_HOME:-$HOME/.local/share}/applications"
     local dry=0
-    [[ $1 == -n || $1 == --dry-run ]] && { dry=1; shift; }
-    [[ -d $apps ]] || { echo "no such dir: $apps"; return 1; }
+    [[ $1 == -n || $1 == --dry-run ]] && {
+      dry=1; shift
+    }
+    [[ -d $apps ]] || {
+      echo "no such dir: $apps"; return 1
+    }
 
     #? move every top-level *.desktop whose body matches $1 into subdir $2
     move_rule() {
       local file
       rg --files-with-matches --max-depth 1 --glob '*.desktop' --regexp "$1" "$apps" 2>/dev/null |
-      while IFS= read -r file; do
-        if (( dry )); then
-          echo "would move: ${file##*/} -> $2/"
-        else
-          mkdir --parents "$apps/$2"
-          mv --no-clobber --verbose "$file" "$apps/$2/"
-        fi
-      done
+        while IFS= read -r file; do
+          if ((dry)); then
+            echo "would move: ${file##*/} -> $2/"
+          else
+            mkdir --parents "$apps/$2"
+            mv --no-clobber --verbose "$file" "$apps/$2/"
+          fi
+        done
     }
 
     if [[ -n $1 ]]; then
@@ -193,8 +199,8 @@ desksort() {
       move_rule "$1" "${2:?usage: desksort [-n] <regex> <category>}"
     else
       #? built-in rules, first match wins (once moved into a subdir it drops out of the top-level scan)
-      move_rule '^Exec=steam'    steam
-      move_rule '^Exec=.*wine'   wine
+      move_rule '^Exec=steam' steam
+      move_rule '^Exec=.*wine' wine
       #! this is blindly recreates at boot
       # move_rule '^Exec=waydroid' waydroid
     fi
@@ -210,6 +216,6 @@ gui() {
       return
     fi
   done
-  WAYLAND_DISPLAY=wayland-1 DISPLAY=:0 "${@:-wezterm}" &> /dev/null &
+  WAYLAND_DISPLAY=wayland-1 DISPLAY=:0 "${@:-wezterm}" &>/dev/null &
   disown 2>/dev/null
 }

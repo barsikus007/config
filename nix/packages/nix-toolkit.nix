@@ -35,6 +35,8 @@ let
   };
 in
 pkgs.writeShellScriptBin "nix-toolkit" ''
+  set -o errexit -o nounset -o pipefail
+
   # ponytail: one shared HOME per host, per-user HOME needs homeDirectory resolved at runtime
   home=${config.home.homeDirectory}
   if [ -e "$home" ] && [ ! -O "$home" ]; then

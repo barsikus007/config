@@ -1,5 +1,7 @@
 #!/bin/sh
-uci -q batch << EOI
+set -o errexit -o nounset
+
+uci -q batch <<EOI
 # set system.@system[0].hostname='TODO ESSID'
 # commit system
 

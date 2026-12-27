@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+set -o errexit -o nounset -o pipefail
+
 declare -A clients=() owners=() node_binary=() active=() paused=()
 was_telegram=0
 
@@ -7,7 +9,7 @@ pause_players() {
   while IFS= read -r player; do
     [[ -z "$player" ]] && continue
     case "${player,,}" in
-      (*telegram*|*ayugram*|plasma-browser-integration) continue ;;
+      (*telegram* | *ayugram* | plasma-browser-integration) continue ;;
     esac
     status=$(playerctl --player="$player" status 2>/dev/null) || continue
     [[ "$status" == "Playing" ]] || continue
@@ -36,7 +38,7 @@ is_telegram_active() {
   for id in "${!active[@]}"; do
     source="${node_binary[$id]} ${clients[${owners[$id]}]-}"
     case "${source,,}" in
-      (*ayugram*|*telegram*) return 0 ;;
+      (*ayugram* | *telegram*) return 0 ;;
     esac
   done
   return 1
@@ -65,12 +67,12 @@ while IFS=$'\t' read -r id kind owner binary state corked; do
   esac
 
   if is_telegram_active; then
-    if (( !was_telegram )); then
+    if ((! was_telegram)); then
       was_telegram=1
       pause_players
     fi
   else
-    if (( was_telegram )); then
+    if ((was_telegram)); then
       was_telegram=0
       resume_players
     fi
