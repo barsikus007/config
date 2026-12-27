@@ -1,7 +1,7 @@
 {
-  lib,
   config,
   inputs,
+  lib,
   username,
   ...
 }:

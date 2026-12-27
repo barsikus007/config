@@ -1,5 +1,5 @@
 #? nspawn runtime of the registry: containers.<n> on the bridge of the app zone
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   cfg = config.nas;
   zones = import ./zones.nix;

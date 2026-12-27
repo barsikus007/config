@@ -1,5 +1,5 @@
 #? native Forgejo, accounts come from Authelia: the first one to sign in becomes the admin
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   app = config.nas.apps.forgejo;
   inherit (config.networking) fqdn hostName;

@@ -1,5 +1,5 @@
 #? inbound ports of the apps: DNAT from the host address, direct clients and Traefik backends
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   cfg = config.nas;
   enabled = lib.filterAttrs (_: a: a.enable) cfg.apps;

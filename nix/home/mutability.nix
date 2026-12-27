@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 #? enables mutable = true and merge on home.file and xdg.*File

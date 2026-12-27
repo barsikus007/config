@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ config, pkgs, ... }:
 let
   logpath = "/var/log/x-ui/3xipl.log";
   chain = if config.virtualisation.docker.enable then "DOCKER-USER" else "INPUT";

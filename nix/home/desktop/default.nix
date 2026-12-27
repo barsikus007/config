@@ -1,4 +1,4 @@
-{ pkgs, config, ... }@args:
+{ config, pkgs, ... }@args:
 let
   defaultSession = args.osConfig.services.displayManager.defaultSession or null;
 in

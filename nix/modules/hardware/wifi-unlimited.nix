@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 # thx https://github.com/truelecter/infra/blob/08f01f1ef85e95de43b65fcb4f1cf9cb8883d2ba/nixos/hosts/x86_64/sirius/wifi.nix#L47

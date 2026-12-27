@@ -1,8 +1,8 @@
 {
-  lib,
-  pkgs,
   config,
   inputs,
+  lib,
+  pkgs,
   ...
 }:
 #? non-specific KDE settings, used by KDE apps even without KDE itself

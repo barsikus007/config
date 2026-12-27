@@ -4,7 +4,7 @@
 #? Syncthing decides LAN vs WAN by comparing the local and remote subnets, so every
 #? actually-local peer came out as `connection.lan=false`. running in the host netns
 #? fixes that, and the confinement docker used to provide comes from ../lib/hardening.nix
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   cfg = config.nas;
   app = cfg.apps.syncthing;

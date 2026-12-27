@@ -1,9 +1,9 @@
 #? podman uid/gid maps of nas.apps: no overlap on either side, special ids go where they should
 #? (the kernel rejects a map that overlaps on the container or the host side)
 {
-  lib,
   check,
   eval,
+  lib,
   ...
 }:
 let

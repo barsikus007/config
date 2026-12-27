@@ -1,8 +1,8 @@
 #? unified registry of NAS apps: one `nas.apps.<n>` block per service, whatever its runtime
 #? the runtime modules (native, podman, nspawn) and the port/zone firewalls hang off the same block
 {
-  lib,
   config,
+  lib,
   options,
   ...
 }:
@@ -46,7 +46,7 @@ let
   );
 
   appModule =
-    { name, config, ... }:
+    { config, name, ... }:
     {
       options = {
         enable = lib.mkEnableOption "the NAS app";

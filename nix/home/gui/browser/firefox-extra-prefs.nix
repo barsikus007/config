@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 #? vibecoded solution for firefox extensions settings declaration:

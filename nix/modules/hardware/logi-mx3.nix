@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 #? https://github.com/NixOS/nixpkgs/pull/287399

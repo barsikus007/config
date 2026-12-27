@@ -1,9 +1,9 @@
 {
   _class,
-  lib,
-  pkgs,
   config,
   inputs,
+  lib,
+  pkgs,
   ...
 }:
 let

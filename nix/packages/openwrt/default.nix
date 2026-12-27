@@ -1,6 +1,6 @@
 {
-  pkgs,
   arch,
+  pkgs,
   profile,
   ...
 }:

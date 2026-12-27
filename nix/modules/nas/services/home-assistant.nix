@@ -1,8 +1,8 @@
 #? the first migration used podman because nixpkgs lagged behind the live data
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 let

@@ -3,7 +3,7 @@
 #?   2. the GUI port is bound to the app loopback address and never reachable from the LAN
 #?
 #? nix build ./nix#checks.x86_64-linux.nas-hardening
-{ pkgs, host }:
+{ host, pkgs }:
 let
   guiPort = 8384;
   #? must stay invisible inside the unit's mount namespace

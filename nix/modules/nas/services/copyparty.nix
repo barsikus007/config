@@ -1,8 +1,8 @@
 #? file manager for the whole storage, accounts come from Authelia
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 let

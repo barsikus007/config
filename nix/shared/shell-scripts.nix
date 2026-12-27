@@ -1,8 +1,8 @@
 {
-  lib,
-  pkgs,
   config,
   defaultSession,
+  lib,
+  pkgs,
 }:
 let
   isNiri = defaultSession == "niri";

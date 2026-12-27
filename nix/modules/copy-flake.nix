@@ -1,10 +1,10 @@
 {
+  config,
+  flakePath,
   lib,
   pkgs,
   self,
-  config,
   username,
-  flakePath,
   ...
 }:
 #? copy flake repo from store into expected location

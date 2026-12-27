@@ -1,6 +1,6 @@
 {
-  lib,
   inputs,
+  lib,
   username,
   ...
 }:

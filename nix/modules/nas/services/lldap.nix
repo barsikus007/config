@@ -1,5 +1,5 @@
 #? native LLDAP lightweight authentication server
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   cfg = config.nas;
   app = cfg.apps.lldap;

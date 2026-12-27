@@ -1,8 +1,8 @@
 #? native Authelia authentication server and Valkey session store on isolated loopback IP
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 let

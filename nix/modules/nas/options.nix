@@ -1,6 +1,6 @@
 {
-  lib,
   config,
+  lib,
   username,
   ...
 }:
@@ -164,7 +164,7 @@ in
         default = { };
         type = types.attrsOf (
           types.submodule (
-            { name, config, ... }:
+            { config, name, ... }:
             {
               imports = [ (import ./lib/route-options.nix { inherit lib; } name) ];
               options.app = mkOption {

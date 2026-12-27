@@ -1,5 +1,5 @@
 #? PostgreSQL shared by the apps: each gets a role named after its account and logs in through the socket without a password
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   app = config.nas.apps.postgres;
 in

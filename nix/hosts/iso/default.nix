@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 #? https://wiki.nixos.org/wiki/Creating_a_NixOS_live_CD

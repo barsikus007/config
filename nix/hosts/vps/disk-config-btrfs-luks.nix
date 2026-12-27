@@ -1,4 +1,4 @@
-{ lib, inputs, ... }:
+{ inputs, lib, ... }:
 let
   partitions =
     (import ./disk-config-btrfs.nix { inherit lib inputs; })

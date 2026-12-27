@@ -1,8 +1,8 @@
 #? glances and scrutiny as registry apps, scrutiny is a tenant of the shared InfluxDB
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 let

@@ -1,9 +1,9 @@
 #? lightweight Organizr-like tabbed iframe portal (0 PHP, 0 SQLite, pure declarative NixOS)
 #? icons from https://selfh.st/icons
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 let

@@ -1,8 +1,8 @@
 #? native runtime of the registry: the netns of the app and hardened, netns-bound systemd units
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 let

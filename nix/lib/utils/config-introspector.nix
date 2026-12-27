@@ -1,7 +1,7 @@
 {
-  pkgs,
   config,
   options,
+  pkgs,
   ...
 }:
 let

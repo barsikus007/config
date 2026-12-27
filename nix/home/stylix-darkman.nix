@@ -1,8 +1,8 @@
 {
-  lib,
-  pkgs,
   config,
+  lib,
   osConfig,
+  pkgs,
   ...
 }:
 let

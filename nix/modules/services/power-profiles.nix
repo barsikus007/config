@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 #? bind system tweaks to power-profiles-daemon profiles instead of raw AC/DC state

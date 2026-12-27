@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ config, pkgs, ... }:
 let
   cfg = config.nas;
   app = cfg.apps.quartz;

@@ -1,10 +1,10 @@
 {
   lib,
+  stdenv,
+  fetchurl,
+  fetchFromGitHub,
   cereal,
   cmake,
-  fetchFromGitHub,
-  fetchurl,
-  stdenv,
 }:
 
 let
@@ -15,34 +15,27 @@ let
   };
 in
 stdenv.mkDerivation (finalAttrs: {
-  pname = "dnshack";
   inherit version;
-
+  pname = "dnshack";
   src = fetchFromGitHub {
     owner = "ettom";
     repo = "dnshack";
     rev = "58bbba6d2873d3dfdb65699bf0376b1856e74b9f";
     hash = "sha256-KFzzPd1Yjko+aBST0yGC7KR4ENitT6fQqaaJZBAMGcs=";
   };
-
-  sourceRoot = "${finalAttrs.src.name}/dnshackbridge";
-
-  nativeBuildInputs = [ cmake ];
-  buildInputs = [ cereal ];
-
   patches = [
     ./restore-preload-and-resolver-path.patch
   ];
-
   postPatch = ''
     substituteInPlace dnshackbridge.cpp \
       --replace-fail '@RESOLVER_BIN@' "$out/bin/dnshackresolver"
   '';
-
+  nativeBuildInputs = [ cmake ];
+  buildInputs = [ cereal ];
   postInstall = ''
     install -m 755 -D ${resolverBin} $out/bin/dnshackresolver
   '';
-
+  sourceRoot = "${finalAttrs.src.name}/dnshackbridge";
   meta = {
     description = "Android DNS resolution bridge for glibc under proot";
     homepage = "https://github.com/ettom/dnshack";

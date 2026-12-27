@@ -1,8 +1,8 @@
 #? native Immich with a fresh database in the shared postgres, ML on the CPU or on ROCm in podman
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 let

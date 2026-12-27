@@ -1,9 +1,9 @@
 #? nspawn runtime and untrusted zone of the registry, evaluation only (the traffic is nas-apps-untrusted)
 {
-  pkgs,
   check,
   eval,
   failures,
+  pkgs,
   ...
 }:
 let

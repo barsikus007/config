@@ -1,10 +1,10 @@
 {
-  lib,
-  pkgs,
   config,
   inputs,
+  lib,
   nixcordContext,
   osConfig,
+  pkgs,
   ...
 }:
 let

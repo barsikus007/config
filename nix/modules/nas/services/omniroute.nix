@@ -1,5 +1,5 @@
 #? native OmniRoute AI gateway
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   cfg = config.nas;
   app = cfg.apps.omniroute;

@@ -1,4 +1,4 @@
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   cfg = config.nas.logging.hostAlerts;
   datasourceUid = "infra-host-health-prometheus";

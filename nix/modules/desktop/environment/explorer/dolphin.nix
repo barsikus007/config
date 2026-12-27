@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ config, pkgs, ... }:
 #? https://wiki.nixos.org/wiki/Dolphin
 {
   programs.niri.useNautilus = false;

@@ -1,5 +1,5 @@
 #? bridge, NAT and forwarding of the trusted zone, created while any app lives in it
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   cfg = config.nas;
   zone = (import ./apps/zones.nix).trusted;

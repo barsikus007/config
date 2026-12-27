@@ -1,9 +1,9 @@
 {
+  config,
+  flakePath,
+  inputs,
   lib,
   pkgs,
-  config,
-  inputs,
-  flakePath,
   ...
 }:
 let

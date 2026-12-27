@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ config, pkgs, ... }:
 #? comfort and rational settings for locales
 {
   time.timeZone = "Europe/Moscow";

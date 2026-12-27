@@ -1,6 +1,7 @@
 #? untrusted zone: an app of br-untrusted reaches the internet, router DNS and `allow`, and nothing else
 #? nodes: nas (192.168.1.1 LAN side, 198.51.100.1 outside), router (LAN host and DNS), inet (outside)
 {
+  host,
   lib,
   pkgs,
   bridged,

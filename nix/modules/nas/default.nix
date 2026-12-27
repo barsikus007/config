@@ -1,6 +1,6 @@
 #? the NAS stack moved from docker compose (barsikus007/NAS) to NixOS
 #? see ./README.md for app ownership, network access and recovery
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   cfg = config.nas;
 in

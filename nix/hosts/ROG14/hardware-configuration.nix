@@ -1,9 +1,9 @@
 {
-  lib,
-  pkgs,
   config,
   inputs,
+  lib,
   modulesPath,
+  pkgs,
   ...
 }:
 {

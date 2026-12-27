@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 #! whisrs dictation, tried alongside hyprwhspr.nix; driven by niri keybind -> `whisrs toggle`

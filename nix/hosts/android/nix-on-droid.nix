@@ -1,7 +1,7 @@
 {
+  flakePath,
   lib,
   pkgs,
-  flakePath,
   ...
 }:
 #? https://nix-community.github.io/nix-on-droid/nix-on-droid-options.html#sec-options

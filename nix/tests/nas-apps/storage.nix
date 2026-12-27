@@ -1,9 +1,9 @@
 #? shared /tank/storage stays as it is on disk: no tmpfiles rule changes an existing path under it,
 #? and every unit or container writing it goes through the idmapped view of its app
 {
+  cfg,
   lib,
   pkgs,
-  cfg,
   ...
 }:
 let

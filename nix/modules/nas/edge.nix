@@ -1,10 +1,10 @@
 #? native Traefik edge reverse proxy, discovering Compose containers via /var/run/docker.sock
 #? and natively routing migrated NixOS services via `nas.edge.routes`
 {
-  lib,
-  pkgs,
   config,
+  lib,
   options,
+  pkgs,
   ...
 }:
 let

@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 #! no way desktop GPU passthrough on linux can be THAT cursed

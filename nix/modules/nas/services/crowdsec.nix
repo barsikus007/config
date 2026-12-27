@@ -1,9 +1,9 @@
 #? native CrowdSec security engine
 {
-  lib,
-  pkgs,
   config,
+  lib,
   options,
+  pkgs,
   ...
 }:
 let

@@ -7,16 +7,7 @@ let
     formatter = "nixfmt";
     args = {
       sort = true;
-      # TODO: remove: it follows my older sort logic
       first = [
-        "_class"
-        "lib"
-        "pkgs"
-        "self"
-        "config"
-        "inputs"
-        "username"
-        "modulesPath"
         "width"
         "height"
       ];
@@ -28,6 +19,15 @@ let
     attrs.sort = false;
     #? https://swarsel.github.io/pedantix/presets.html
     files = [
+      {
+        pattern = "**/flake.nix";
+        overrides = [
+          {
+            path = "outputs";
+            args.first = [ "self" ];
+          }
+        ];
+      }
       {
         pattern = "**/packages/**";
         preset = "nixpkgs-package";
@@ -78,6 +78,10 @@ let
             # attrs.sort = false;
           }
         ];
+      }
+      {
+        pattern = "**/lib/**";
+        args.sort = false;
       }
     ];
   };

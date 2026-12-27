@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ config, pkgs, ... }:
 let
   #! KDE "Open With" lists every app that self-declares a mimetype, ignoring Hidden= and
   #! mimeapps removedAssociations; only dropping the MimeType= line removes it there

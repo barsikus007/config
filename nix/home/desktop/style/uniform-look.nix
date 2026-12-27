@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 #? https://wiki.archlinux.org/title/Uniform_look_for_Qt_and_GTK_applications

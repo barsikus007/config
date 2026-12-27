@@ -1,8 +1,8 @@
 #? podman runtime of the registry: the container joins the netns of the app, its root is the app account
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 let

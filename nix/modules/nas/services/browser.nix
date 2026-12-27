@@ -1,5 +1,5 @@
 #? Chromium for the owner: arbitrary sites, so it lives in the untrusted zone
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   app = config.nas.apps.browser;
   inherit (config.time) timeZone;

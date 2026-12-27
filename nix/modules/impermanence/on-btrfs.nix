@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ config, pkgs, ... }:
 #! unmaintained
 let
   inherit (config.fileSystems."/nix") device;

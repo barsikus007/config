@@ -1,4 +1,4 @@
-{ pkgs, inputs, ... }:
+{ inputs, pkgs, ... }:
 #? https://openwrt.org/docs/guide-user/virtualization/qemu
 let
   profile = {

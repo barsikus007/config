@@ -1,9 +1,9 @@
 {
-  lib,
-  pkgs,
   config,
-  options,
   flakePath,
+  lib,
+  options,
+  pkgs,
   ...
 }:
 #? https://github.com/noctalia-dev/noctalia

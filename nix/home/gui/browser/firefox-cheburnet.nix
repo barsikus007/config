@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ config, pkgs, ... }:
 let
   inherit (import ../../../lib { inherit pkgs; }) hicolorIcons;
   rootCaCert = pkgs.fetchurl {

@@ -1,7 +1,7 @@
 {
-  pkgs,
   config,
   flakePath,
+  pkgs,
   ...
 }:
 {

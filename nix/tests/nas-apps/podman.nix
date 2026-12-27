@@ -2,6 +2,7 @@
 #?
 #? nix build ./nix#checks.x86_64-linux.nas-apps-podman.driver
 {
+  host,
   lib,
   pkgs,
   bridged,

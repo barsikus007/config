@@ -1,8 +1,8 @@
 #? isolated browser node for AI automation and human interaction via noVNC
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 let

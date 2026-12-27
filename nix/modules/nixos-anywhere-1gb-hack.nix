@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 #! reuse installer tools without copying full systemd and ZFS closures into RAM

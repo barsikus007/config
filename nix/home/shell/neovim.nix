@@ -1,9 +1,9 @@
 {
+  flakePath,
+  inputs,
   lib,
   pkgs,
-  inputs,
   username,
-  flakePath,
   ...
 }:
 {

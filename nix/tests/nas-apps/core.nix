@@ -1,9 +1,9 @@
 #? registry contract of nas.apps: hosts, account, traefik route, secrets, address clash
 {
-  pkgs,
   check,
   eval,
   failures,
+  pkgs,
   ...
 }:
 let

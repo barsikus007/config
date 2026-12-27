@@ -1,9 +1,9 @@
 {
-  lib,
   config,
   inputs,
-  username,
+  lib,
   modulesPath,
+  username,
   ...
 }:
 {

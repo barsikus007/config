@@ -1,4 +1,4 @@
-{ lib, config, ... }:
+{ config, lib, ... }:
 #? "Enable helpful DBus services." section from plasma6 nixos module
 let
   inherit (lib) mkDefault;

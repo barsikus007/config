@@ -1,7 +1,7 @@
 {
+  flakePath,
   lib,
   pkgs,
-  flakePath,
 }:
 let
   mkVpnAliases =

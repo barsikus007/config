@@ -46,7 +46,7 @@ pkgs.testers.runNixOSTest {
 
   nodes = {
     infranet_node =
-      { pkgs, nodes, ... }:
+      { nodes, pkgs, ... }:
       {
         virtualisation.vlans = [
           1
@@ -100,7 +100,7 @@ pkgs.testers.runNixOSTest {
       };
 
     infranet_client =
-      { pkgs, nodes, ... }:
+      { nodes, pkgs, ... }:
       {
         virtualisation.vlans = [ 1 ];
         environment.systemPackages = with pkgs; [ curl ];

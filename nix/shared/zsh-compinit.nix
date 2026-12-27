@@ -1,7 +1,7 @@
 {
   _class,
-  pkgs,
   config,
+  pkgs,
   ...
 }:
 (

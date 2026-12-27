@@ -1,7 +1,7 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 #? Lampac media balancer container (via oci-containers) with declarative accsdb, TelegramAuth and TorrServer

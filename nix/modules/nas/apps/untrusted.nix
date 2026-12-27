@@ -1,5 +1,5 @@
 #? untrusted zone: bridge with NAT and the nas-zones filter that keeps its apps off hosts and LAN
-{ lib, config, ... }:
+{ config, lib, ... }:
 let
   cfg = config.nas;
   zones = import ./zones.nix;

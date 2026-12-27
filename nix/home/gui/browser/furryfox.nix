@@ -1,4 +1,4 @@
-{ pkgs, config, ... }:
+{ config, pkgs, ... }:
 #? stolen from https://github.com/Spliterash/nix-config/blob/78aec7fd5e0bca659c2e205fc7e1291b5d6e734b/home/soft/furryfox/furryfox.nix
 let
   inherit (import ../../../lib { inherit pkgs; }) hicolorIcons;
