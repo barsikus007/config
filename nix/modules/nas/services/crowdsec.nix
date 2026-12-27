@@ -9,6 +9,8 @@
 let
   cfg = config.nas;
   app = cfg.apps.crowdsec;
+  setpriv = lib.getExe' pkgs.util-linux "setpriv";
+  cscli = lib.getExe' config.services.crowdsec.package "cscli";
 in
 {
   config = lib.mkMerge [
@@ -106,8 +108,8 @@ in
             })
             [ -n "$key" ] || exit 0
             cscli() {
-              ${lib.getExe' pkgs.util-linux "setpriv"} --reuid=${app.user} --regid=${app.group} --init-groups \
-                ${lib.getExe' config.services.crowdsec.package "cscli"} "$@"
+              ${setpriv} --reuid=${app.user} --regid=${app.group} --init-groups \
+                ${cscli} "$@"
             }
             if ! cscli bouncers list --output json 2>/dev/null | ${lib.getExe pkgs.gnugrep} --quiet "traefik-bouncer"; then
               cscli bouncers add traefik-bouncer --key "$key" || true

@@ -123,5 +123,6 @@
 - use targeted `nix eval` or `nix build` checks for individual attributes
   - on dirty trees, bypass stale results with `--option eval-cache false`
 - prefer `lib.getExe` for the main executable and `lib.getExe'` for named executables
-  - for embedded shell scripts, bind the result of `lib.getExe'` in a Nix `let` outside the string
+  - for embedded scripts, bind each `lib.getExe'` result in `let ... in` above the script string
+    - interpolate only the bound name; inline calls with quoted arguments break script formatting
 - add language markers before embedded code when needed

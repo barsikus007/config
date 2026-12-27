@@ -76,6 +76,7 @@
   #? getfattr --name=user.kde.fm.viewproperties#1 --only-values --encoding=text ~/.local/share/dolphin/view_properties/global
   home.activation.dolphinViewProperties =
     let
+      setfattr = lib.getExe' pkgs.attr "setfattr";
       viewPropsDir = "$HOME/.local/share/dolphin/view_properties/global";
       viewPropsAttr = "user.kde.fm.viewproperties#1";
       dolphinViewPropertiesText = ''
@@ -90,6 +91,6 @@
     in
     lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       run mkdir --parents "${viewPropsDir}"
-      run ${lib.getExe' pkgs.attr "setfattr"} --name='${viewPropsAttr}' --value=$'${dolphinViewPropertiesText}' "${viewPropsDir}"
+      run ${setfattr} --name='${viewPropsAttr}' --value=$'${dolphinViewPropertiesText}' "${viewPropsDir}"
     '';
 }

@@ -8,6 +8,8 @@ let
   rootPool = lib.head (lib.splitString "/" config.fileSystems."/".device);
   askPassword = lib.getExe' config.boot.initrd.systemd.package "systemd-ask-password";
   zfs = "${config.boot.zfs.package}/sbin/zfs";
+  sync = lib.getExe' pkgs.coreutils "sync";
+  sleep = lib.getExe' pkgs.coreutils "sleep";
 in
 {
   systemd.sleep.settings.Sleep = {
@@ -61,7 +63,7 @@ in
         return 1
       }
 
-      ${lib.getExe' pkgs.coreutils "sync"}
+      ${sync}
       printf '3\n' > /proc/sys/vm/drop_caches
       target_size="$(read_arcstat c)"
       #? systemd-sleep waits for hooks without a timeout

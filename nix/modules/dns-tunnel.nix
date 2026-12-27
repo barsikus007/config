@@ -8,6 +8,7 @@
 let
   domain = args.domain or "a.example.com";
   containerIp = args.containerIp or "10.88.0.53";
+  install = lib.getExe' pkgs.coreutils "install";
 
   dataDir = "/var/lib/masterdnsvpn/";
   keyPath =
@@ -44,7 +45,7 @@ in
   systemd.services.${config.virtualisation.oci-containers.containers.masterdnsvpn.serviceName} = {
     #! masterdnsvpn rewrites encrypt_key.txt during startup
     preStart = lib.mkBefore ''
-      ${lib.getExe' pkgs.coreutils "install"} --mode=0600 ${keyPath} ${dataDir}encrypt_key.txt
+      ${install} --mode=0600 ${keyPath} ${dataDir}encrypt_key.txt
     '';
     serviceConfig = {
       StateDirectory = "masterdnsvpn";
