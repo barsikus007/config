@@ -62,6 +62,11 @@ in
       default = true;
       description = "Whether to protect the route with Authelia forward-auth";
     };
+    lanOnly = mkOption {
+      type = types.bool;
+      default = false;
+      description = "Whether to answer only private client addresses";
+    };
     passHostHeader = mkOption {
       type = types.bool;
       default = false;

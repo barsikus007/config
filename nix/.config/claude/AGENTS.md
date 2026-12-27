@@ -96,8 +96,8 @@
 - explain why; do not repeat adjacent code or commands
 - write pitfalls on one line as `symptom → cause → fix`
 - avoid AI-style punctuation in prose, comments, logs and UI alerts
-  - use straight quotes (`"` and `'`) instead of typographic quotes («»)
-  - avoid em dashes (—), en dashes (–) and typographic ellipses (…)
+  - use straight quotes (`"` and `'`) instead of typographic quotes (`«»`)
+  - avoid arrows (`←` and `→`), em dashes (`—`), en dashes (`–`) and typographic ellipses (`…`)
 - in Russian:
   - prefer verbs over verbal nouns: "проверить", not "осуществить проверку"
   - avoid genitive chains

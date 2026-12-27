@@ -48,7 +48,7 @@ let
         );
     entryPoints = [ "webSecure" ];
     service = name;
-    middlewares = lib.optional r.authelia "authelia@file";
+    middlewares = lib.optional r.lanOnly "lan-only@file" ++ lib.optional r.authelia "authelia@file";
   }) cfg.edge.routes;
 
   nativeServices = lib.mapAttrs (_: r: {
@@ -191,6 +191,12 @@ in
               };
 
               middlewares = {
+                lan-only.ipAllowList.sourceRange = [
+                  "10.0.0.0/8"
+                  "172.16.0.0/12"
+                  "192.168.0.0/16"
+                ];
+
                 authelia.forwardAuth = {
                   address = "http://authelia:9091/api/verify?rd=https://auth.${host}";
                   trustForwardHeader = true;
