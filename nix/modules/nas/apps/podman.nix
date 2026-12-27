@@ -169,14 +169,22 @@ in
     systemd.timers = lib.mkIf autoUpdate {
       podman-auto-update.wantedBy = [ "timers.target" ];
     };
-    systemd.services = lib.mapAttrs' (
-      name: a:
-      lib.nameValuePair "podman-${name}" (
-        lib.optionalAttrs (a.zone != "host") {
-          bindsTo = [ "netns-${name}.service" ];
-          after = [ "netns-${name}.service" ];
-        }
-      )
-    ) podman;
+    systemd.services =
+      lib.mapAttrs' (
+        name: a:
+        lib.nameValuePair "podman-${name}" (
+          lib.optionalAttrs (a.zone != "host") {
+            bindsTo = [ "netns-${name}.service" ];
+            after = [ "netns-${name}.service" ];
+          }
+        )
+      ) podman
+      // lib.optionalAttrs autoUpdate {
+        #? "-": an image held by an interrupted build must not fail the update
+        podman-auto-update.serviceConfig.ExecStartPost = [
+          ""
+          "-${lib.getExe config.virtualisation.podman.package} image prune --force"
+        ];
+      };
   };
 }

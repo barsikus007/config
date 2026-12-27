@@ -117,7 +117,7 @@ in
         #! https://github.com/VSCodium/vscodium/issues/1414
         description = "code-url-handler fix";
         match.window-class = "code code";
-        apply.desktopfile = "${pkgs.vscode}/share/applications/code.desktop";
+        apply.desktopfile = "code";
       }
       {
         description = "davinci-resolve titlebar fix";

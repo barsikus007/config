@@ -109,10 +109,7 @@
         };
       };
 
-      theme = {
-        enable = true;
-        transparent = false;
-      };
+      theme.enable = true;
 
       autopairs.nvim-autopairs.enable = true;
 

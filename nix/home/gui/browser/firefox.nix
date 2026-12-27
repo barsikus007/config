@@ -259,7 +259,8 @@ in
           "browser.translations.neverTranslateLanguages" = "ru";
           "browser.translations.mostRecentTargetLanguages" = "en,ru";
           "browser.aboutConfig.showWarning" = false;
-          "browser.warnOnQuitShortcut" = false;
+          "browser.warnOnQuitShortcut" = true;
+          "browser.tabs.warnOnClose" = true;
           "findbar.highlightAll" = true;
           "browser.download.autohideButton" = false;
           # "devtools.chrome.enabled" = true; # Allow executing JS in the dev console

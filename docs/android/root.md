@@ -27,14 +27,14 @@ with [hybrid_mount](https://github.com/Hybrid-Mount/meta-hybrid_mount) metamodul
 - essential
   - [NeoZygisk](https://github.com/JingMatrix/NeoZygisk/releases)
   - [Vector aka LSPosed](https://github.com/JingMatrix/Vector/releases)
+    - canary
     - `/data/adb/lspd/config`
 - [hiding root](https://github.com/sidex15/susfs4ksu-module/issues/39#issuecomment-3080237450)
   - integrity
-    - [Play Integrity Fork](https://github.com/osm0sis/PlayIntegrityFork/releases)
-      - Action
-    - [TEESimulator-RS](https://github.com/Enginex0/TEESimulator-RS/releases)
-      - [Tricky Addon Enhanced](https://github.com/Enginex0/tricky-addon-enhanced/releases)
-      - [Yurikey Manager](https://github.com/Yurii0307/yurikey/releases)
+    - [Integrity Box](https://github.com/MeowDump/Integrity-Box/releases)
+      - [in slop we trust 🙏](https://meowblog.github.io/Articles/#play-integrity)
+    - [TEESimulator](https://github.com/JingMatrix/TEESimulator/releases)
+      - canary
 - fixes
   - [volte](https://xdaforums.com/t/mod-magisk-root-volte-enabler.4372705/)
 - interface
@@ -104,4 +104,3 @@ echo 2 >> /sys/class/backlight/panel0-backlight/hbm_mode
 
 - <https://www.xda-developers.com/google-pixel-4-high-brightness-mode-fix/>
 - <https://xdaforums.com/t/hbm.4356189/>
-- <https://play.google.com/store/apps/details?id=com.franco.kernel>

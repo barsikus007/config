@@ -179,6 +179,10 @@ for a new name without the old `ip` and `dataDir`, or for a new `zone`
 - `sudo podman auto-update --dry-run` shows pending updates without a restart
 - the daily timer restarts only apps whose image digest changed
 - after each successful run, the service prunes dangling images across all of rootful Podman, even without updates
+  - cleanup errors stay in the journal and do not fail the update
+- interrupted builds leave containers that hold images, remove them with `sudo podman system prune --build`
+  - run it only while nothing is building, it breaks running builds
+  - it also removes stopped containers and unused networks
 
 ## secrets
 
@@ -258,7 +262,7 @@ returns `400` through Traefik until it trusts the proxy
    - select **Scan**
 3. for the directory tree, enable **Account Settings > Features > [Folders](https://docs.immich.app/features/folder-view/)**
 
-- the server settings live in `services.immich.settings`, the admin page only shows them
+- settings from `services.immich.settings` are locked on the admin page, change the rest there
 - [hide albums from the timeline](https://github.com/immich-app/immich/discussions/5158)
 
 albums from folders come from [`immich-album-creator`](https://github.com/Salvoxia/immich-folder-album-creator#creating-an-api-key)

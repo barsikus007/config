@@ -161,7 +161,8 @@ in
           };
           #? the query is fixed: the portal exposes one metric, not the Prometheus API
           locations."= /status.json" = lib.mkIf hasPrometheus {
-            proxyPass = "http://${prometheus}/api/v1/query?query=nas_app_down";
+            #? the registry fixes the address; prometheus is an /etc/hosts alias, not a DNS record
+            proxyPass = "http://${cfg.apps.prometheus.address}:${toString config.services.prometheus.port}/api/v1/query?query=nas_app_down";
             extraConfig = ''
               set $args "";
             '';

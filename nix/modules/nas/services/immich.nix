@@ -60,7 +60,7 @@ in
           #? as before (user 1000:100), the gid maps to the app group
           containerGid = 100;
           container = {
-            image = "salvoxia/immich-folder-album-creator:2.1.0";
+            image = "salvoxia/immich-folder-album-creator:3.0.0";
             user = "1000:100";
             #? the script works through the API only: ROOT_PATH is the library as Immich sees it, i.e. the host path
             environment = {
@@ -89,7 +89,7 @@ in
         accelerationDevices = cfg.gpuDevices;
         machine-learning.enable = immichCfg.hwaccelMl == "cpu";
         environment.IMMICH_MACHINE_LEARNING_URL = lib.mkIf rocm (lib.mkForce "http://immich-ml:3003");
-        #? the admin settings page is read-only with it, null brings the page back
+        #? settings from here are locked on the admin settings page, the rest stays editable there
         #? https://docs.immich.app/install/config-file/
         settings = {
           #? always serve originals: copies cost CPU time and disk space, a browser without HEVC cannot play such videos

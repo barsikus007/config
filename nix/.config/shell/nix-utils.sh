@@ -244,9 +244,22 @@ nnas() {
 }
 deploy_remote() {
   (
+    local -a deploy_args=()
+    while (($#)); do
+      case "$1" in
+        (--)
+          shift; break
+          ;;
+        (*)
+          deploy_args+=("$1"); shift
+          ;;
+      esac
+    done
+
     cd "$INFRA_FLAKE" || exit 1
     nix flake update public || exit 1
-    deploy --skip-checks "$@" -- --max-jobs 16 --log-format internal-json 2>&1 | rom
+    deploy --skip-checks "${deploy_args[@]}" -- \
+      --max-jobs 16 --log-format internal-json "$@" 2>&1 | rom
   )
 }
 unlock_remote() {

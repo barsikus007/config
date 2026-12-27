@@ -6,13 +6,13 @@
   username,
   ...
 }:
-#? ZFS pool was created manually on nvme0n1p4:
+#? ZFS pool was created manually on nvme0n1p3:
 #?
 #? echo -n "PASSPHRASE" > /tmp/secret.key && chmod 600 /tmp/secret.key
 #? # remove -R /mnt
 #? {
 #?   grep "zpool create" $(nix build ./nix#nixosConfigurations.ROG14.config.system.build.diskoScript --print-out-paths) --after-context=4
-#?   echo /dev/disk/by-id/nvme-Force_MP510_210482470001292050F3-part4
+#?   echo /dev/disk/by-id/nvme-Force_MP510_210482470001292050F3-part3
 #? }
 #? zfs snapshot zroot/root@blank
 #?
@@ -44,6 +44,22 @@ in
   services.sanoid.datasets = lib.genAttrs [ "zroot/persistent" ] (_: {
     use_template = [ "default" ];
   });
+  # TODO: unstable: remove after zfs 2.4.6
+  #? linux 7.3 keeps the initrd mountpoint (/sysroot), so .zfs/snapshot automount fails
+  #? https://github.com/openzfs/zfs/issues/20154
+  #? fix: https://github.com/openzfs/zfs/pull/20210
+  #! sudo mount.zfs -s -o remount zroot/persistent /persistent/
+  systemd.services.zfs-snapshot-automount-fix = {
+    wantedBy = [ "multi-user.target" ];
+    after = [
+      "local-fs.target"
+      "zfs-mount.service"
+    ];
+    serviceConfig = {
+      Type = "oneshot";
+      ExecStart = "${lib.getExe' config.boot.zfs.package "mount.zfs"} -s -o remount zroot/persistent /persistent/";
+    };
+  };
 
   disko.devices = {
     disk = {

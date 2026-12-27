@@ -63,8 +63,9 @@
       programs.nvf.settings.vim = lib.mkIf config.stylix.enable {
         theme = {
           enable = true;
-          name = "base16";
-          base16-colors = {
+          default = "base16";
+          themes.base16.enable = true;
+          themes.base16.setupOpts = {
             inherit (config.lib.stylix.colors.withHashtag)
               base00
               base01

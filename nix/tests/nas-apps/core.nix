@@ -271,6 +271,26 @@ check {
         null
       ]
     && (lib.last media).name == "A";
+  "portal status uses the registry address and a fixed query only when Prometheus is enabled" =
+    let
+      monitored =
+        (system.extendModules {
+          modules = [
+            {
+              nas.apps.prometheus = {
+                enable = true;
+                ip = 33;
+              };
+              services.prometheus.port = 19090;
+            }
+          ];
+        }).config;
+      status = monitored.services.nginx.virtualHosts.portal.locations."= /status.json";
+    in
+    !(cfg.services.nginx.virtualHosts.portal.locations ? "= /status.json")
+    && monitored.nas.apps.portal.allow == [ "prometheus:19090" ]
+    && status.proxyPass == "http://10.100.0.33:19090/api/v1/query?query=nas_app_down"
+    && lib.hasInfix ''set $args "";'' status.extraConfig;
   "shared secret is one file per app" =
     let
       inherit (cfg.sops) secrets;
@@ -369,10 +389,16 @@ check {
     web.labels.test == "keep"
     && web.labels."io.containers.autoupdate" == "registry"
     && lib.elem "timers.target" cfg.systemd.timers.podman-auto-update.wantedBy;
+  "a failed image cleanup does not fail auto-update" =
+    let
+      post = services.podman-auto-update.serviceConfig.ExecStartPost;
+    in
+    lib.length post == 2 && lib.head post == "" && lib.hasPrefix "-/" (lib.last post);
   "pinned and local images do not keep auto-update active after opt-out" =
     !manual.nas.apps.pinned.autoUpdate
     && !manual.nas.apps.local.autoUpdate
     && !(manual.systemd.timers ? podman-auto-update)
+    && !(manual.systemd.services ? podman-auto-update)
     && manual.virtualisation.oci-containers.containers.a-b.labels == { test = "keep"; };
   "explicit address clash" = rejects "d1, d2" "trusted/30";
   "hash collision" = rejects "app774, influxdb" "trusted/175";

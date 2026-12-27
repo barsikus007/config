@@ -12,7 +12,7 @@
 +            let dash = null;
              let streamUrl = null;
              let triedHls = false;
-@@ -1106,16 +1108,36 @@
+@@ -1106,16 +1108,44 @@
              const hlsAvailable = () => !!(window.Hls && Hls.isSupported());
  
 -            function loadStream(url) {
@@ -44,6 +44,14 @@
 +                    dash.on(dashjs.MediaPlayer.events.ERROR, () =>
 +                        toast({ key: "media_error" }, true),
 +                    );
++                    // the source sometimes hangs on a chunk; buffer more than one timeout to hide it
++                    dash.updateSettings({
++                        streaming: {
++                            fragmentRequestTimeout: 10000,
++                            retryAttempts: { MediaSegment: 6 },
++                            buffer: { stableBufferTime: 40 },
++                        },
++                    });
 +                    dash.initialize(video, url, false);
 +                    return;
 +                }
@@ -51,7 +59,7 @@
 +                streamUrl = url;
                  // hls.js is tried before canPlayType, not after it. Chrome answers "maybe" to
                  // canPlayType for the HLS mime types and then fails the load with
-@@ -1181,4 +1203,6 @@
+@@ -1181,4 +1211,6 @@
                      } else if (type === "room") renderRoom(data);
                      else if (type === "left") {
 +                        stopStream();

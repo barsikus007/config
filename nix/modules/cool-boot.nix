@@ -1,12 +1,5 @@
+{ lib, pkgs, ... }:
 {
-  inputs,
-  lib,
-  pkgs,
-  ...
-}:
-{
-  imports = [ inputs.bootvine.nixosModules.default ];
-
   #? to open the bootloader list, press any key
   boot.loader.timeout = 0;
 

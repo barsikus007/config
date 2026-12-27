@@ -42,7 +42,13 @@ in
         #? keep the existing configuration.yaml and its UI-managed includes
         config = null;
         #? the module disables doInstallCheck, changing the hash of the cached package
-        package = pkgs.home-assistant;
+        # TODO: unstable
+        package = pkgs.home-assistant.override {
+          packageOverrides = final: prev: {
+            #? yeelight 0.7.17 still requires flit_core < 4
+            yeelight = prev.yeelight.override { flit-core = final.flit-core_3; };
+          };
+        };
         extraComponents = [
           "default_config"
           "google_translate"

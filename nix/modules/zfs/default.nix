@@ -61,10 +61,11 @@ in
 
   #? prevent switch-to-configuration from unmounting data pools during switch
   systemd.services = importServices // {
-    zfs-mount.restartIfChanged = false;
-    zfs-mount.stopIfChanged = false;
     zfs-share.restartIfChanged = false;
     zfs-share.stopIfChanged = false;
+
+    #! disko already mounts every dataset via fstab; when zfs-mount wins the race, boot drops to emergency mode
+    zfs-mount.enable = false;
 
     zfs-arc-limit = {
       description = "Limit ZFS ARC to a quarter of RAM";

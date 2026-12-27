@@ -8,6 +8,7 @@
 let
   instructions = config.lib.file.mkOutOfStoreSymlink "${flakePath}/.config/claude/AGENTS.md";
   mcpPackages = {
+    # TODO: unstable
     # inherit (pkgs) mcp-nixos;
   };
 in
