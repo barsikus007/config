@@ -45,8 +45,6 @@
   nas = {
     edge.enable = true;
     edge.routerIp = "10.14.88.1";
-    #? the Nextcloud AIO mastercontainer stays on docker outside the registry
-    nextcloud.enable = true;
     #? the RX 400/500 (Polaris) is too old for the ROCm image: with it only 29 of 16.5k photos ever got recognized
     immich.hwaccelMl = "cpu";
     apps = {
@@ -73,6 +71,7 @@
       omniroute.enable = true;
       tubesync.enable = true;
       forgejo.enable = true;
+      cloud.enable = true;
       home-assistant.enable = true;
       browser.enable = true;
     };
@@ -84,7 +83,6 @@
   networking.dhcpcd.denyInterfaces = [
     "veth*"
     "br-*"
-    "docker*"
   ];
 
   #? keep NetBIOS broadcasts off app bridges without restricting smbd

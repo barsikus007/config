@@ -29,7 +29,7 @@ discovery.relabel "journal" {
 		regex         = "(.+)"
 		target_label  = "systemd_unit"
 	}
-    rule {
+	rule {
 		source_labels = ["__journal__systemd_unit"]
 		regex         = "(.+)\\.service"
 		target_label  = "app"
@@ -48,7 +48,20 @@ discovery.relabel "journal" {
 		replacement   = "authelia"
 	}
 
-    rule {
+	//? podman puts compose containers into libpod-conmon-<hash>.scope
+	rule {
+		source_labels = ["__journal_container_name"]
+		regex         = "(.+)"
+		target_label  = "app"
+	}
+
+	rule {
+		source_labels = ["__journal_container_name"]
+		regex         = "(.+)"
+		target_label  = "service_name"
+	}
+
+	rule {
 		source_labels = ["__journal__systemd_user_unit"]
 		regex         = "(.+)"
 		target_label  = "systemd_user_unit"
@@ -88,69 +101,6 @@ loki.process "journal" {
 	stage.structured_metadata {
 		values = {
 			boot_id = "",
-		}
-	}
-}
-
-discovery.docker "docker_socket" {
-	host = "unix:///var/run/docker.sock"
-
-	filter {
-		name   = "label"
-		values = ["logging=alloy"]
-	}
-}
-
-discovery.relabel "docker_socket" {
-	targets = []
-
-	rule {
-		source_labels = ["__meta_docker_container_name"]
-		regex         = "/(.*)"
-		target_label  = "container_name"
-	}
-	rule {
-		source_labels = ["__meta_docker_container_name"]
-		regex         = "/(.*)"
-		target_label  = "app"
-	}
-
-	rule {
-		source_labels = ["__meta_docker_container_name"]
-		regex         = "/(.*)"
-		target_label  = "service_name"
-	}
-
-	rule {
-		source_labels = ["__meta_docker_container_id"]
-		target_label  = "container_id"
-	}
-
-	rule {
-		source_labels = ["__meta_docker_container_log_stream"]
-		target_label  = "stream"
-	}
-
-	rule {
-		source_labels = ["__meta_docker_container_label_com_docker_compose_image"]
-		regex         = "sha256\\:(.*)"
-		target_label  = "image_id"
-	}
-}
-
-loki.source.docker "docker_socket" {
-	host          = "unix:///var/run/docker.sock"
-	targets       = discovery.docker.docker_socket.targets
-	forward_to    = [loki.process.docker_socket.receiver]
-	relabel_rules = discovery.relabel.docker_socket.rules
-}
-
-loki.process "docker_socket" {
-	forward_to = [loki.relabel.add_host.receiver]
-
-	stage.static_labels {
-		values = {
-			job = "containerlogs",
 		}
 	}
 }

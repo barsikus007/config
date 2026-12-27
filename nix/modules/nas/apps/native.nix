@@ -50,7 +50,12 @@ let
   #? the units that see the storage of the app
   storageUnits =
     name: a:
-    if a.container != null then [ "podman-${name}.service" ] else map (u: "${u}.service") a.units;
+    if a.container != null then
+      [ "podman-${name}.service" ]
+    else if a.nspawn != null then
+      [ "container@${name}.service" ]
+    else
+      map (u: "${u}.service") a.units;
 
   storageUid = config.users.users.${cfg.user}.uid;
   storageGid = config.users.groups.${cfg.group}.gid;
@@ -156,7 +161,7 @@ in
       ++ lib.mapAttrsToList (name: a: lib.genAttrs a.units (_: unit name a)) native
       ++ lib.mapAttrsToList (name: a: {
         "nas-storage-${name}" = idmapUnit name a;
-      }) (lib.filterAttrs (_: a: a.nspawn == null && rwPaths a != [ ]) enabled)
+      }) (lib.filterAttrs (_: a: rwPaths a != [ ]) enabled)
     );
   };
 }

@@ -111,8 +111,6 @@ in
       description = "Title displayed in the portal header";
     };
 
-    nextcloud.enable = mkEnableOption "the Nextcloud All-in-One mastercontainer";
-
     browser-node = {
       port = mkOption {
         type = types.port;

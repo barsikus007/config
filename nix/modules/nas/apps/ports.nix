@@ -233,7 +233,7 @@ in
     '';
   };
 
-  #? a separate table: filterForward would put a drop policy on the whole forward hook and hit docker
+  #? a separate table: filterForward would put a drop policy on the whole forward hook and hit podman
   networking.nftables.tables.nas-access = lib.mkIf (bridged != { } || local != [ ]) {
     family = "inet";
     content = /* nft */ ''
@@ -276,7 +276,7 @@ in
       }
       chain postrouting {
         type nat hook postrouting priority srcnat; policy accept;
-        #? br_netfilter sends peers here too. keep their source IP unless DNAT needs the reply via the gateway
+        #? masquerade a peer only when DNAT needs the reply via the gateway
         iifname ${bridges} oifname != ${bridges} masquerade
         iifname ${bridges} ct status dnat masquerade
       }

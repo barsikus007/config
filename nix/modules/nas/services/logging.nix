@@ -141,10 +141,7 @@ in
       #? the agent of the host ships its logs to loki, so it follows loki
       environment.etc."alloy/config.alloy".source = ./config.alloy;
       services.alloy.enable = true;
-      systemd.services.alloy.serviceConfig = {
-        UMask = "0022";
-        SupplementaryGroups = [ "docker" ];
-      };
+      systemd.services.alloy.serviceConfig.UMask = "0022";
 
     })
 

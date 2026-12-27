@@ -5,7 +5,6 @@
   host,
   lib,
   pkgs,
-  bridged,
   ...
 }:
 let
@@ -44,8 +43,7 @@ pkgs.testers.runNixOSTest (
 
     nodes = {
       nas = {
-        #? the same as on the NAS: nftables firewall, docker loads br_netfilter and the bridge traffic goes through the hooks
-        imports = [ bridged ];
+        imports = [ host ];
         users.groups.g.gid = 700;
         nas.apps = {
           web = {
@@ -101,8 +99,6 @@ pkgs.testers.runNixOSTest (
           "d /tank/storage/other 2775 root users -"
           "f /srv/gfile 0640 root g - secret"
         ];
-
-        virtualisation.docker.enable = true;
 
         virtualisation = {
           restrictNetwork = true;
@@ -213,13 +209,6 @@ pkgs.testers.runNixOSTest (
             nas.wait_until_succeeds(ready)
             assert before != nas.succeed(invocation)
             nas.succeed("test -e /tank/apps/web/marker")
-
-        with subtest("docker restarts without touching the container"):
-            before = nas.succeed(invocation)
-            nas.succeed("systemctl restart docker.service")
-            nas.succeed(ready)
-            after = nas.succeed(invocation)
-            assert before == after, "podman-web was restarted with docker"
 
         with subtest("the LAN reaches the app through the ports of the app"):
             for url in ["nas:80/data/made", "nas:2222/made"]:

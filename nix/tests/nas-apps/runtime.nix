@@ -1,4 +1,4 @@
-#? container runtime of the NAS: podman everywhere, docker only for Nextcloud AIO, both bridges wait for nftables
+#? container runtime of the NAS: podman everywhere, no docker, both bridges wait for nftables
 {
   cfg,
   check,
@@ -15,9 +15,6 @@ let
   persisted = lib.concatMap (p: map (d: d.directory or d) p.directories) (
     lib.attrValues cfg.environment.persistence
   );
-  #? docker-prune belongs to the docker module itself
-  needsDocker = n: lib.elem "docker.service" (services.${n}.requires ++ services.${n}.bindsTo);
-  dockerUnits = lib.filter (n: n != "docker-prune" && needsDocker n) (lib.attrNames services);
 
   #? every enabled app of the NAS runs as its own account, never as nas.user:
   #? native units by User, podman containers by the uid map of their root
@@ -105,7 +102,6 @@ check (
       && sc.StateDirectory == "alloy"
       && sc.UMask == "0022"
       && lib.elem "systemd-journal" sc.SupplementaryGroups
-      && lib.elem "docker" sc.SupplementaryGroups
       && lib.hasInfix "${toString apps.alloy.uid} . ${apps.loki.address} . 3100" cfg.networking.nftables.tables.nas-access.content;
     "Alloy sends host metrics directly to Prometheus under the registered UID" =
       let
@@ -156,10 +152,7 @@ check (
       storage.device == "zroot/podman"
       && storage.fsType == "zfs"
       && !lib.elem "/var/lib/containers" persisted;
-    "only Nextcloud AIO depends on Docker" =
-      backend == "podman" && dockerUnits == [ "nextcloud-aio-mastercontainer" ];
-    "AIO mastercontainer starts on its own network" =
-      lib.hasInfix "--network nextcloud-aio " services.nextcloud-aio-mastercontainer.serviceConfig.ExecStart;
+    "containers run on Podman, not Docker" = backend == "podman" && !cfg.virtualisation.docker.enable;
     "short image names resolve on Docker Hub" =
       lib.elem "docker.io" cfg.virtualisation.containers.registries.settings.unqualified-search-registries;
     "native Home Assistant must keep the existing configuration.yaml" =

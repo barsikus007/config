@@ -141,10 +141,6 @@
             type = "zfs_fs";
             mountpoint = "/persistent";
           };
-          "docker" = {
-            type = "zfs_fs";
-            mountpoint = "/var/lib/docker";
-          };
           "podman" = {
             type = "zfs_fs";
             mountpoint = "/var/lib/containers";

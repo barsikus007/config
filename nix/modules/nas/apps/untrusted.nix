@@ -30,7 +30,7 @@ in
           type filter hook forward priority filter - 5; policy accept;
           iifname != "${zone.bridge}" return
           ct state established,related accept
-          #? br_netfilter also sends peers here. nas-access already checked both bridges after DNAT
+          #? nas-access already checked both bridges after DNAT
           oifname { "${zone.bridge}", "${zones.trusted.bridge}" } accept
           #? no IPv6 routes out of the zone
           meta nfproto ipv6 drop

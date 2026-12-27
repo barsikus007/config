@@ -1,5 +1,4 @@
-#? native Traefik edge reverse proxy, discovering Compose containers via /var/run/docker.sock
-#? and natively routing migrated NixOS services via `nas.edge.routes`
+#? native Traefik edge reverse proxy for the services declared in `nas.edge.routes`
 {
   config,
   lib,
@@ -80,7 +79,7 @@ in
           zone = "host";
           #? the bouncer uses LAPI without a public route
           allow = lib.optional (cfg.apps.crowdsec.enable or false) "crowdsec:8080";
-          #! boundary of this change: traefik needs docker.sock, ACME and ports 80/443, its hardening is a separate change
+          #! boundary of this change: traefik needs ACME and ports 80/443, its hardening is a separate change
           hardening.profile = "off";
         };
 
@@ -88,9 +87,6 @@ in
           80
           443
         ];
-
-        #? ensure group docker exists so traefik can be in it even before docker daemon starts
-        users.groups.docker = { };
 
         systemd.tmpfiles.rules = [
           "d ${cfg.appdataDir}/letsencrypt/ 0700 traefik traefik -"
@@ -104,7 +100,6 @@ in
 
         services.traefik = {
           enable = true;
-          group = "docker";
 
           environmentFiles =
             if cfg.edge.environmentFiles != [ ] then
@@ -168,13 +163,6 @@ in
               storage = "${cfg.appdataDir}/letsencrypt/acme.json";
             };
 
-            #? allow nextcloud-aio-mastercontainer to work
-            serversTransport.insecureSkipVerify = true;
-
-            providers.docker = {
-              exposedByDefault = false;
-              endpoint = "unix:///var/run/docker.sock";
-            };
             #? localPlugins: source vendored into /plugins-local
             #? (was experimental.plugins.* which downloads from plugins.traefik.io on every start)
             experimental.localPlugins.crowdsec-bouncer.moduleName = crowdsecPluginModule;

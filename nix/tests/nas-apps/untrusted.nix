@@ -4,7 +4,6 @@
   host,
   lib,
   pkgs,
-  bridged,
   ...
 }:
 let
@@ -103,7 +102,7 @@ pkgs.testers.runNixOSTest {
       };
     inet = mkNode 2 "198.51.100.2" { web = serve 80 "INET-OK"; };
     nas = {
-      imports = [ bridged ];
+      imports = [ host ];
       virtualisation = {
         #? inet and router supply the test networks, not the QEMU uplink
         restrictNetwork = true;
@@ -192,7 +191,8 @@ pkgs.testers.runNixOSTest {
         assert status == 28, (status, output)
 
     with subtest("allowed destination: by name and by the host address after DNAT"):
-        assert nas.succeed("sysctl --values net.bridge.bridge-nf-call-iptables").strip() == "1"
+        #? the bridge table must isolate the peers alone
+        nas.fail("test -e /proc/sys/net/bridge")
         assert "10.100.0.2" in nas.succeed("nixos-container run u1 -- getent hosts a")
         for addr in ["a:80", "192.168.1.1:8080"]:
             assert "A-OK" in nas.succeed(request(addr))

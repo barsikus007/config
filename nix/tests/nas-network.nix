@@ -5,7 +5,7 @@
 #?   4. only the Traefik loopback entrypoint listens on 8080 on the host
 #?   5. Traefik routes directly to `http://<container-name>:<port>` by name
 #?   6. only the proxy and named peers can connect to the backend
-{ pkgs, bridged }:
+{ host, pkgs }:
 let
   mockEnv = pkgs.writeText "edge.env" ''
     BOUNCER_KEY_TRAEFIK=test_key
@@ -15,7 +15,7 @@ pkgs.testers.runNixOSTest {
   name = "nas-network";
   nodes.nas = { lib, ... }: {
     imports = [
-      bridged
+      host
       {
         #? Traefik rejects an empty certificatesResolvers table. nixpkgs adds the file provider after this step
         options.services.traefik.staticConfigOptions = lib.mkOption {
@@ -87,7 +87,8 @@ pkgs.testers.runNixOSTest {
         nas.succeed("nixos-container run probe -- ping -c 1 -W 2 10.100.0.1")
 
     with subtest("only Traefik and the named client can open the same guest port"):
-        assert nas.succeed("sysctl --values net.bridge.bridge-nf-call-iptables").strip() == "1"
+        #? the bridge table must isolate the peers alone
+        nas.fail("test -e /proc/sys/net/bridge")
         request = "curl --noproxy '*' --fail --silent --connect-timeout 2 --max-time 4 http://probe:8080"
         client = f"ip netns exec client {request}"
         nas.wait_until_succeeds(client, timeout=60)

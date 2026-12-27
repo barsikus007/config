@@ -228,7 +228,6 @@
           ./modules/services/network-filesystems/samba/nas.nix
           ./modules/services/youtube-music-sync.nix
           ./modules/services/link-downloader.nix
-          ./modules/containers/docker.nix
           ./modules/containers/podman.nix
           ({ pkgs, ... }: { environment.systemPackages = with pkgs; [ litecli ]; })
         ];

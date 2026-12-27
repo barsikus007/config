@@ -19,12 +19,6 @@ let
     #? extraInputRules is nftables-only, and the NAS runs nftables
     networking.nftables.enable = true;
   };
-  #? the NAS runs nftables, and docker loads br_netfilter, so bridged traffic meets the forward hook
-  bridged = {
-    imports = [ host ];
-    boot.kernelModules = [ "br_netfilter" ];
-    boot.kernel.sysctl."net.bridge.bridge-nf-call-iptables" = 1;
-  };
   eval =
     module:
     pkgs.nixos {
@@ -59,7 +53,7 @@ let
       self
       lib
       eval
-      bridged
+      host
       failures
       ;
     cfg = self.nixosConfigurations.NAS.config;
@@ -67,7 +61,7 @@ let
 in
 {
   nas-hardening = import ../nas-hardening.nix { inherit pkgs host; };
-  nas-network = import ../nas-network.nix { inherit pkgs bridged; };
+  nas-network = import ../nas-network.nix { inherit pkgs host; };
 }
 // lib.mapAttrs' (
   n: _:

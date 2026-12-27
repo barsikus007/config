@@ -29,6 +29,9 @@ indent_size = 4
 [*.toml]
 indent_size = 2
 
+[*.alloy]
+indent_style = tab
+
 [*.{json,code-workspace}]
 indent_size = 4
 

@@ -31,7 +31,7 @@ nix repl --option eval-cache false --override-input public "path:$PWD" "$HOME/Pr
 ```
 
 - `nr --argstr configurationName NAS` loads only the public config
-- the queries show the config, not live listeners, Docker labels or WAN forwarding on the router
+- the queries show the config, not live listeners or WAN forwarding on the router
 
 apps by zone, TCP and UDP forwards, then direct clients and host accounts
 
@@ -85,7 +85,6 @@ ports = f: { inherit (f) allowedTCPPorts allowedUDPPorts allowedTCPPortRanges al
   - the guest inherits the host `system.stateVersion` by default
   - it uses the host app UID and GID and mounts `dataDir` at `/var/lib/<name>/` for writes
   - `hardening.gpu` supplies the devices, graphics drivers and membership in `video` and `render`
-- Nextcloud AIO manages its own Docker containers outside the registry
 
 ### names and ownership
 
@@ -207,21 +206,23 @@ LLDAP goes first, the other apps take accounts from it. `<fqdn>` is `networking.
 1. sign in as the LDAP admin at `https://lldap.<fqdn>`
 2. create accounts under **Users**
 
-### [Nextcloud](services/nextcloud.nix)
+### [Nextcloud](services/cloud.nix)
 
-1. for Talk, forward `3478` TCP and UDP in the router
-   - AIO publishes it from its own container, so the queries above do not show it
-2. at `https://aio-cloud.<fqdn>` enter `cloud.<fqdn>`
-3. set the timezone
-4. install the optional apps except ClamAV and Docker Socket Proxy
-5. set the backup location to `/tank/storage/backups/dirs/nextcloud/`
-   - save the generated password separately
-6. at `https://cloud.<fqdn>` > **Apps > Disabled apps** enable `External storage support` and `LDAP user and group backend`
-7. in **Administration settings > External storage** add **Storage > Local > None** > `/tank/storage/`
-   - select **All users** only if every Nextcloud account should see the share
-8. connect LDAP in **Administration settings > LDAP/AD integration** by the [LLDAP guide](https://github.com/lldap/lldap/blob/main/example_configs/nextcloud.md)
-9. return to AIO and create the first backup
-   - AIO excludes external storage by default, back up `/tank/storage/` separately
+1. forward port `3478` TCP and UDP on the router to the NAS
+2. create the TURN secret and the admin, then connect `/tank/storage/` and the call server
+
+   ```shell
+   head --bytes=30 /dev/urandom | base32 | sudo tee /tank/apps/cloud/turn-secret > /dev/null
+   sudo systemctl --machine=cloud restart coturn
+   occ() { sudo nixos-container run cloud -- nextcloud-occ "$@"; }
+   occ user:add --group=admin <user>
+   occ app:enable files_external
+   occ files_external:create /Storage local null::null --config=datadir=/tank/storage/
+   occ talk:stun:add cloud.<fqdn>:3478
+   occ talk:turn:add --secret="$(sudo cat /tank/apps/cloud/turn-secret)" turn cloud.<fqdn>:3478 udp,tcp
+   ```
+
+   - every account sees `/Storage`, add `--applicable-group=admin` to limit it
 
 ### [Jellyfin](services/jellyfin.nix)
 
