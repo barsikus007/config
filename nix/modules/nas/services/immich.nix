@@ -32,12 +32,12 @@ in
             jit = true;
           };
           route = {
+            subdomain = "photo";
             portal = {
               section = "media";
               order = 15;
             };
             port = 2283;
-            aliases = [ "photo" ];
             authelia = false;
             transport = "long-timeout@file";
           };
@@ -89,6 +89,57 @@ in
         accelerationDevices = cfg.gpuDevices;
         machine-learning.enable = immichCfg.hwaccelMl == "cpu";
         environment.IMMICH_MACHINE_LEARNING_URL = lib.mkIf rocm (lib.mkForce "http://immich-ml:3003");
+        #? the admin settings page is read-only with it, null brings the page back
+        #? https://docs.immich.app/install/config-file/
+        settings = {
+          #? always serve originals: copies cost CPU time and disk space, a browser without HEVC cannot play such videos
+          ffmpeg.transcode = "disabled";
+          storageTemplate = {
+            enabled = true;
+            template = "{{y}}/{{MM}}/{{dd}}/{{filename}}";
+          };
+          #? pick up new files of the external library at once, not only by the nightly scan
+          library.watch.enabled = true;
+          #? base of the share links, also when Immich is opened by another address
+          server.externalDomain = "https://${app.route.subdomain}.${config.networking.fqdn}";
+          #! Immich does not reindex after a model change: run Smart Search > Missing and OCR > All in Job Queues
+          machineLearning = {
+            #? the default understands only English
+            clip.modelName = "ViT-B-16-SigLIP2__webli";
+            #? Russian, Ukrainian, Belarusian and English
+            ocr.modelName = "ESLAV__PP-OCRv5_mobile";
+
+            #? defaults, uncomment to change
+            # facialRecognition = {
+            #   modelName = "buffalo_l";
+            #   maxDistance = 0.5;
+            #   minFaces = 3;
+            # };
+            # duplicateDetection.maxDistance = 0.01;
+          };
+
+          #? defaults, uncomment to change
+          # library.scan.cronExpression = "0 0 * * *";
+          # server.loginPageMessage = "";
+          # server.publicUsers = true;
+          # trash.days = 30;
+          # user.deleteDelay = 7;
+          # backup.database = {
+          #   cronExpression = "0 02 * * *";
+          #   keepLastAmount = 14;
+          # };
+          # image = {
+          #   thumbnail.size = 250;
+          #   preview.size = 1440;
+          #   fullsize.enabled = false;
+          # };
+          # job.thumbnailGeneration.concurrency = 3;
+          # metadata.faces.import = false;
+          # map.enabled = true;
+          # reverseGeocoding.enabled = true;
+          # passwordLogin.enabled = true;
+          # theme.customCss = "";
+        };
       };
 
       #? the unit of redis is a unit of the app: its own account is the app account

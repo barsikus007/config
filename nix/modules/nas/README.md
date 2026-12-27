@@ -251,14 +251,13 @@ returns `400` through Traefik until it trusts the proxy
 > the site is public right after the deploy, and whoever signs up first becomes the admin
 
 1. create the first admin right after the deploy, or before you open public access
-2. in **Administration > Settings > Video Transcoding Settings > Transcode Policy** select **Don't transcode any videos**
-3. in **Administration > External Libraries > Create Library** select the owner
-4. in **Folders** add `/tank/storage/data/media/` ([guide](https://docs.immich.app/features/libraries/))
-   - use the host path from `nas.immich.mediaDir`
-5. select **Scan**
-6. in **Administration > Settings > External Library** enable **Library Watching** and **Periodic Scanning**
-7. for the directory tree, enable **Account Settings > Features > [Folders](https://docs.immich.app/features/folder-view/)**
+2. in **Administration > External Libraries > Create Library**
+   - in **Folders** add `/tank/storage/data/media/` ([guide](https://docs.immich.app/features/libraries/))
+     - use the host path from `nas.immich.mediaDir`
+   - select **Scan**
+3. for the directory tree, enable **Account Settings > Features > [Folders](https://docs.immich.app/features/folder-view/)**
 
+- the server settings live in `services.immich.settings`, the admin page only shows them
 - [hide albums from the timeline](https://github.com/immich-app/immich/discussions/5158)
 
 albums from folders come from [`immich-album-creator`](https://github.com/Salvoxia/immich-folder-album-creator#creating-an-api-key)
