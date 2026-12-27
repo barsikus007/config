@@ -89,7 +89,7 @@ ports = f: { inherit (f) allowedTCPPorts allowedUDPPorts allowedTCPPortRanges al
 ### names and ownership
 
 - the app name sets the default `dataDir` and the last IP octet, new apps do not renumber existing ones
-- `share the same zone/ip` → two names hash to the same address → set `ip` on the new app only
+- `share the same zone/ip` -> two names hash to the same address -> set `ip` on the new app only
 - to rename an app with data, set `ip` and `dataDir` to the old values, then its files keep their owner
   - a new `zone` or `ip` changes the UID
   - to drop the old values, [move the data](#move-the-data-of-an-app)
@@ -292,11 +292,11 @@ albums from folders come from [`immich-album-creator`](https://github.com/Salvox
 
 ## troubleshooting
 
-- Home Assistant returns `400` behind Traefik → it does not trust the proxy → [first setup](#home-assistant)
-- Syncthing returns `403` at startup → the GUI still checks the `Host` header → wait for `syncthing-init.service`
-- `217/USER` after a deploy-rs rollback → old accounts can coexist with new units → compare the profile and active system before reboot
+- Home Assistant returns `400` behind Traefik -> it does not trust the proxy -> [first setup](#home-assistant)
+- Syncthing returns `403` at startup -> the GUI still checks the `Host` header -> wait for `syncthing-init.service`
+- `217/USER` after a deploy-rs rollback -> old accounts can coexist with new units -> compare the profile and active system before reboot
   - deploy-rs wraps the system: compare the targets of `init`, `sw` and `etc` under `/nix/var/nix/profiles/system/` and `/run/current-system/`
-- QEMU swaps despite a limit on `nix build` → the daemon starts QEMU in another cgroup → limit the driver itself as below
+- QEMU swaps despite a limit on `nix build` -> the daemon starts QEMU in another cgroup -> limit the driver itself as below
 
 ## checks
 

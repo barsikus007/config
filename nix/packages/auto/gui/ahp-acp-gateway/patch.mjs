@@ -695,7 +695,7 @@ function formatAgyUsageMarkdown(data) {
 }
 function formatUsageCell(value) {
     if (value === undefined || value === null)
-        return '—';
+        return '-';
     if (typeof value === 'object')
         return JSON.stringify(value).replace(/\\|/g, '\\\\|');
     return String(value).replace(/\\|/g, '\\\\|').replace(/\\r?\\n/g, ' ');

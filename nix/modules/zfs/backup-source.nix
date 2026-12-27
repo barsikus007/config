@@ -24,7 +24,7 @@ let
   tail = lib.getExe' pkgs.coreutils "tail";
   notifySend = lib.getExe pkgs.libnotify;
 
-  #? ExecCondition: exit 0 → run; 1-254 → clean skip. timeout→124, refused→1: both skip
+  #? ExecCondition: exit 0 -> run; 1-254 -> clean skip. timeout->124, refused->1: both skip
   #? /dev/tcp is a bash builtin
   #? `ssh -G NAS` resolves hostname/port from ssh_config without connecting
   nasReachable = pkgs.writeShellScript "nas-reachable" ''
@@ -54,7 +54,7 @@ let
   '';
 
   #? runs as ExecStartPre, so it fires before syncoid streams anything; we can't
-  #? hook syncoid's own estimate (Type=simple → ExecStartPost fires before the
+  #? hook syncoid's own estimate (Type=simple -> ExecStartPost fires before the
   #? send, ExecStopPost only after it), so replicate it: ask the NAS for its
   #? newest snapshot = the incremental base, then `zfs send -nP` a dry-run to
   #? size the raw stream (-w matches sendOptions); on a big push, notify-send
@@ -73,7 +73,7 @@ let
     newest=$(${zfs} list -H -d 1 -t snapshot -o name -s creation "$dataset" | ${tail} --lines=1)
     [ -n "$newest" ] || exit 0
 
-    #? what the NAS already has → the common base for the incremental
+    #? what the NAS already has -> the common base for the incremental
     nas=$(${timeout} 15 ${ssh} -o BatchMode=yes \
       ${remote} -- zfs list -H -p -d 1 -t snapshot -o name,guid ${target} \
       2>/dev/null || true)
@@ -89,7 +89,7 @@ let
     done < <(${zfs} list -H -p -d 1 -t snapshot -o name,guid -s creation "$dataset")
     #? no base (empty target / ssh hiccup): skip rather than mis-size a "full" send
     [ -n "$common" ] || exit 0
-    #? already in sync → nothing to send
+    #? already in sync -> nothing to send
     [ "$common" != "$newest" ] || exit 0
 
     #? dry-run the exact stream syncoid will push; `size <bytes>` is the estimate
@@ -147,7 +147,7 @@ in
     #? WorkingDirectory= relative to RootDirectory for ALL Exec* lines (incl.
     #? ExecCondition / `-+`-ExecStopPost), even when RootDirectoryStartOnly=true
     #? skips the actual chroot(); the mount-ns is still built, so any chdir
-    #? lands on the masked path → EACCES (no `+`) / ENOENT (with `+`, because
+    #? lands on the masked path -> EACCES (no `+`) / ENOENT (with `+`, because
     #? the bind from StateDir isn't materialised yet at that stage); drop the
     #? mask: we have no other binds to re-target into the chroot root
     InaccessiblePaths = lib.mkForce [ ];

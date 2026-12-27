@@ -23,7 +23,7 @@ else
 fi
 
 #? cachix pushes whole closures and skips only cache.nixos.org, so paths signed by other caches
-#? (lantian, nix-community, …) stay out together with everything that references them
+#? (lantian, nix-community, ...) stay out together with everything that references them
 awk -v own="$cache.cachix.org-1" '
   { t = 0
     for (i = 2; i <= NF; i++) {

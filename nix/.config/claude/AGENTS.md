@@ -94,7 +94,7 @@
   - put warnings immediately before the relevant step
 - use command blocks with placeholders like `<guest-ip>`
 - explain why; do not repeat adjacent code or commands
-- write pitfalls on one line as `symptom → cause → fix`
+- write pitfalls on one line as `symptom -> cause -> fix`
 - avoid AI-style punctuation in prose, comments, logs and UI alerts
   - use straight quotes (`"` and `'`) instead of typographic quotes (`«»`)
   - avoid arrows (`←` and `→`), em dashes (`—`), en dashes (`–`) and typographic ellipses (`…`)

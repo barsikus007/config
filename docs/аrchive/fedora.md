@@ -223,7 +223,7 @@ sudo systemctl disable hibernate-preparation
 sudo rm /etc/systemd/system/hibernate-resume.service
 sudo rm /etc/systemd/system/hibernate-preparation.service
 
-# remove kernel cmdline args via grubby –remove-args=
+# remove kernel cmdline args via grubby --remove-args=
 sudo grubby --remove-args="resume resume_offset" --update-kernel=ALL
 
 # remove the dracut configuration and rebuild dracut
