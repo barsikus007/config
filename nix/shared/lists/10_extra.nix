@@ -11,7 +11,6 @@ import ./11_powertoys.nix { inherit pkgs; }
   gh
   gcc
   git-lfs
-  isd
   cloc
   tlrc
   aria2
@@ -40,7 +39,8 @@ import ./11_powertoys.nix { inherit pkgs; }
   obsidian
   qdirstat
   xclicker
-  handbrake
+  # TODO: unstable
+  # handbrake
   antimicrox
   parsec-bin
   photocraft

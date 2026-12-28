@@ -41,8 +41,17 @@ with pkgs;
   bruno
   requestly
 
-  devenv
-  devbox
+  # TODO: unstable
+  # devenv
+  (devenv.override {
+    nixVersions = pkgs.nixVersions // {
+      nixComponents_git = pkgs.nixVersions.nixComponents_git.overrideScope (
+        _final: _prev: {
+          inherit (pkgs) libgit2;
+        }
+      );
+    };
+  })
 
   # flakePackages.kompas3d-fhs
   blender

@@ -1,7 +1,7 @@
 {
+  lib,
   config,
   inputs,
-  lib,
   ...
 }:
 let
@@ -98,12 +98,22 @@ in
               #   "telegram_enhanced"
               # ];
             };
-            mcpServers = {
-              mcp-nixos.command = lib.getExe pkgs.mcp-nixos;
-              browser = lib.mkIf browserEnabled {
-                url = "http://browser-node:${toString cfg.browser-node.mcpPort}/sse";
+            mcpServers =
+              lib.mapAttrs (_name: server: {
+                inherit (server)
+                  command
+                  args
+                  env
+                  url
+                  headers
+                  ;
+                enabled = server.enabled != false;
+              }) config.home-manager.users.${cfg.user}.programs.mcp.servers
+              // {
+                browser = lib.mkIf browserEnabled {
+                  url = "http://browser-node:${toString cfg.browser-node.mcpPort}/sse";
+                };
               };
-            };
             # mcpServers = lib.mapAttrs (_name: srv: {
             #   command = srv.command or null;
             #   args = srv.args or [ ];
