@@ -78,6 +78,15 @@ in
   nixpkgs.overlays = [
     autoFlakePackagesOverlay
     (_final: prev: {
+      #? all languages take 1 GiB
+      tesseract = prev.tesseract.override {
+        enableLanguages = [
+          "eng"
+          "rus"
+        ];
+      };
+    })
+    (_final: prev: {
       #? https://github.com/gnif/LookingGlass/commits/master/
       #? KVMFR_VERSION 34: https://github.com/gnif/LGProtocol/blob/62b52724b63b6e179b8fb7e0c7c03e9a8b4e1636/include/LGProtocol/KVMFR.h#L41
       looking-glass-client = prev.looking-glass-client.overrideAttrs (

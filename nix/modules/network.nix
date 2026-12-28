@@ -34,6 +34,7 @@ in
   networking.nftables.enable = true;
 
   environment.systemPackages = with pkgs; [ nixos-firewall-tool ];
+  programs.mtr.enable = true;
 
   # networking.firewall.enable = false;
   networking.firewall = {

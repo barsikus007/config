@@ -1,5 +1,5 @@
 {
-  #? nr --argstr configurationName "coolvm-niri"
+  #? nr --argstr configurationName "testbed"
   configurationName ? "ROG14",
 }:
 let

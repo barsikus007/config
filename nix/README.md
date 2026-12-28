@@ -1,9 +1,5 @@
 # [best Nix/OS config ever](../README.md)
 
-modular Nix configurations for desktops, servers, virtual machines and mobile devices
-
-## [packages](./packages/README.md)
-
 ## [command cheat sheet](./cheatsheet.md)
 
 ## installation

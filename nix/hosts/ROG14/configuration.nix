@@ -1,9 +1,4 @@
-{
-  lib,
-  pkgs,
-  username,
-  ...
-}:
+{ lib, username, ... }:
 {
   #? ZFS requires networking.hostId to be set
   networking.hostId = "707c2d72";
@@ -16,14 +11,6 @@
     # blur.enable = true;
   };
 
-  environment.systemPackages = builtins.concatLists (
-    map (pkgsList: import pkgsList { inherit pkgs; }) [
-      ../../shared/lists
-      ../../shared/lists/10_extra.nix
-      ../../shared/lists/99_test.nix
-    ]
-  );
-
   imports = [
     ../../modules/zfs/compatible-kernel.nix
 
@@ -33,6 +20,7 @@
     ./sops.nix
 
     ../../modules/profiles/common.nix
+    ../../modules/profiles/complete-packages.nix
     ../../modules/profiles/desktop.nix
     ../../modules/profiles/network.nix
     ../../modules/profiles/virt.nix

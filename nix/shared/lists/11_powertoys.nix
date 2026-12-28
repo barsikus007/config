@@ -14,12 +14,6 @@ with pkgs;
 
   #? https://noctalia.dev/plugins/community/screen-toolkit
   tesseract
-  # (tesseract.override {
-  #   enableLanguages = [
-  #     "eng"
-  #     "rus"
-  #   ];
-  # })
   bc
   zbar
   wl-screenrec

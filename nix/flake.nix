@@ -154,57 +154,16 @@
         };
       };
 
-      mkCoolVm =
-        username: modules:
+      mkTestbed =
+        modules:
         nixpkgs.lib.nixosSystem {
-          specialArgs = mkSpecialArgs username;
-          modules = modules ++ [
-            # TODO: link current nixpkgs source to store to avoid refetching it within guest
-            ./hosts/vm
-            (
-              { pkgs, username, ... }:
-              {
-                networking.hostName = "coolvm";
-
-                virtualisation.vmVariant.virtualisation = {
-                  diskImage = null;
-                  memorySize = 8 * 1024;
-                  cores = 8;
-                  # sharedDirectories.Public = {
-                  #   source = "$HOME/Public";
-                  #   target = "/home/${username}/Public";
-                  #   writable = true;
-                  # };
-                  qemu.options = [
-                    # "-full-screen"
-                  ];
-                };
-
-                environment.systemPackages = builtins.concatLists (
-                  map (pkgsList: import pkgsList { inherit pkgs; }) [
-                    #! 152Mb
-                    ./shared/lists/02_add.nix
-                    #! +720Mb for nix tools, wtf
-                    # ./shared/lists
-                  ]
-                );
-
-                #! 11Mb initial size
-                home-manager.users.${username} = {
-                  imports = [
-                    ./home
-                    ./home/shell
-
-                    ./home/gui/neovide.nix
-                    ./home/gui/browser/firefox.nix
-                  ];
-                };
-
-                users.users.${username}.initialPassword = "0";
-              }
-            )
-          ];
+          specialArgs = mkSpecialArgs "ogurez";
+          modules = [ ./hosts/vm/testbed.nix ] ++ modules;
         };
+      niriToPlasma = {
+        disabledModules = [ ./modules/desktop/manager/noctalia-niri.nix ];
+        imports = [ ./modules/desktop/manager/plasma.nix ];
+      };
     in
     {
       #? https://github.com/NixOS/nixpkgs/blob/dd04fdc9695de5d20a797338695de926900211c2/flake.nix#L64
@@ -238,35 +197,17 @@
         ];
       };
 
-      #? subsets of my desktop systems for testing purposes
-      nixosConfigurations."coolvm-niri" = mkCoolVm "ogurez" [
-        ./hosts/vm/niri-paravirt.nix
-
-        ./modules/desktop/manager/noctalia-niri.nix
-        ({ username, ... }: {
-          home-manager.users.${username} = {
-            imports = [
-              ./home/gui/browser/firefox-test.nix
-              ./home/gui/browser/firefox-cheburnet.nix
-            ];
-          };
-        })
+      #? the real ROG14 config in a VM
+      nixosConfigurations."testbed" = mkTestbed [ ./hosts/vm/paravirt-spiced.nix ];
+      nixosConfigurations."testbed-screenshot" = mkTestbed [ ./hosts/vm/testbed-screenshot.nix ];
+      nixosConfigurations."testbed-vfio" = mkTestbed [ ./hosts/vm/niri-sunshined-vfio.nix ];
+      nixosConfigurations."testbed-plasma" = mkTestbed [
+        ./hosts/vm/paravirt-spiced.nix
+        niriToPlasma
       ];
-      nixosConfigurations."coolvm-niri-vfio" = mkCoolVm "ogurez" [
-        ./hosts/vm/niri-sunshined-vfio.nix
-
-        ./modules/desktop/manager/noctalia-niri.nix
-      ];
-      nixosConfigurations."coolvm-plasma" = mkCoolVm "ogurez" [
-        ./hosts/vm/kde-paravirt.nix
-        # ./hosts/vm/kde-sunshined.nix
-
-        ./modules/desktop/manager/plasma.nix
-      ];
-      nixosConfigurations."coolvm-plasma-vfio" = mkCoolVm "ogurez" [
+      nixosConfigurations."testbed-plasma-vfio" = mkTestbed [
         ./hosts/vm/kde-sunshined-vfio.nix
-
-        ./modules/desktop/manager/plasma.nix
+        niriToPlasma
       ];
 
       nixosConfigurations."droidvm" = nixpkgs.lib.nixosSystem {
@@ -366,11 +307,19 @@
 
       packages.${system} = {
         #? nix {build,run} ./nix# <tab>
-        default = self.packages.${system}.coolvm-niri;
-        coolvm-niri = self.nixosConfigurations."coolvm-niri".config.system.build.vm;
-        coolvm-niri-vfio = self.nixosConfigurations."coolvm-niri-vfio".config.system.build.vm;
-        coolvm-plasma = self.nixosConfigurations."coolvm-plasma".config.system.build.vm;
-        coolvm-plasma-vfio = self.nixosConfigurations."coolvm-plasma-vfio".config.system.build.vm;
+        default = self.packages.${system}.testbed;
+        testbed = self.nixosConfigurations."testbed".config.system.build.vm;
+        testbed-vfio = self.nixosConfigurations."testbed-vfio".config.system.build.vm;
+        testbed-plasma = self.nixosConfigurations."testbed-plasma".config.system.build.vm;
+        testbed-plasma-vfio = self.nixosConfigurations."testbed-plasma-vfio".config.system.build.vm;
+        #? nix run ./nix#testbed-screenshot -- docs/screenshots/
+        testbed-screenshot = pkgs.callPackage ./packages/testbed-screenshot.nix {
+          vm = self.nixosConfigurations."testbed-screenshot".config.system.build.vm;
+        };
+        #? nix run ./nix#nas-screenshot -- docs/screenshots/
+        nas-screenshot = pkgs.callPackage ./packages/nas-screenshot.nix {
+          portal = self.nixosConfigurations.NAS.config.services.nginx.virtualHosts.portal.locations."/".root;
+        };
         nixos-minimalIso = self.nixosConfigurations."minimalIso-${system}".config.system.build.isoImage;
         nixos-plasmaIso = self.nixosConfigurations."plasmaIso-${system}".config.system.build.isoImage;
         #? nix build ./nix#windows-bootstrapIso --out-link unattend-win10-iot-ltsc-vrt.iso

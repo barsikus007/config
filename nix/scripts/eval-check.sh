@@ -57,7 +57,7 @@ tmp_dir=$(mktemp --directory)
 trap 'rm --recursive --force "$tmp_dir"' EXIT
 
 #? glob patterns to skip when auto-discovering targets; explicitly passed targets are never skipped
-read -r -a SKIP_PATTERNS <<<"${EVAL_SKIP:-coolvm* *Iso* nixOnDroid*}"
+read -r -a SKIP_PATTERNS <<<"${EVAL_SKIP:-testbed* *Iso* nixOnDroid*}"
 
 #? filter out skipped targets
 if [ "$#" -eq 0 ]; then

@@ -9,7 +9,7 @@
 
     # "-display gtk,gl=on,grab-on-hover=on,show-menubar=off"
 
-    #? `remote-viewer spice+unix:///run/user/1000/qemu/coolvm/spice.sock`
+    #? `remote-viewer spice+unix:///run/user/1000/qemu/testbed/spice.sock`
     "-display spice-app,gl=on"
 
     "-chardev spicevmc,id=ch1,name=vdagent"

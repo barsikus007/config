@@ -8,7 +8,6 @@
     ../java.nix
     ../stylix.nix
     ../security.nix
-    ../diagnostic.nix
   ];
   home-manager.users.${username}.imports = [
     ../../home

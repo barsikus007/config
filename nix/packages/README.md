@@ -1,6 +1,6 @@
 # [best Nix/OS packages ever](../README.md)
 
-## coolvm example for non NixOS
+## testbed example for non NixOS
 
 user passwd is `0`
 
@@ -8,6 +8,8 @@ user passwd is `0`
 nix --extra-experimental-features "nix-command flakes" run --impure 'github:nix-community/nixGL' -- nix --extra-experimental-features "nix-command flakes" run --impure --override-input nixpkgs nixpkgs 'github:barsikus007/config?dir=nix'
 ```
 
+- to share a host directory as `/tmp/shared/`, set `SHARED_DIR` to an absolute path
+  - `SHARED_DIR=~/Public/ nix run ./nix#testbed`
 - on WSL Ubuntu disable pipewire QEMU section and launch with pulseaudio
   - `-audiodev pa,id=snd0,server=/mnt/wslg/PulseServer -device intel-hda -device hda-output,audiodev=snd0`
 
