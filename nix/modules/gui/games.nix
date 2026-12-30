@@ -230,6 +230,8 @@
         gamemode
       ];
     })
+
+    pince
   ];
 
   #? clicker with position remember

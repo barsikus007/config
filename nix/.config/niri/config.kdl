@@ -498,11 +498,6 @@ binds {
     //? align in half
     Mod+A { set-column-width "50%"; }
 
-    //? vibecoded libspeedhack speed control in 0.5x steps, state in speedhack_speed, pushed to control FIFO
-    Mod+Alt+Minus repeat=false hotkey-overlay-title="Speedhack <b>-0.5x</b>" { spawn-sh "f=/run/user/1000/speedhack_speed; p=/run/user/1000/speedhack_pipe; s=$(awk -v c=$(cat $f 2>/dev/null||echo 1) 'BEGIN{v=c-0.5;if(v<0.5)v=0.5;print v}'); printf '%s\\n' $s >$f; printf '%s\\n' $s | timeout 0.5 tee $p >/dev/null"; }
-    Mod+Alt+Equal repeat=false hotkey-overlay-title="Speedhack <b>+0.5x</b>" { spawn-sh "f=/run/user/1000/speedhack_speed; p=/run/user/1000/speedhack_pipe; s=$(awk -v c=$(cat $f 2>/dev/null||echo 1) 'BEGIN{v=c+0.5;if(v>10)v=10;print v}'); printf '%s\\n' $s >$f; printf '%s\\n' $s | timeout 0.5 tee $p >/dev/null"; }
-    Mod+Alt+0     repeat=false hotkey-overlay-title="Speedhack <b>reset 1x</b>" { spawn-sh "f=/run/user/1000/speedhack_speed; p=/run/user/1000/speedhack_pipe; printf '1\\n' >$f; printf '1\\n' | timeout 0.5 tee $p >/dev/null"; }
-
     // Move the focused window between the floating and the tiling layout.
     Mod+Ctrl+V  { toggle-window-floating; }
     Mod+Shift+V { switch-focus-between-floating-and-tiling; }

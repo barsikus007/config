@@ -6,8 +6,5 @@
   ];
   home-manager.users.${username}.imports = [ ../../home/gui/games/minecraft.nix ];
 
-  environment.systemPackages = with pkgs; [
-    flakePackages.hytale
-    flakePackages.libspeedhack
-  ];
+  environment.systemPackages = with pkgs; [ flakePackages.hytale ];
 }

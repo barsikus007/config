@@ -60,7 +60,6 @@ nix shell ./nix#dewclaw-env --command deploy-vm --reload
 - hax
   - [hack-captive-portals](./auto/hax/hack-captive-portals.nix)
 - libs
-  - [libspeedhack](./auto/libs/libspeedhack/package.nix)
   - [mprint label printer driver](./auto/libs/mprint.nix)
   - goodix fprint scanner drivers for ROG14
 - soft
