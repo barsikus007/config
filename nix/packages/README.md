@@ -68,6 +68,8 @@ nix shell ./nix#dewclaw-env --command deploy-vm --reload
   - [adbfs with libfuse experimental](./auto/soft/adbfs-rootless-libfuse-3.nix)
   - [free-turn-proxy](./auto/soft/free-turn-proxy.nix)
 
+### [opencore EFI for ROG14](./opencore)
+
 ### [kompas3d](./kompas3d)
 
 ```shell

@@ -5,6 +5,7 @@
     ../ROG14/hardware-configuration.nix
     ../ROG14/disk-config.nix
     ../ROG14/sops.nix
+    ../ROG14/opencore.nix
 
     ../../modules/profiles/complete-packages.nix
     ../../modules/profiles/network.nix

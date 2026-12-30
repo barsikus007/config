@@ -358,6 +358,8 @@
         };
         grdcontrol = pkgs.callPackage ./packages/grdcontrol.nix { };
 
+        opencore = pkgs.callPackage ./packages/opencore { };
+
         dewclaw-env = pkgs.callPackage inputs.dewclaw {
           configuration = import ./hosts/router;
         };

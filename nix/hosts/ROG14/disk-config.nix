@@ -61,6 +61,14 @@ in
     };
   };
 
+  #? macOS partition, the driver stays read-only without `readwrite`
+  boot.supportedFilesystems = [ "apfs" ];
+  #? files there belong to macOS users, map them to the user who mounts it in the file manager
+  services.udisks2.settings."mount_options.conf".defaults = {
+    apfs_allow = "uid=$UID,gid=$GID";
+    apfs_defaults = "uid=$UID,gid=$GID";
+  };
+
   disko.devices = {
     disk = {
       nvme = {

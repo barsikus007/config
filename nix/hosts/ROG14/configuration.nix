@@ -18,6 +18,7 @@
     ./hardware-configuration.nix
     ./disk-config.nix
     ./sops.nix
+    ./opencore.nix
 
     ../../modules/profiles/common.nix
     ../../modules/profiles/complete-packages.nix
